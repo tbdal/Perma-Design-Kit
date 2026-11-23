@@ -1564,7 +1564,7 @@ import Layout from '../layouts/Layout.astro';
   fBasemapOpacity.addEventListener('input', () => {
     if (!editing?.geo) return;
     editing.geo.opacity = Number(fBasemapOpacity.value);
-    document.querySelectorAll('.basemap-layer > g').forEach(g => g.setAttribute('opacity', fBasemapOpacity.value));
+    document.querySelectorAll('.basemap-layer > g:not([data-overlay])').forEach(g => g.setAttribute('opacity', fBasemapOpacity.value));
     scheduleAutosave();
   });
 

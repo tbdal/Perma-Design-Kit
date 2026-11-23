@@ -114,7 +114,7 @@ export function basemapSvg(plan: GardenPlan, view: PlanRect, screenMPerPx: numbe
   const geo = plan.geo;
   if (!geo) return '';
   const u = SVG_UNITS_PER_METER;
-  const layer = (src: TileSource, opacity: number) => {
+  const layer = (src: TileSource, opacity: number, overlay = false) => {
     const tiles = tilesForRect(view, geo, screenMPerPx, src.maxZoom, maxTiles);
     // A hair of overlap hides the anti-aliasing seams between rotated tiles.
     const images = tiles.map(t => {
@@ -125,9 +125,10 @@ export function basemapSvg(plan: GardenPlan, view: PlanRect, screenMPerPx: numbe
       // crossorigin like the 3D ground's texture loader: one browser-cache entry serves both (Firefox keeps them apart otherwise).
       return `<image href="${url}"${fb ? ` data-fallback="${fb}"` : ''} x="${t.eM * u}" y="${t.sM * u}" width="${size}" height="${size}" preserveAspectRatio="none" data-k="${url}" crossorigin="anonymous"/>`;
     }).join('');
-    return `<g opacity="${opacity}" pointer-events="none"><g transform="rotate(${-geo.rotationDeg})">${images}</g></g>`;
+    // data-overlay: the background's opacity slider leaves these alone.
+    return `<g opacity="${opacity}"${overlay ? ' data-overlay=""' : ''} pointer-events="none"><g transform="rotate(${-geo.rotationDeg})">${images}</g></g>`;
   };
-  return (geo.basemap === 'none' ? '' : layer(sourceFor(plan), geo.opacity)) + extraTiles.overlays.map(o => layer(o, o.opacity)).join('');
+  return (geo.basemap === 'none' ? '' : layer(sourceFor(plan), geo.opacity)) + extraTiles.overlays.map(o => layer(o, o.opacity, true)).join('');
 }
 
 /** Same as basemapSvg() for the plan area, with every tile embedded as a data
