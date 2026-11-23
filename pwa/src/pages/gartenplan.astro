@@ -341,8 +341,8 @@ import Layout from '../layouts/Layout.astro';
               <svg class="h-3 w-3 shrink-0 animate-spin text-green-700" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
               <span data-loading-text class="truncate"></span>
             </div>
-            <!-- Scale bar (desktop, 2D): adapts to the zoom -->
-            <div id="plan-scale" hidden aria-hidden="true" class="pointer-events-none absolute bottom-3 left-3 z-10 hidden flex-col items-start gap-0.5 rounded bg-white/80 px-1.5 py-1 text-[11px] font-semibold text-stone-700 dark:bg-stone-900/80 dark:text-stone-200 lg:flex">
+            <!-- Scale bar (2D): adapts to the zoom; on phones upright at the left edge -->
+            <div id="plan-scale" hidden aria-hidden="true" class="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-col items-start gap-0.5 rounded bg-white/80 px-1.5 py-1 text-[11px] font-semibold text-stone-700 dark:bg-stone-900/80 dark:text-stone-200">
               <span data-scale-label></span>
               <span data-scale-line class="block h-1.5 border-x-2 border-b-2 border-stone-700 dark:border-stone-200"></span>
             </div>
@@ -634,6 +634,13 @@ import Layout from '../layouts/Layout.astro';
   #plan-scale[hidden]{display:none!important}
   #plan-wrap:has(#gps-box:not([hidden])) #plan-scale{bottom:7.5rem}
   html.pdk-feld #plan-scale{display:none!important}
+  #plan-scale [data-scale-line]{width:var(--scale-px)}
+  /* Phones: no room at the bottom, so the bar stands upright at the left edge (#686). */
+  @media (max-width:1023px){
+    #plan-scale{left:0.25rem;top:50%;bottom:auto!important;transform:translateY(-50%);flex-direction:row;align-items:center;padding:0.375rem 0.125rem}
+    #plan-scale [data-scale-label]{writing-mode:vertical-rl;transform:rotate(180deg)}
+    #plan-scale [data-scale-line]{width:0.375rem;height:var(--scale-px);border-width:2px 0 2px 2px}
+  }
   #plan-loading:not([hidden]){display:flex}
   html:not(.pdk-feld) #plan-wrap #plan-loading, #plan-wrap #plan-scale { bottom: calc(0.75rem + var(--attrib-h, 0px)); }
   #plan-wrap #tile-progress { bottom: calc(3.1rem + var(--attrib-h, 0px)); }
@@ -3376,14 +3383,13 @@ import Layout from '../layouts/Layout.astro';
 
   let rescaleQueued = false;
   const scaleBarEl = document.getElementById('plan-scale') as HTMLElement;
-  const scaleLineEl = scaleBarEl.querySelector('[data-scale-line]') as HTMLElement;
   const scaleLabelEl = scaleBarEl.querySelector('[data-scale-label]') as HTMLElement;
   /** The scale bar follows the zoom: a round length in at most 120 px. */
   function updateScaleBar() {
     const sc = editing && plan3dContainer.hidden && planView.w ? niceScale(pxPerUnit() * U) : null;
     scaleBarEl.hidden = !sc;
     if (!sc) return;
-    scaleLineEl.style.width = `${Math.round(sc.widthPx)}px`;
+    scaleBarEl.style.setProperty('--scale-px', `${Math.round(sc.widthPx)}px`);
     scaleLabelEl.textContent = scaleLabel(sc.meters, lang);
   }
   new MutationObserver(updateScaleBar).observe(plan3dContainer, { attributes: true, attributeFilter: ['hidden'] });

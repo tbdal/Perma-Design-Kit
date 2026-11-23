@@ -116,14 +116,14 @@ import Layout from '../layouts/Layout.astro';
   import { getAllPlants, savePlant } from '../lib/db';
   import { displayName, displayCommonName } from '../lib/plant-name';
   import { getAllPolycultures, getPolyculture, savePolyculture, deletePolyculture } from '../lib/db';
-  import { searchPlants } from '../lib/plant-search';
+  import { searchPlants, commonsFileName, fetchCommonsCredit } from '../lib/plant-search';
   import { createPlantFromSearch } from '../lib/enrich';
   import {
     createEmptyPolyculture,
     ROLE_REQUIREMENT,
     type Polyculture, type PolycultureMember, type PolycultureRole, type PlantData,
   } from '../lib/types';
-  import { escapeHtml } from '../lib/html';
+  import { escapeHtml, imageCreditOverlayHtml } from '../lib/html';
   import { imageSrc } from '../lib/commons-image';
   import { installExample, type Example } from '../lib/beispiele';
   import { importPlants } from '../lib/db';
@@ -636,7 +636,7 @@ import Layout from '../layouts/Layout.astro';
   function renderExamples() {
     examplesGrid.innerHTML = (examples ?? []).map((ex, i) => `
       <article class="flex flex-col overflow-hidden rounded-xl bg-white dark:bg-stone-800 shadow-sm ring-1 ring-stone-200 dark:ring-stone-700">
-        ${ex.image ? `<div data-img-wrapper class="h-36 bg-stone-100 dark:bg-stone-700"><img src="${escapeHtml(imageSrc(ex.image))}" alt="" loading="lazy" class="h-full w-full object-cover" /></div>` : ''}
+        ${ex.image ? `<div data-img-wrapper data-credit="${i}" class="relative h-36 bg-stone-100 dark:bg-stone-700"><img src="${escapeHtml(imageSrc(ex.image))}" alt="" loading="lazy" class="h-full w-full object-cover" />${imageCreditOverlayHtml(credits.get(ex.image))}</div>` : ''}
         <div class="flex flex-1 flex-col gap-1.5 p-3">
           <h3 class="font-semibold">${escapeHtml(ex.title)}</h3>
           <p class="flex-1 text-sm text-stone-600 dark:text-stone-300">${escapeHtml(ex.description)}</p>
@@ -644,7 +644,18 @@ import Layout from '../layouts/Layout.astro';
           <button type="button" data-example="${i}" class="mt-1 rounded-lg bg-green-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-800">${escapeHtml(t('examplesLoad'))}</button>
         </div>
       </article>`).join('');
+    // Commons licences need author + licence wherever the photo is shown (#689): read from the file's own metadata.
+    (examples ?? []).forEach((ex, i) => {
+      const file = commonsFileName(ex.image);
+      if (!file || credits.has(ex.image)) return;
+      credits.set(ex.image, '');
+      void fetchCommonsCredit(file).then(c => {
+        credits.set(ex.image, c);
+        examplesGrid.querySelector(`[data-credit="${i}"]`)?.insertAdjacentHTML('beforeend', imageCreditOverlayHtml(c));
+      });
+    });
   }
+  const credits = new Map<string, string>();
   document.getElementById('btn-examples')!.addEventListener('click', async () => {
     examplesDialog.showModal();
     if (examples) return;

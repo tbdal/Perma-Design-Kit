@@ -195,25 +195,25 @@ html[data-design="horizont"] .site-header .hz-wordmark {
   color: #0f1208;
   text-shadow: 0 0 5px #e6f58a, 0 0 1px #e6f58a;
 }
-html[data-design="horizont"] .site-header :where(a[data-nav], .header-extra-toggle:not(.header-extra-accent)) {
+html[data-design="horizont"] .site-header :where(#nav-links > a, .header-extra-toggle:not(.header-extra-accent)) {
   color: var(--hz-ink);
   font-weight: 600;
   border-radius: 999px;
 }
-html[data-design="horizont"] .site-header :where(a[data-nav], .header-extra-toggle:not(.header-extra-accent)):hover {
+html[data-design="horizont"] .site-header :where(#nav-links > a, .header-extra-toggle:not(.header-extra-accent)):hover {
   background: rgb(255 255 255 / 0.35);
   color: #0f1208;
 }
 @media (max-width: 639px) {
   html[data-design="horizont"] .site-header .hz-wordmark { font-size: 11px; }
-  html[data-design="horizont"] .site-header :where(a[data-nav], .header-extra-toggle:not(.header-extra-accent)) {
+  html[data-design="horizont"] .site-header :where(#nav-links > a, .header-extra-toggle:not(.header-extra-accent)) {
     font-weight: 500;
     padding-left: 0.45rem;
     padding-right: 0.45rem;
   }
 }
-/* Active page (Layout.astro adds bg-green-800 + text-white to it). */
-html[data-design="horizont"] .site-header a[data-nav].bg-green-800 {
+/* Active page (Layout.astro adds bg-green-800 + text-white to it). Not a[data-nav]: links added by modules have none and stayed pale. */
+html[data-design="horizont"] .site-header #nav-links > a.bg-green-800 {
   background: rgb(255 255 255 / 0.5);
   color: #0f1208;
   font-weight: 700;

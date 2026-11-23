@@ -298,23 +298,32 @@ function buildLabelSprite(text: string, heightM: number): THREE.Sprite {
   sprite.scale.set(heightM * canvas.width / canvas.height, heightM, 1);
   sprite.renderOrder = 10;
   // Sized in the world, so zoomed in the tag would swallow the screen: never
-  // taller than ~24 screen px (zoomed out it keeps its world size).
+  // taller than ~20 screen px (zoomed out it keeps its world size).
   const aspect = canvas.width / canvas.height;
-  const wp = new THREE.Vector3();
-  const size = new THREE.Vector2();
   sprite.onBeforeRender = (renderer, _scene, camera) => {
-    const cam = camera as THREE.PerspectiveCamera;
-    renderer.getSize(size);
-    if (!(size.y > 0) || !cam.isPerspectiveCamera) return;
-    sprite.getWorldPosition(wp);
-    const worldPerPx = 2 * wp.distanceTo(cam.position) * Math.tan((cam.fov * Math.PI) / 360) / size.y;
-    const h = Math.min(heightM, 24 * worldPerPx);
+    const px = worldPerPx(renderer, camera, sprite);
+    if (!px) return;
+    const h = Math.min(heightM, 20 * px);
     sprite.scale.set(h * aspect, h, 1);
     // Hangs just above the ground spot, not at the unshrunk height.
     const gy = sprite.userData.groundY as number | undefined;
     if (gy !== undefined) sprite.position.y = gy + h * 0.8;
+    // The renderer already took matrixWorld for this frame: without this the size lagged a frame, and with
+    // render-on-demand the last frame of a zoom kept the huge one (Werkstatt #688, #705).
+    sprite.updateMatrixWorld();
   };
   return sprite;
+}
+
+const _wp = new THREE.Vector3();
+const _size = new THREE.Vector2();
+/** World metres one screen pixel spans at `obj` (0 if unknown). */
+function worldPerPx(renderer: THREE.WebGLRenderer, camera: THREE.Camera, obj: THREE.Object3D): number {
+  const cam = camera as THREE.PerspectiveCamera;
+  renderer.getSize(_size);
+  if (!(_size.y > 0) || !cam.isPerspectiveCamera) return 0;
+  obj.getWorldPosition(_wp);
+  return 2 * _wp.distanceTo(cam.position) * Math.tan((cam.fov * Math.PI) / 360) / _size.y;
 }
 
 /** One area as a translucent colored sheet just above the ground (each one a
@@ -1003,11 +1012,23 @@ export function createGardenPlan3DView(
         new THREE.SphereGeometry(handleR * 1.6, 12, 8),
         new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
       );
-      h.add(new THREE.Mesh(
+      const knob = new THREE.Mesh(
         new THREE.SphereGeometry(handleR / 2, 16, 12),
         new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: new THREE.Color(sel.color), emissiveIntensity: 0.6 }),
-      ));
+      );
+      h.add(knob);
       h.position.set(p.xM, handleR / 2 + ground(p.xM, p.yM), p.yM);
+      // Like the name tags: zoomed in, knob and pick sphere stay ~12 px (they were metres wide and caught
+      // every camera drag, moving corners by accident, #688/#705). The opaque knob is drawn before the
+      // see-through pick sphere, so it scales both.
+      knob.onBeforeRender = (r, _s, cam) => {
+        const px = worldPerPx(r, cam, h);
+        if (!px) return;
+        const k = Math.min(1, (12 * px) / handleR);
+        h.scale.setScalar(k);
+        h.position.y = ground(h.position.x, h.position.z) + (handleR / 2) * k;
+        h.updateMatrixWorld(true);
+      };
       h.userData = { areaId: sel.id, vertexIndex: i };
       handlesGroup.add(h);
     });
@@ -1318,7 +1339,7 @@ html.pdk-feld .pdk-compass{bottom:84px;left:12px}` }));
 
   // ── Area vertex handles: drag over the ground plane; the area's sheet is
   // re-triangulated live from a working copy, committed via callback. ──
-  let vertexDrag: { areaId: string; index: number; points: { xM: number; yM: number }[]; moved: boolean } | null = null;
+  let vertexDrag: { areaId: string; index: number; points: { xM: number; yM: number }[]; moved: boolean; sx: number; sy: number } | null = null;
 
   function groundPointFromEvent(e: PointerEvent): THREE.Vector3 | null {
     setNdcFromEvent(e);
@@ -1332,6 +1353,8 @@ html.pdk-feld .pdk-compass{bottom:84px;left:12px}` }));
 
   function onVertexPointerMove(e: PointerEvent) {
     if (!vertexDrag) return;
+    // A tap that jitters a pixel or two must not move the corner.
+    if (!vertexDrag.moved && Math.hypot(e.clientX - vertexDrag.sx, e.clientY - vertexDrag.sy) <= DRAG_THRESHOLD_PX) return;
     const hit = groundPointFromEvent(e);
     if (!hit) return;
     vertexDrag.moved = true;
@@ -1435,7 +1458,7 @@ html.pdk-feld .pdk-compass{bottom:84px;left:12px}` }));
       const area = (plan.areas ?? []).find(a => a.id === areaId);
       if (area) {
         controls.enabled = false;
-        vertexDrag = { areaId, index: vertexIndex, points: area.points.map(p => ({ ...p })), moved: false };
+        vertexDrag = { areaId, index: vertexIndex, points: area.points.map(p => ({ ...p })), moved: false, sx: e.clientX, sy: e.clientY };
         renderer.domElement.setPointerCapture(e.pointerId);
         renderer.domElement.addEventListener('pointermove', onVertexPointerMove);
         renderer.domElement.addEventListener('pointerup', onVertexPointerUp, { once: true });
