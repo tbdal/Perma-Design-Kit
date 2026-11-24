@@ -46,6 +46,8 @@ export interface GartenplanApi {
   siteClimate(): import('./site-climate').SiteClimate | null;
   /** How a plant fares at the open plan's site today and in its target year; null when unknown. */
   climateStatus(p: PlantData): import('./site-climate').ClimateCheck | null;
+  /** A block at the end of the climate box, drawn again with it (while the feature is on); gets the site climate. */
+  addClimateExtra(featureId: string, render: (box: HTMLElement, climate: import('./site-climate').SiteClimate) => void): void;
   /** Called when the climate choice (target year, scenario, model) or the climate data of the open plan changed. */
   onClimateChange(cb: () => void): void;
   /** Offers "Ersetzen …" on climate hints; the handler gets the hint's placements. null removes it. */
