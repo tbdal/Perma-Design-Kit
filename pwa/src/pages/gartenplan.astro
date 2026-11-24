@@ -691,7 +691,7 @@ import Layout from '../layouts/Layout.astro';
   import { compatScore } from '../lib/compat';
   import { newId } from '../lib/id';
   import { featureOn, onFeaturesChange } from '../lib/ui-mode';
-  import { providePageApi } from '../lib/expert-api';
+  import { providePageApi, type GartenplanApi } from '../lib/expert-api';
   import { sortPlans, defaultDir, planAreaM2, PLAN_SORT_FIELDS, type PlanSortField, type SortDir } from '../lib/plan-list-sort';
   import { escapeHtml, withButtonSpinner } from '../lib/html';
   import { saveFile } from '../lib/save-file';
@@ -4674,17 +4674,32 @@ import Layout from '../layouts/Layout.astro';
     renderWater();
     void loadTerrain();
   });
+  // Modules that change the ground for the water analysis (setWaterModel); the version is part of the cache key.
+  let waterModels: { featureId: string; model: Parameters<GartenplanApi['setWaterModel']>[1] & object }[] = [];
+  let waterModelVersion = 0;
   function waterAnalysis(): WaterAnalysis | null {
     if (!editing || !terrain) return null;
-    const cfg = `${waterCfg.minCatchmentM2}|${editing.areaWidthM}|${editing.areaHeightM}|${JSON.stringify(editing.boundary)}`; // outline edits change "inside"
+    const models = waterModels.filter(m => featureOn(m.featureId));
+    const cfg = `${waterCfg.minCatchmentM2}|${editing.areaWidthM}|${editing.areaHeightM}|${JSON.stringify(editing.boundary)}|${waterModelVersion}|${models.length}`; // outline edits change "inside"
     if (waterCache?.grid !== terrain || waterCache.cfg !== cfg) {
       const plan = editing;
       const b = plan.boundary;
-      waterCache = { grid: terrain, cfg, result: analyzeWater(terrain, {
+      let grid = terrain, runoff: Float32Array | undefined, retention: { group: Int32Array; eventM: number } | undefined;
+      for (const { model } of models) {
+        try {
+          const r = model.modify(grid);
+          if (r?.heights?.length === grid.heights.length) grid = { ...grid, heights: r.heights };
+          if (r?.runoff?.length === grid.heights.length) runoff = r.runoff;
+          if (r?.retention?.group.length === grid.heights.length) retention = r.retention;
+        } catch (err) { console.warn('water model failed', err); }
+      }
+      const result = analyzeWater(grid, {
         rect: { minX: 0, minY: 0, maxX: plan.areaWidthM, maxY: plan.areaHeightM },
         inside: b.length >= 3 ? (x, y) => pointInPolygon({ xM: x, yM: y }, b) : undefined,
-        minCatchmentM2: waterCfg.minCatchmentM2,
-      }) };
+        minCatchmentM2: waterCfg.minCatchmentM2, runoff, retention,
+      });
+      waterCache = { grid: terrain, cfg, result };
+      for (const { model } of models) { try { model.analyzed?.(grid, result); } catch (err) { console.warn('water model failed', err); } }
     }
     return waterCache.result;
   }
@@ -5959,6 +5974,12 @@ import Layout from '../layouts/Layout.astro';
         planSvg.style.cursor = 'crosshair';
         document.addEventListener('keydown', pickEscape, true);
       });
+    },
+    setWaterModel(featureId, model) {
+      waterModels = waterModels.filter(m => m.featureId !== featureId);
+      if (model) waterModels.push({ featureId, model });
+      waterModelVersion++;
+      renderWater();
     },
     groundAt: (xM, yM) => (terrain && editing?.geo ? sampleGrid(terrain, xM, yM) : null),
     setLoadStatus(key, label) { setLoad(key, label); },

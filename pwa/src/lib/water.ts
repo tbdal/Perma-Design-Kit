@@ -15,7 +15,9 @@ import type { ElevationGrid } from './terrain';
 export interface FlowSeg { x1: number; y1: number; x2: number; y2: number; catchmentM2: number; }
 export interface Sink { xM: number; yM: number; areaM2: number; depthM: number; volumeM3: number; }
 export interface Swale { x1: number; y1: number; x2: number; y2: number; catchmentM2: number; slopePct: number; }
-export interface WaterAnalysis { flow: FlowSeg[]; sinks: Sink[]; swales: Swale[]; cellM: number; }
+/** Per retention group (index = group id, 0 unused): catchment flowing in (m², weighted by runoff), storage up to the spill point (m³), share of the design event kept (0…1). */
+export interface RetentionResult { inflowM2: number; volumeM3: number; share: number; }
+export interface WaterAnalysis { flow: FlowSeg[]; sinks: Sink[]; swales: Swale[]; cellM: number; groups?: RetentionResult[]; }
 
 const NB = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]] as const;
 
@@ -89,12 +91,23 @@ export function flowDirections(g: ElevationGrid, z: Float64Array | Float32Array)
   return dir;
 }
 
-/** Catchment area (m²) of every cell. */
-export function flowAccumulation(g: ElevationGrid, z: Float64Array | Float32Array, dir: Int32Array): Float32Array {
-  const n = g.nx * g.ny;
-  const acc = new Float32Array(n).fill(g.cellM * g.cellM);
-  const order = Array.from({ length: n }, (_, k) => k).sort((a, b) => z[b] - z[a]);
-  for (const k of order) if (dir[k] >= 0) acc[dir[k]] += acc[k];
+/** Catchment area (m²) of every cell. `runoff` weights each cell's own area (0…1, default 1);
+ *  flow leaving retention group `group[k]` (> 0) is cut by `keep[group]`. `inflow` (per group) collects what enters each group. */
+export function flowAccumulation(g: ElevationGrid, z: Float64Array | Float32Array, dir: Int32Array,
+  w: { runoff?: ArrayLike<number>; group?: Int32Array; keep?: ArrayLike<number>; inflow?: Float64Array; order?: number[] } = {}): Float32Array {
+  const n = g.nx * g.ny, cell = g.cellM * g.cellM;
+  const acc = new Float32Array(n);
+  for (let k = 0; k < n; k++) acc[k] = cell * (w.runoff ? w.runoff[k] : 1);
+  const order = w.order ?? Array.from({ length: n }, (_, k) => k).sort((a, b) => z[b] - z[a]);
+  const { group, keep, inflow } = w;
+  for (const k of order) {
+    const d = dir[k];
+    if (d < 0) continue;
+    if (!group) { acc[d] += acc[k]; continue; }
+    const gk = group[k], gd = group[d];
+    if (gd > 0 && gd !== gk && inflow) inflow[gd] += acc[k];
+    acc[d] += gk > 0 && gd !== gk && keep ? acc[k] * (1 - keep[gk]) : acc[k];
+  }
   return acc;
 }
 
@@ -113,13 +126,40 @@ export interface WaterOptions {
   inside?: (xM: number, yM: number) => boolean;
   /** Minimum catchment for a drawn flow path, m² (default 150). */
   minCatchmentM2?: number;
+  /** Share of the rain on each grid cell that runs off (0…1, default 1), e.g. less under crowns or mulch. */
+  runoff?: Float32Array;
+  /** Retention areas (basins, ditches): group id per grid cell (0 = none, ids 1…n) and the design event as runoff depth in metres
+   *  (rain × runoff coefficient). Each group keeps min(1, storage / inflow) of what flows in; storage = water the ground holds
+   *  there up to its spill point. Two passes: the inflow comes from a run without retention, so a chain of basins is rated conservatively. */
+  retention?: { group: Int32Array; eventM: number };
 }
 
 export function analyzeWater(g: ElevationGrid, o: WaterOptions): WaterAnalysis {
   const { nx, ny, cellM, minX, minY, heights } = g;
   const z = fillDepressions(g);
   const dir = flowDirections(g, z);
-  const acc = flowAccumulation(g, z, dir);
+  let acc: Float32Array;
+  let groups: RetentionResult[] | undefined;
+  if (o.retention) {
+    const { group, eventM } = o.retention;
+    let ng = 0;
+    for (let k = 0; k < nx * ny; k++) ng = Math.max(ng, group[k]);
+    const inflow = new Float64Array(ng + 1), vol = new Float64Array(ng + 1), own = new Float64Array(ng + 1);
+    for (let k = 0; k < nx * ny; k++) if (group[k] > 0) {
+      vol[group[k]] += (z[k] - heights[k]) * cellM * cellM;
+      own[group[k]] += cellM * cellM * (o.runoff ? o.runoff[k] : 1);
+    }
+    const order = Array.from({ length: nx * ny }, (_, k) => k).sort((a, b) => z[b] - z[a]);
+    flowAccumulation(g, z, dir, { runoff: o.runoff, group, inflow, order });
+    const keep = new Float64Array(ng + 1);
+    groups = [];
+    for (let i = 0; i <= ng; i++) {
+      const inM2 = inflow[i] + own[i];
+      keep[i] = i && inM2 > 0 ? Math.min(1, vol[i] / (inM2 * eventM)) : 0;
+      groups.push({ inflowM2: inM2, volumeM3: vol[i], share: keep[i] });
+    }
+    acc = flowAccumulation(g, z, dir, { runoff: o.runoff, group, keep, order });
+  } else acc = flowAccumulation(g, z, dir, { runoff: o.runoff });
   const X = (i: number) => minX + i * cellM, Y = (j: number) => minY + j * cellM;
   const m = 15;
   const inRect = (x: number, y: number, pad = 0) => x >= o.rect.minX - pad && x <= o.rect.maxX + pad && y >= o.rect.minY - pad && y <= o.rect.maxY + pad;
@@ -181,7 +221,7 @@ export function analyzeWater(g: ElevationGrid, o: WaterOptions): WaterAnalysis {
     const tx = -gr.dy, ty = gr.dx;
     swales.push({ x1: x - tx * half, y1: y - ty * half, x2: x + tx * half, y2: y + ty * half, catchmentM2: acc[k], slopePct: gr.slopePct });
   }
-  return { flow, sinks: sinks.slice(0, 8), swales, cellM };
+  return { flow, sinks: sinks.slice(0, 8), swales, cellM, groups };
 }
 
 /** Yearly rain off a roof (m³): area × precipitation × runoff coefficient (0.8 for pitched/hard roofs). */
