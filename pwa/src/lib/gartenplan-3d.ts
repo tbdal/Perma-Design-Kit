@@ -1103,7 +1103,7 @@ export function createGardenPlan3DView(
   const northV = (() => { const h = enuToPlan({ e: 0, n: 1 }, opts.rotationDeg); const l = Math.hypot(h.xM, h.yM) || 1; return { x: h.xM / l, z: h.yM / l }; })();
   if (!document.getElementById('pdk-compass-css')) {
     document.head.appendChild(Object.assign(document.createElement('style'), { id: 'pdk-compass-css', textContent: `
-.pdk-compass{position:absolute;left:var(--scale-left,12px);bottom:12px;z-index:12;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.28);border:1px solid #d6d3d1;padding:0;cursor:pointer;touch-action:manipulation}
+.pdk-compass{position:absolute;left:var(--scale-left,12px);bottom:calc(12px + var(--attrib-h,0px));z-index:12;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.28);border:1px solid #d6d3d1;padding:0;cursor:pointer;touch-action:manipulation}
 .dark .pdk-compass{background:rgba(41,37,36,.92);border-color:#57534e}
 .pdk-compass:hover{background:#fff}.dark .pdk-compass:hover{background:#292524}
 .pdk-compass svg{display:block;width:100%;height:100%;transition:transform .08s linear}
