@@ -93,8 +93,8 @@ export interface GartenplanApi {
   /** Takes a GeoJSON FeatureCollection (as the planner's GeoJSON export writes it) as a plan, like the GeoJSON import; throws on unusable data. */
   importGeoJson(data: unknown): Promise<void>;
   /** Hints of a feature in the plan's hint list, as their own group `label` (while the feature is on); asked on every hint run,
-   *  `ids` = the placements meant (marked like other hints). refresh() asks again. */
-  addHints(featureId: string, label: string, fn: (plan: GardenPlan) => { key: string; ids: string[]; text: string }[]): void;
+   *  `ids` = the placements meant (marked like other hints); `more` = a link at the end of the group (opens in a new tab). refresh() asks again. */
+  addHints(featureId: string, label: string, fn: (plan: GardenPlan) => { key: string; ids: string[]; text: string }[], more?: { url: string; label: string }): void;
   /** A box under the selected plant(s) in the selection panel, drawn again with every change of selection; `ids` = the selected placements. */
   addSelectionExtra(featureId: string, render: (box: HTMLElement, ids: string[]) => void): void;
   /** Saves a plant into the user's list when it is not there yet (so placePlantAt() and the placements can use it). */
