@@ -31,6 +31,8 @@ export interface SiteClimate {
   windRose: number[];
   /** Direction (degrees, where the wind comes FROM) with the most days. */
   windFromDeg: number;
+  /** windRose per calendar month (0 = January), each summing to 1 (a month without data: all 0). */
+  windRoseMonths: number[][];
   /** Southern hemisphere: frost dates counted from midwinter in July (older summaries without it are recomputed). */
   south?: true;
 }
@@ -69,6 +71,7 @@ export function zoneLabel(zone: number): string {
 export function summarizeClimate(d: Daily, lat: number, lon: number, elevationM: number | null): SiteClimate {
   const byYear = new Map<number, { min: number; lastSpring: number | null; firstAutumn: number | null; precip: number; n: number }>();
   const rose = new Array(16).fill(0);
+  const roseM = Array.from({ length: 12 }, () => new Array(16).fill(0));
   let windDays = 0;
   const south = lat < 0;
   for (let i = 0; i < d.time.length; i++) {
@@ -89,7 +92,7 @@ export function summarizeClimate(d: Daily, lat: number, lon: number, elevationM:
     }
     y.precip += d.precipitation_sum[i] ?? 0;
     const w = d.wind_direction_10m_dominant[i];
-    if (w != null) { rose[Math.round(((w % 360) + 360) % 360 / 22.5) % 16]++; windDays++; }
+    if (w != null) { const k = Math.round(((w % 360) + 360) % 360 / 22.5) % 16; rose[k]++; roseM[Number(d.time[i].slice(5, 7)) - 1][k]++; windDays++; }
   }
   const full = [...byYear.values()].filter(y => y.n > 300);
   const meanAnnualMinC = full.reduce((s, y) => s + y.min, 0) / Math.max(1, full.length);
@@ -105,6 +108,7 @@ export function summarizeClimate(d: Daily, lat: number, lon: number, elevationM:
     precipMm: full.reduce((s, y) => s + y.precip, 0) / Math.max(1, full.length),
     windRose: rose.map(n => (windDays ? n / windDays : 0)),
     windFromDeg: maxSector * 22.5,
+    windRoseMonths: roseM.map(m => { const n = m.reduce((a, b) => a + b, 0); return m.map(x => (n ? x / n : 0)); }),
     ...(south ? { south: true as const } : {}),
   };
 }
@@ -129,7 +133,7 @@ export function cachedSiteClimate(lat: number, lon: number): SiteClimate | null 
   try {
     const raw = localStorage.getItem(SUMMARY_KEY(lat, lon));
     const v = raw ? JSON.parse(raw) as { at: number; c: SiteClimate } : null;
-    return v && Date.now() - v.at < SUMMARY_MS && v.c && typeof v.c.zone === 'number' && (lat >= 0 || v.c.south) ? v.c : null;
+    return v && Date.now() - v.at < SUMMARY_MS && v.c && typeof v.c.zone === 'number' && Array.isArray(v.c.windRoseMonths) && (lat >= 0 || v.c.south) ? v.c : null;
   } catch { return null; }
 }
 

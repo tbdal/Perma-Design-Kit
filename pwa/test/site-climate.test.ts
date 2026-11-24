@@ -43,6 +43,9 @@ describe('summarizeClimate', () => {
     expect(Math.round(c.precipMm)).toBeGreaterThanOrEqual(730);
     expect(c.windFromDeg).toBe(247.5);                      // 250° → WSW sector
     expect(c.windRose.reduce((s, v) => s + v, 0)).toBeCloseTo(1, 5);
+    // per month: January/February from the east (90°), the rest WSW
+    expect(c.windRoseMonths[0][4]).toBe(1);
+    expect(c.windRoseMonths[6][11]).toBe(1);
   });
 });
 
