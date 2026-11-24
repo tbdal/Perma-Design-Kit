@@ -5460,6 +5460,8 @@ import Layout from '../layouts/Layout.astro';
   /** Kinds of hints (#606), by the prefix of their key, in the order shown. */
   const WARN_GROUPS = ['cl', 'so', 'cr', 'nb', 'sh'] as const;
   const WARN_GROUP_LABEL: Record<(typeof WARN_GROUPS)[number], string> = { cl: 'warnGroupClimate', so: 'warnGroupSoil', cr: 'warnGroupCrowd', nb: 'warnGroupNeighbor', sh: 'warnGroupShade' };
+  /** Hint groups of modules (addHints); their keys start with `px-<featureId>:`. */
+  const pluginHints: { featureId: string; label: string; fn: (plan: GardenPlan) => { key: string; ids: string[]; text: string }[] }[] = [];
   const warnFolds = new Map<string, boolean>();
   type WarnItem = { key: string; ids: string[]; text: string; marks: WarnMark[]; tone: 'bad' | 'good'; replace?: boolean };
   /** "Ersetzen …" on climate hints, when a module offers replacing (setReplaceHandler). */
@@ -5580,7 +5582,11 @@ import Layout from '../layouts/Layout.astro';
     const used = new Set(plan.placements.map(pl => pl.plantId));
     const plantSig = [...used].map(id => { const p = plantsById.get(id); return p ? `${id}:${p.heightM}:${p.widthM}:${p.growSpeedLow ? 1 : p.growSpeedHigh ? 3 : 2}:${+!!p.sunFull}${+!!p.sunMid}${+!!p.sunShadow}:${p.latinName}:${p.climateZone ?? ''}:${p.nitrogenFix ? 1 : 0}${p.mineralFix ? 1 : 0}${p.insects ? 1 : 0}${p.eatable ? 1 : 0}` : id; }).join(',');
     const env = `${terrainSeq(terrain)}|${extra.length}:${extra.reduce((a, o) => a + (o.kind === 'prism' ? o.minX + o.maxY + o.z1 : o.x + o.y + o.r), 0).toFixed(1)}|${seasonCache?.key ?? ''}|${plan.startYear ?? ''}|${plantSig}|${JSON.stringify([plan.soil, plan.areas.map(a => a.soil)])}`;
-    const sig = `${env}|${plan.placements.map(pl => `${pl.id}:${pl.plantId}:${pl.xM}:${pl.yM}:${pl.phaseYear ?? 0}:${pl.diedYear ?? ''}`).join(',')}|${currentClimate()?.zone ?? ''}${currentOutlook() ? JSON.stringify(scenarioOf(plan)) : ''}|${[...loadIgnored(plan.id)].join(',')}|${warnShow}|${lang}`;
+    const pluginItems = pluginHints.filter(h => featureOn(h.featureId)).flatMap(h => {
+      try { return h.fn(plan).map(x => ({ ...x, key: `px-${h.featureId}:${x.key}`, ids: x.ids.filter(id => byId.has(id)) })).filter(x => x.ids.length); }
+      catch (e) { console.warn('plugin hints failed', e); return []; }
+    });
+    const sig = `${pluginItems.map(x => x.key + x.text).join(',')}|${env}|${plan.placements.map(pl => `${pl.id}:${pl.plantId}:${pl.xM}:${pl.yM}:${pl.phaseYear ?? 0}:${pl.diedYear ?? ''}`).join(',')}|${currentClimate()?.zone ?? ''}${currentOutlook() ? JSON.stringify(scenarioOf(plan)) : ''}|${[...loadIgnored(plan.id)].join(',')}|${warnShow}|${lang}`;
     if (sig === lastWarnSig && plan === lastWarnPlan) { renderYield(); renderPhases(); return; }
     lastWarnSig = sig; lastWarnPlan = plan;
     renderClimateOut(); // the zone ruler shows the plan's plants
@@ -5658,6 +5664,7 @@ import Layout from '../layouts/Layout.astro';
       ...climateItems.map(c => ({ ...item(`cl:${c.ids.join(',')}:${c.text.slice(0, 12)}`, c.ids, c.text, c.ids.flatMap(crown)), replace: c.replace })),
       ...shade.map(w => item(`sh:${w.id}`, [w.id], t('warnShade', { name: name(w.id), h: fmt1(w.hours), need: t(w.need === 'full' ? 'warnNeedFull' : 'warnNeedMid') }), crown(w.id))),
       ...crowd.map(w => item(`cr:${w.a}:${w.b}`, [w.a, w.b], t('warnCrowded', { a: name(w.a), b: name(w.b), d: fmt1(w.distM), min: fmt1(w.minM) }), [...crown(w.a), ...crown(w.b)])),
+      ...pluginItems.map(x => item(x.key, x.ids, x.text, x.ids.flatMap(crown))),
     ];
     // Ignored hints stay out of the list and the markers (until "wieder anzeigen").
     const ignored = loadIgnored(plan.id);
@@ -5683,9 +5690,10 @@ import Layout from '../layouts/Layout.astro';
     // set stays while the plan is open.
     const row = (i: WarnItem) => `
       <li class="flex items-start gap-1"><button type="button" data-key="${escapeHtml(i.key)}" data-tone="bad" aria-pressed="false" class="min-w-0 flex-1 rounded px-1.5 py-1 text-left hover:bg-red-50 dark:hover:bg-red-900/30">${escapeHtml(i.text)}</button>${i.replace && replaceHandler ? `<button type="button" data-warn-replace="${escapeHtml(i.key)}" class="shrink-0 rounded px-1.5 py-1 text-[11px] underline text-red-900 dark:text-red-200 hover:bg-red-50 dark:hover:bg-red-900/30">${escapeHtml(t('warnReplace'))}</button>` : ''}<button type="button" data-warn-ignore="${escapeHtml(i.key)}" title="${escapeHtml(t('warnIgnore'))}" aria-label="${escapeHtml(t('warnIgnore'))}" class="shrink-0 rounded px-1.5 py-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800">×</button></li>`;
-    const groups = WARN_GROUPS.map(g => ({ g, list: items.filter(i => i.key.startsWith(g + ':')) })).filter(x => x.list.length);
-    warningsList.innerHTML = groups.map(({ g, list }) => `<li data-warn-group="${g}"><details${(warnFolds.get(g) ?? list.length <= 6) ? ' open' : ''}>
-      <summary class="cursor-pointer rounded px-1.5 py-1 font-semibold text-red-900 hover:bg-red-50 dark:text-red-200 dark:hover:bg-red-900/30">${escapeHtml(t(WARN_GROUP_LABEL[g]))} <span class="font-normal text-stone-500 dark:text-stone-400">(${list.length})</span></summary>
+    const groups = [...WARN_GROUPS.map(g => ({ g: g as string, label: t(WARN_GROUP_LABEL[g]) })), ...pluginHints.map(h => ({ g: `px-${h.featureId}`, label: h.label }))]
+      .map(x => ({ ...x, list: items.filter(i => i.key.startsWith(x.g + ':')) })).filter(x => x.list.length);
+    warningsList.innerHTML = groups.map(({ g, label, list }) => `<li data-warn-group="${g}"><details${(warnFolds.get(g) ?? list.length <= 6) ? ' open' : ''}>
+      <summary class="cursor-pointer rounded px-1.5 py-1 font-semibold text-red-900 hover:bg-red-50 dark:text-red-200 dark:hover:bg-red-900/30">${escapeHtml(label)} <span class="font-normal text-stone-500 dark:text-stone-400">(${list.length})</span></summary>
       <ul class="space-y-0.5 pl-2">${list.slice(0, 30).map(row).join('')}${list.length > 30 ? `<li class="px-1.5 py-1 text-[11px] text-stone-500 dark:text-stone-400">${escapeHtml(t('warnListMore', { n: list.length - 30 }))}</li>` : ''}</ul></details></li>`).join('');
     warningsList.querySelectorAll<HTMLDetailsElement>('[data-warn-group] > details').forEach(d => d.addEventListener('toggle', () => {
       warnFolds.set(d.parentElement!.dataset.warnGroup!, d.open);
@@ -5933,6 +5941,7 @@ import Layout from '../layouts/Layout.astro';
     },
     isHidden: id => hiddenByPlugin(id),
     importGeoJson: data => importGeoJsonData(data),
+    addHints(featureId, label, fn) { pluginHints.push({ featureId, label, fn }); scheduleWarnings(); },
     addSelectionExtra(featureId, render) { selectionExtras.push({ featureId, render }); renderSelectedPanel(); },
     previewPlant: plant => openPlantEditor(plant, true),
     async addPlant(plant) {
