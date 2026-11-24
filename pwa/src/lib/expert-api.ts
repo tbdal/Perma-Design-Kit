@@ -84,6 +84,13 @@ export interface GartenplanApi {
   placePlantAt(plantId: string, xM: number, yM: number): string | null;
   /** Direct sun hours per day at a plan point with what the plan has now (plants at the shown age, terrain, buildings, plugins' shade casters); `mode` follows the "Einfärben" choice (a chosen day, else the summer half-year). Null without a plan. */
   sunHoursAt(xM: number, yM: number): { hours: number; maxHours: number; mode: 'day' | 'season' } | null;
+  /** Changes the ground the water analysis runs on (while the feature is on): `modify` gets the plan's elevation grid and returns
+   *  new heights (same size), the share of rain that runs off per cell and/or retention groups (water.ts WaterOptions); `analyzed`
+   *  gets the grid used and the result after each new analysis. Call again (also with the same model) when its input changed; null removes it. */
+  setWaterModel(featureId: string, model: {
+    modify(g: import('./terrain').ElevationGrid): { heights?: Float32Array; runoff?: Float32Array; retention?: { group: Int32Array; eventM: number } } | null;
+    analyzed?(g: import('./terrain').ElevationGrid, w: import('./water').WaterAnalysis): void;
+  } | null): void;
   /** Ground height (m above sea level) at a plan point, or null without terrain data. */
   groundAt(xM: number, yM: number): number | null;
   /** Redraw what depends on plugin data: 2D overlays, the 3D view, sun hours, hints. */

@@ -65,3 +65,28 @@ describe('roof rain', () => {
     expect(roofRainM3(a, 800)).toBeCloseTo(76.8);
   });
 });
+
+describe('runoff weights and retention groups', () => {
+  const v = () => grid(60, 60, (x, y) => 10 - y * 0.05 + Math.abs(x - 30) * 0.03);
+  const rect = { minX: 0, minY: 0, maxX: 59, maxY: 59 };
+  const maxCatch = (w: ReturnType<typeof analyzeWater>) => Math.max(...w.flow.map(f => f.catchmentM2));
+  it('less runoff → smaller catchments', () => {
+    const g = v();
+    const full = analyzeWater(g, { rect, minCatchmentM2: 10 });
+    const half = analyzeWater(g, { rect, minCatchmentM2: 10, runoff: new Float32Array(60 * 60).fill(0.5) });
+    expect(maxCatch(half)).toBeCloseTo(maxCatch(full) / 2, 0);
+  });
+  it('a dug basin in the valley stores water and cuts the flow below it', () => {
+    const g = v();
+    const group = new Int32Array(60 * 60);
+    for (let j = 28; j < 32; j++) for (let i = 28; i < 33; i++) { const k = j * 60 + i; group[k] = 1; g.heights[k] -= 0.5; }
+    const plain = analyzeWater(g, { rect, minCatchmentM2: 10 });
+    const w = analyzeWater(g, { rect, minCatchmentM2: 10, retention: { group, eventM: 0.03 * 0.3 } });
+    const r = w.groups![1];
+    expect(r.volumeM3).toBeGreaterThan(1);
+    expect(r.inflowM2).toBeGreaterThan(500);
+    expect(r.share).toBeGreaterThan(0);
+    expect(r.share).toBeLessThanOrEqual(1);
+    expect(maxCatch(w)).toBeLessThan(maxCatch(plain));
+  });
+});
