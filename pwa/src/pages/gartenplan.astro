@@ -2720,7 +2720,18 @@ import Layout from '../layouts/Layout.astro';
       renderAreasList();
       scheduleAutosave();
     });
+    if (area) for (const x of areaExtras) {
+      if (!featureOn(x.featureId)) continue;
+      const box = document.createElement('div');
+      box.dataset.feature = x.featureId;
+      box.className = 'mt-2';
+      const rm = selectedPanel.querySelector('#btn-remove-area');
+      selectedPanel.insertBefore(box, rm); // "Löschen" stays last
+      try { x.render(box, area.id); } catch (e) { console.warn('area extra failed', e); }
+    }
   }
+  // Boxes modules add under the selected area (addAreaExtra).
+  const areaExtras: { featureId: string; render: (box: HTMLElement, areaId: string) => void }[] = [];
 
   // ── Plan SVG: grid + boundary + plant markers ───────────────────────────
   // Each placement renders as a <g transform="translate(x,y)"> containing a
@@ -5971,6 +5982,7 @@ import Layout from '../layouts/Layout.astro';
     addClimateExtra(featureId, render) { climateExtras.push({ featureId, render }); renderClimatePanel(); },
     addHints(featureId, label, fn, more) { pluginHints.push({ featureId, label, fn, more }); scheduleWarnings(); },
     addSelectionExtra(featureId, render) { selectionExtras.push({ featureId, render }); renderSelectedPanel(); },
+    addAreaExtra(featureId, render) { areaExtras.push({ featureId, render }); if (selectedAreaId) renderSelectedShapePanel(); },
     previewPlant: plant => openPlantEditor(plant, true),
     async addPlant(plant) {
       if (plants.some(p => p.id === plant.id)) return; // plants a plugin only brings along (shared plans) are not in the list yet
