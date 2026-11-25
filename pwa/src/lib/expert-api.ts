@@ -101,6 +101,8 @@ export interface GartenplanApi {
   importGeoJson(data: unknown): Promise<void>;
   /** A box under the selected plant(s) in the selection panel, drawn again with every change of selection; `ids` = the selected placements. */
   addSelectionExtra(featureId: string, render: (box: HTMLElement, ids: string[]) => void): void;
+  /** A box in the panel of the selected area (above "Löschen"), drawn again whenever that panel is; `areaId` = the selected area. */
+  addAreaExtra(featureId: string, render: (box: HTMLElement, areaId: string) => void): void;
   /** Saves a plant into the user's list when it is not there yet (so placePlantAt() and the placements can use it). */
   addPlant(plant: PlantData): Promise<void>;
   /** Shows a plant that is not in the list yet in the plant editor over the plan ("Verwerfen"/"Speichern" at the top);
