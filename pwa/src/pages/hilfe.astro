@@ -376,7 +376,7 @@ import Layout from '../layouts/Layout.astro';
 
       <!-- 5 -->
       <details class="part" id="hintergrund">
-        <summary><span class="num">5</span><span><span class="title">Fachlicher Hintergrund</span><span class="hint">Designprozess, Waldgärten, Polykulturen &amp; Gilden</span></span></summary>
+        <summary><span class="num">5</span><span><span class="title">Fachlicher Hintergrund</span><span class="hint">Designprozess, Waldgärten, Polykulturen &amp; Gilden, Kriterien der Pflanzenwahl</span></span></summary>
         <div class="part-body">
           <p>Für die meisten Menschen funktioniert das Werkzeug in vereinfachter Form am besten. Es ist aber viel weiter gedacht und erlaubt deutlich mehr Detail und Anpassung, so dass auch fachliche Planungen möglich sind. Hier geben wir nur eine kurze fachliche Einordnung; zur Vertiefung stehen unten die <a href="#literatur">Quellen</a>.</p>
           <p>Ganz allgemein möchten wir die Frage beantworten, wie sich unsere Landnutzung im Einklang mit der Natur gestalten lässt. Dazu nutzen wir vor allem Wissen aus der Ökologie und den Naturwissenschaften, angewandt im Sinne der Ethik und der Designprinzipien der Permakultur. Am wichtigsten ist dabei, die Natur zu beobachten und nachzuahmen – von ihr lernen wir, zu „gärtnern wie der Wald“.</p>
@@ -424,6 +424,76 @@ import Layout from '../layouts/Layout.astro';
             <p>Von Polykultur kann man schon sprechen, wenn im Intensivanbau mehr als eine Schicht gepflanzt wird. Solch ein <b>Mischkulturanbau</b> („companion planting“, „interplanting“) kann sich durchaus gegenseitig fördern, baut aber keine komplexen Wechselbeziehungen auf.</p>
             <p>Diese entstehen erst, wenn Gehölze hinzukommen, meist als zentrales Element. Dann ist oft von <b>Obstbaum-Lebensgemeinschaften</b> die Rede: Obstbäume, die mit Förderpflanzen unterpflanzt werden.</p>
             <p>Darüber hinaus sind alle möglichen Zusammenstellungen holziger und krautiger Pflanzen für <b>besondere Designziele</b> denkbar – die einzige Grenze ist die Fantasie. Ein typisches Beispiel ist eine Windschutzhecke; ähnlich kann Sicht- oder Lärmschutz der gewünschte Ertrag sein. Polykulturen können als Gründüngungsfläche für benachbarten Intensivanbau dienen, in Küchennähe kulinarische Nutzen erfüllen, Naturmaterialien für Kunst und Handwerk liefern und vieles mehr.</p>
+          </div></details>
+
+          <details class="sub" id="kriterien-wahl"><summary>Pflanzen- und Sortenwahl: Kriterien</summary><div class="sub-body">
+            <p>Welche Kriterien bei der Wahl von Art und Sorte zählen, und welche davon das Perma Design Kit schon prüft. Grundlage sind die Pflanzendaten, das Klima am Standort, der Boden je Fläche und die Hinweise im Plan; Funktionen mit dem Zusatz „Beta-Test“ gibt es bisher nur dort.</p>
+            <p class="small"><span class="amp ok"></span>berücksichtigt · <span class="amp mid"></span>teilweise oder nur als Text/Hinweis · <span class="amp no"></span>fehlt. Stand November 2026: von 41 Kriterien sind 23 berücksichtigt, 7 teilweise, 11 fehlen.</p>
+            <div class="tablewrap"><table class="krit">
+              <thead><tr><th>Bereich</th><th>Kriterium</th><th>Stand</th><th>Wo im PDK</th></tr></thead>
+              <tbody>
+                <tr><td>Standort und Klima</td><td>Winterhärte (USDA-Zone)</td><td><span class="amp ok"></span>berücksichtigt</td><td>Klimazone der Pflanze gegen die Zone des Standorts, Hinweis im Plan</td></tr>
+                <tr><td></td><td>Klima im Zieljahr (Klimawandel)</td><td><span class="amp ok"></span>berücksichtigt</td><td>Zieljahr, Szenario und Modell je Plan (Beta-Test)</td></tr>
+                <tr><td></td><td>Spätfrost zur Blüte</td><td><span class="amp ok"></span>berücksichtigt</td><td>letzter Frost gegen Blühmonat, Kalender „Frostschutz“; Kaltluftsenken im Beta-Test</td></tr>
+                <tr><td></td><td>Hitze, Kältebedarf (Chill Hours), Wärmesumme bis zur Reife</td><td><span class="amp ok"></span>berücksichtigt</td><td>aus Tagesminimum und -maximum (Beta-Test)</td></tr>
+                <tr><td></td><td>Licht</td><td><span class="amp ok"></span>berücksichtigt</td><td>Sonne, Halbschatten, Schatten gegen Sonnenstunden am Punkt, Schattenhinweise im Plan</td></tr>
+                <tr><td></td><td>Wasser: Trockenheit, Staunässe</td><td><span class="amp ok"></span>berücksichtigt</td><td>Wasserbedarf der Pflanze, Bodenfeuchte je Fläche, Sommerregen im Zieljahr</td></tr>
+                <tr><td></td><td>Boden: pH, Bodenart, Nährstoffarmut</td><td><span class="amp ok"></span>berücksichtigt</td><td>Boden je Fläche, mit Vorschlag aus SoilGrids und BÜK 200</td></tr>
+                <tr><td></td><td>Wind, Küste</td><td><span class="amp ok"></span>berücksichtigt</td><td>Pflanzendaten Windschutz und Küste; Windschutz am Ort im Beta-Test</td></tr>
+                <tr><td></td><td>Mikroklima (Senke, Südwand, Hang)</td><td><span class="amp ok"></span>berücksichtigt</td><td>aus Gelände, Gebäuden und Sonne (Beta-Test)</td></tr>
+                <tr><td></td><td>Wasser im Gelände (Abfluss, Senken)</td><td><span class="amp mid"></span>teilweise</td><td>Wasser-Ebene im Plan; noch nicht mit der Pflanzenwahl verknüpft</td></tr>
+                <tr><td></td><td>Salz (Streusalz, Küste), Immissionen, Stadtklima</td><td><span class="amp no"></span>fehlt</td><td>–</td></tr>
+                <tr><td></td><td>Bewässerung möglich oder nicht</td><td><span class="amp no"></span>fehlt</td><td>–</td></tr>
+                <tr><td>Nutzen und Funktion</td><td>Nutzung (essbar, Heilpflanze, Holz, Futter, Faser …)</td><td><span class="amp ok"></span>berücksichtigt</td><td>Pflanzendaten und Filter der Pflanzenliste</td></tr>
+                <tr><td></td><td>Ökologische Funktion (N-Fixierer, Mineralsammler, Insekten, Schädlingsabwehr, Bodendecker)</td><td><span class="amp ok"></span>berücksichtigt</td><td>Pflanzendaten, Rollen in Polykulturen, Auswertungen im Plan</td></tr>
+                <tr><td></td><td>Blüh- und Erntemonate, Trachtlücken</td><td><span class="amp ok"></span>berücksichtigt</td><td>Kalender; Trachtlücken im Beta-Test</td></tr>
+                <tr><td></td><td>Ertrag, Nährwerte, Wirtschaftlichkeit</td><td><span class="amp ok"></span>berücksichtigt</td><td>Beta-Test</td></tr>
+                <tr><td></td><td>Wildtiere (Vogelnährgehölz, Unterschlupf)</td><td><span class="amp mid"></span>teilweise</td><td>nur das Merkmal „Kleintiere“</td></tr>
+                <tr><td></td><td>Spezialisten (Raupenfutterpflanzen, oligolektische Wildbienen)</td><td><span class="amp no"></span>fehlt</td><td>–</td></tr>
+                <tr><td>Plan und Gestaltung</td><td>Schicht, Wuchsform, Endgröße, Wuchsgeschwindigkeit</td><td><span class="amp ok"></span>berücksichtigt</td><td>Pflanzendaten, Jahre-Regler im Plan</td></tr>
+                <tr><td></td><td>Abstand und Konkurrenz</td><td><span class="amp ok"></span>berücksichtigt</td><td>Hinweis „zu eng“ im Plan</td></tr>
+                <tr><td></td><td>Nachbarschaft (z. B. Juglon der Walnuss)</td><td><span class="amp ok"></span>berücksichtigt</td><td>Hinweise zu Nachbarn im Plan</td></tr>
+                <tr><td></td><td>Wurzelbild, Ausläufer</td><td><span class="amp ok"></span>berücksichtigt</td><td>Daten aus Edible Forest Gardens (Beta-Test)</td></tr>
+                <tr><td></td><td>Grenzabstand nach Nachbarrecht</td><td><span class="amp mid"></span>teilweise</td><td>Beta-Test: Bayern, Niedersachsen, sonst Faustregel (halbe Endhöhe)</td></tr>
+                <tr><td></td><td>Pflegeaufwand, Zone</td><td><span class="amp ok"></span>berücksichtigt</td><td>Kalender, Permakultur-Zonen im Plan</td></tr>
+                <tr><td>Sicherheit und Naturschutz</td><td>Invasive Arten (EU-Unionsliste, VO (EU) 1143/2014)</td><td><span class="amp ok"></span>berücksichtigt</td><td>Beta-Test</td></tr>
+                <tr><td></td><td>Nationale Einstufung (BfN: Schwarze, Graue Liste, Beobachtungsliste)</td><td><span class="amp no"></span>fehlt</td><td>– (Quelle: Nehring et al. 2013, BfN-Skripten 352)</td></tr>
+                <tr><td></td><td>Heimisch</td><td><span class="amp mid"></span>teilweise</td><td>nur grob „Europa“ aus Edible Forest Gardens; kein Abgleich mit einer deutschen Florenliste</td></tr>
+                <tr><td></td><td>Gebietseigen (Vorkommensgebiet, § 40 BNatSchG)</td><td><span class="amp no"></span>fehlt</td><td>– (siehe unten)</td></tr>
+                <tr><td></td><td>Giftigkeit, Dornen</td><td><span class="amp mid"></span>teilweise</td><td>Daten aus Edible Forest Gardens, lückenhaft</td></tr>
+                <tr><td></td><td>Allergene (Pollen)</td><td><span class="amp no"></span>fehlt</td><td>–</td></tr>
+                <tr><td></td><td>Pflanzengesundheit (Feuerbrand-Wirte, Zwischenwirte wie Wacholder beim Birnengitterrost)</td><td><span class="amp no"></span>fehlt</td><td>–</td></tr>
+                <tr><td>Sortenwahl</td><td>Befruchtung, Befruchtersorte, Ploidie</td><td><span class="amp ok"></span>berücksichtigt</td><td>Beta-Test: Partner in Reichweite je nach Bestäubung (Insekten, Wind), mit gemeinsamer Blüte</td></tr>
+                <tr><td></td><td>Unterlage, Wuchsstärke, Erziehungsform</td><td><span class="amp ok"></span>berücksichtigt</td><td>Beta-Test</td></tr>
+                <tr><td></td><td>Reifezeit, Genussreife, Lagerfähigkeit, Verwendung</td><td><span class="amp ok"></span>berücksichtigt</td><td>Beta-Test, Reife gegen Wärmesumme</td></tr>
+                <tr><td></td><td>Krankheitsanfälligkeit (Schorf, Mehltau, Feuerbrand)</td><td><span class="amp mid"></span>teilweise</td><td>Beta-Test, als Text und grob in der Bewertung</td></tr>
+                <tr><td></td><td>Regionale Eignung, Lokal- und Regionalsorten</td><td><span class="amp no"></span>fehlt</td><td>Quellen nur als Text; keine Liste je Region</td></tr>
+                <tr><td></td><td>Alternanz, Selbstfruchtbarkeit als Wert</td><td><span class="amp no"></span>fehlt</td><td>nur Freitext</td></tr>
+                <tr><td>Recht und Förderung</td><td>Förderprogramme mit Pflanzauflagen</td><td><span class="amp mid"></span>teilweise</td><td>Beta-Test: Auflagen genannt (z. B. „50 % gebietseigenes Pflanzgut“), nicht am Plan geprüft</td></tr>
+                <tr><td></td><td>Ökopunkte</td><td><span class="amp ok"></span>berücksichtigt</td><td>Beta-Test</td></tr>
+                <tr><td></td><td>Kommunale Vorgaben (Baumschutzsatzung, Pflanzlisten im Bebauungsplan)</td><td><span class="amp no"></span>fehlt</td><td>–</td></tr>
+                <tr><td></td><td>Herkunft forstlicher Arten (Forstvermehrungsgutgesetz)</td><td><span class="amp no"></span>fehlt</td><td>–</td></tr>
+              </tbody>
+            </table></div>
+            <h4>Empfehlungen von Behörden und Verbänden</h4>
+            <ul>
+              <li><b>§ 40 Abs. 1 BNatSchG:</b> Seit dem 1. März 2020 braucht das Ausbringen gebietsfremder Pflanzen in der freien Natur eine Genehmigung. Gehölze und Saatgut sollen aus dem passenden Vorkommensgebiet stammen. Gärten und Siedlungsbereich gehören nicht zur freien Natur, der Anbau in Land- und Forstwirtschaft ist ausgenommen; Hecken und Feldgehölze in der Feldflur fallen darunter.</li>
+              <li><b>BMU (2012): Leitfaden zur Verwendung gebietseigener Gehölze.</b> Teilt Deutschland in sechs Vorkommensgebiete für Gehölze; Grundlage der Herkunftsnachweise (z. B. Zertifikate der Erzeugergemeinschaften).</li>
+              <li><b>Regiosaatgut:</b> Erhaltungsmischungsverordnung und 22 Ursprungsgebiete für Wildpflanzen-Saatgut (Verband deutscher Wildsamen- und Wildpflanzenproduzenten).</li>
+              <li><b>BfN, Neobiota:</b> Invasivitätsbewertungen mit Schwarzer, Grauer und Beobachtungsliste; ergänzen die EU-Unionsliste um Arten, die in Deutschland Probleme machen (z. B. Robinie, Spätblühende Traubenkirsche).</li>
+              <li><b>Landesämter:</b> Listen gebietseigener Gehölze je Naturraum und Hinweise zur Pflanzung in der freien Landschaft (z. B. LfU Bayern); Förderprogramme verlangen oft Arten aus diesen Listen.</li>
+              <li><b>Stadt- und Klimabäume:</b> GALK-Straßenbaumliste und Klima-Arten-Matrix (KLAM, Roloff) bewerten Trockenheits- und Frosttoleranz; LWG Veitshöchheim („Stadtgrün 2021“) mit Praxisversuchen.</li>
+              <li><b>Obstsorten:</b> Sortenempfehlungen der Länder für Streuobst, Regionalsorten von Pomologen-Verein und Landesverbänden, Deutsche Genbank Obst; Feuerbrand-Regeln (Julius Kühn-Institut) für Kernobst und Zierquitten.</li>
+              <li><b>Naturschutzverbände:</b> NABU und BUND empfehlen heimische Vogelschutz- und Wildbienengehölze; Listen meist nach Art, nicht nach Herkunft.</li>
+            </ul>
+            <h4>Was als Nächstes kommen soll</h4>
+            <ol>
+              <li><b>Gebietseigen und heimisch:</b> Liste „in Deutschland heimisch“ (z. B. aus der Florenliste) und Vorkommensgebiet aus dem Standort des Plans; Hinweis bei Plänen außerhalb des Siedlungsbereichs. Passt zur Förderprüfung.</li>
+              <li><b>BfN-Listen</b> neben der EU-Unionsliste: Warnung bei Arten der Grauen Liste.</li>
+              <li><b>Regionale Sortenempfehlungen</b> als Daten je Bundesland.</li>
+              <li><b>Pflanzengesundheit:</b> Feuerbrand-Wirte und Zwischenwirte (Wacholder–Birne) als Nachbarschaftsregel.</li>
+              <li><b>Förderauflagen am Plan prüfen</b> (Anteil gebietseigener Arten, Mindestzahl der Arten).</li>
+            </ol>
           </div></details>
         </div>
       </details>
@@ -948,7 +1018,7 @@ import Layout from '../layouts/Layout.astro';
       </details>
 
       <details class="part" id="en-hintergrund">
-        <summary><span class="num">5</span><span><span class="title">Background</span><span class="hint">Design process, forest gardens, polycultures &amp; guilds</span></span></summary>
+        <summary><span class="num">5</span><span><span class="title">Background</span><span class="hint">Design process, forest gardens, polycultures &amp; guilds, plant choice criteria</span></span></summary>
         <div class="part-body">
           <p>For most people the tool works best in its simplified form. But it is designed to go much further and allows far more detail and customisation, so professional planning is possible too. Here we only give a short outline; for more depth see the <a href="#literatur">sources</a> below.</p>
           <p>In general we want to answer the question of how our land use can be shaped in harmony with nature. For this we draw above all on ecology and the natural sciences, applied in the spirit of permaculture ethics and design principles. Most important is observing and imitating nature – from it we learn to “garden like the forest”.</p>
@@ -996,6 +1066,76 @@ import Layout from '../layouts/Layout.astro';
             <p>You can already speak of a polyculture when more than one layer is planted in intensive growing. Such <b>mixed cropping</b> (“companion planting”, “interplanting”) can be mutually beneficial, but it does not build complex relationships.</p>
             <p>Those only arise once woody plants join in, usually as the central element. People then often speak of <b>fruit tree guilds</b>: fruit trees underplanted with supporting plants.</p>
             <p>Beyond that, all kinds of combinations of woody and herbaceous plants for <b>special design goals</b> are possible – the only real limit is imagination. A typical example is a windbreak hedge; screening from view or noise can be the desired yield as well. Polycultures can serve as green manure areas for neighbouring intensive beds, provide culinary uses near the kitchen, supply natural materials for arts and crafts, and much more.</p>
+          </div></details>
+
+          <details class="sub" id="en-kriterien-wahl"><summary>Choosing species and varieties: criteria</summary><div class="sub-body">
+            <p>Which criteria matter when choosing a species and a variety, and which of them the Perma Design Kit already checks. It works from the plant data, the climate at the site, the soil per area and the hints in the plan; features marked “beta test” are only available there so far.</p>
+            <p class="small"><span class="amp ok"></span>covered · <span class="amp mid"></span>partly, or only as text/hint · <span class="amp no"></span>missing. As of November 2026: of 41 criteria, 23 are covered, 7 partly, 11 missing.</p>
+            <div class="tablewrap"><table class="krit">
+              <thead><tr><th>Area</th><th>Criterion</th><th>Status</th><th>Where in the PDK</th></tr></thead>
+              <tbody>
+                <tr><td>Site and climate</td><td>Hardiness (USDA zone)</td><td><span class="amp ok"></span>covered</td><td>plant’s climate zone against the site’s zone, hint in the plan</td></tr>
+                <tr><td></td><td>Climate in the target year (climate change)</td><td><span class="amp ok"></span>covered</td><td>target year, scenario and model per plan (beta test)</td></tr>
+                <tr><td></td><td>Late frost during flowering</td><td><span class="amp ok"></span>covered</td><td>last frost against flowering month, calendar “frost protection”; cold-air hollows in the beta test</td></tr>
+                <tr><td></td><td>Heat, chill hours, heat sum until ripening</td><td><span class="amp ok"></span>covered</td><td>from daily minimum and maximum (beta test)</td></tr>
+                <tr><td></td><td>Light</td><td><span class="amp ok"></span>covered</td><td>sun, partial shade, shade against sun hours at the spot, shade hints in the plan</td></tr>
+                <tr><td></td><td>Water: drought, waterlogging</td><td><span class="amp ok"></span>covered</td><td>plant’s water needs, soil moisture per area, summer rain in the target year</td></tr>
+                <tr><td></td><td>Soil: pH, texture, poor soil</td><td><span class="amp ok"></span>covered</td><td>soil per area, with a suggestion from SoilGrids and BÜK 200</td></tr>
+                <tr><td></td><td>Wind, coast</td><td><span class="amp ok"></span>covered</td><td>plant data windbreak and coast; shelter at the spot in the beta test</td></tr>
+                <tr><td></td><td>Microclimate (hollow, south wall, slope)</td><td><span class="amp ok"></span>covered</td><td>from terrain, buildings and sun (beta test)</td></tr>
+                <tr><td></td><td>Water in the terrain (runoff, hollows)</td><td><span class="amp mid"></span>partly</td><td>water layer in the plan; not yet linked to plant choice</td></tr>
+                <tr><td></td><td>Salt (road salt, coast), pollution, urban climate</td><td><span class="amp no"></span>missing</td><td>–</td></tr>
+                <tr><td></td><td>Irrigation possible or not</td><td><span class="amp no"></span>missing</td><td>–</td></tr>
+                <tr><td>Use and function</td><td>Use (edible, medicinal, wood, fodder, fibre …)</td><td><span class="amp ok"></span>covered</td><td>plant data and filters of the plant list</td></tr>
+                <tr><td></td><td>Ecological function (nitrogen fixer, dynamic accumulator, insects, pest control, ground cover)</td><td><span class="amp ok"></span>covered</td><td>plant data, roles in polycultures, analyses in the plan</td></tr>
+                <tr><td></td><td>Flowering and harvest months, forage gaps</td><td><span class="amp ok"></span>covered</td><td>calendar; forage gaps in the beta test</td></tr>
+                <tr><td></td><td>Yield, nutrients, economics</td><td><span class="amp ok"></span>covered</td><td>beta test</td></tr>
+                <tr><td></td><td>Wildlife (food for birds, shelter)</td><td><span class="amp mid"></span>partly</td><td>only the attribute “wildlife”</td></tr>
+                <tr><td></td><td>Specialists (caterpillar food plants, oligolectic wild bees)</td><td><span class="amp no"></span>missing</td><td>–</td></tr>
+                <tr><td>Plan and design</td><td>Layer, habit, final size, growth rate</td><td><span class="amp ok"></span>covered</td><td>plant data, years slider in the plan</td></tr>
+                <tr><td></td><td>Spacing and competition</td><td><span class="amp ok"></span>covered</td><td>hint “too close” in the plan</td></tr>
+                <tr><td></td><td>Neighbours (e.g. walnut juglone)</td><td><span class="amp ok"></span>covered</td><td>neighbour hints in the plan</td></tr>
+                <tr><td></td><td>Root pattern, runners</td><td><span class="amp ok"></span>covered</td><td>data from Edible Forest Gardens (beta test)</td></tr>
+                <tr><td></td><td>Boundary distance under neighbour law</td><td><span class="amp mid"></span>partly</td><td>beta test: Bavaria, Lower Saxony, otherwise rule of thumb (half the final height)</td></tr>
+                <tr><td></td><td>Care effort, zone</td><td><span class="amp ok"></span>covered</td><td>calendar, permaculture zones in the plan</td></tr>
+                <tr><td>Safety and nature conservation</td><td>Invasive species (EU Union list, Reg. (EU) 1143/2014)</td><td><span class="amp ok"></span>covered</td><td>beta test</td></tr>
+                <tr><td></td><td>National rating (BfN: black, grey and watch list)</td><td><span class="amp no"></span>missing</td><td>– (source: Nehring et al. 2013, BfN-Skripten 352)</td></tr>
+                <tr><td></td><td>Native</td><td><span class="amp mid"></span>partly</td><td>only roughly “Europe” from Edible Forest Gardens; no check against a German flora list</td></tr>
+                <tr><td></td><td>Regional provenance (§ 40 BNatSchG)</td><td><span class="amp no"></span>missing</td><td>– (see below)</td></tr>
+                <tr><td></td><td>Toxicity, thorns</td><td><span class="amp mid"></span>partly</td><td>data from Edible Forest Gardens, incomplete</td></tr>
+                <tr><td></td><td>Allergens (pollen)</td><td><span class="amp no"></span>missing</td><td>–</td></tr>
+                <tr><td></td><td>Plant health (fire blight hosts, alternate hosts such as juniper for pear rust)</td><td><span class="amp no"></span>missing</td><td>–</td></tr>
+                <tr><td>Choice of variety</td><td>Pollination, pollinator variety, ploidy</td><td><span class="amp ok"></span>covered</td><td>beta test: partner within reach by pollination type (insects, wind), with overlapping bloom</td></tr>
+                <tr><td></td><td>Rootstock, vigour, training form</td><td><span class="amp ok"></span>covered</td><td>beta test</td></tr>
+                <tr><td></td><td>Ripening, eating ripeness, storage, use</td><td><span class="amp ok"></span>covered</td><td>beta test, ripening against heat sum</td></tr>
+                <tr><td></td><td>Disease susceptibility (scab, mildew, fire blight)</td><td><span class="amp mid"></span>partly</td><td>beta test, as text and roughly in the rating</td></tr>
+                <tr><td></td><td>Regional suitability, local and regional varieties</td><td><span class="amp no"></span>missing</td><td>sources as text only; no list per region</td></tr>
+                <tr><td></td><td>Biennial bearing, self-fertility as a value</td><td><span class="amp no"></span>missing</td><td>free text only</td></tr>
+                <tr><td>Law and funding</td><td>Funding programmes with planting conditions</td><td><span class="amp mid"></span>partly</td><td>beta test: conditions named (e.g. “50 % regional planting stock”), not checked against the plan</td></tr>
+                <tr><td></td><td>Eco points (compensation)</td><td><span class="amp ok"></span>covered</td><td>beta test</td></tr>
+                <tr><td></td><td>Municipal rules (tree protection bylaw, plant lists in the development plan)</td><td><span class="amp no"></span>missing</td><td>–</td></tr>
+                <tr><td></td><td>Origin of forest species (Forest Reproductive Material Act)</td><td><span class="amp no"></span>missing</td><td>–</td></tr>
+              </tbody>
+            </table></div>
+            <h4>Recommendations from authorities and associations (Germany)</h4>
+            <ul>
+              <li><b>§ 40 (1) BNatSchG (Federal Nature Conservation Act):</b> since 1 March 2020, releasing non-native plants in the open countryside needs a permit. Woody plants and seed should come from the matching region of provenance. Gardens and built-up areas are not open countryside, and farming and forestry are exempt; hedges and field copses in farmland are covered.</li>
+              <li><b>BMU (2012): guideline on regional woody plants.</b> Divides Germany into six regions of provenance for woody plants; the basis for certificates of origin (e.g. from producer associations).</li>
+              <li><b>Regional seed:</b> conservation mixture ordinance and 22 regions of origin for wild plant seed (association of German wild seed and wild plant producers).</li>
+              <li><b>BfN, neobiota:</b> invasiveness ratings with black, grey and watch list; they add species that cause problems in Germany to the EU Union list (e.g. black locust, black cherry).</li>
+              <li><b>State agencies:</b> lists of regional woody plants per natural region and advice on planting in the open landscape (e.g. LfU Bavaria); funding programmes often require species from these lists.</li>
+              <li><b>Urban and climate trees:</b> GALK street tree list and the climate species matrix (KLAM, Roloff) rate drought and frost tolerance; LWG Veitshöchheim (“Stadtgrün 2021”) with field trials.</li>
+              <li><b>Fruit varieties:</b> state recommendations for orchard meadows, regional varieties from the pomologists’ association and state associations, German fruit gene bank; fire blight rules (Julius Kühn Institute) for pome fruit and ornamental quinces.</li>
+              <li><b>Conservation groups:</b> NABU and BUND recommend native woody plants for birds and wild bees; lists usually by species, not by provenance.</li>
+            </ul>
+            <h4>What should come next</h4>
+            <ol>
+              <li><b>Regional and native:</b> a list “native to Germany” (e.g. from the flora list) and the region of provenance from the plan’s site; a hint for plans outside built-up areas. Fits the funding check.</li>
+              <li><b>BfN lists</b> next to the EU Union list: a warning for species on the grey list.</li>
+              <li><b>Regional variety recommendations</b> as data per federal state.</li>
+              <li><b>Plant health:</b> fire blight hosts and alternate hosts (juniper–pear) as a neighbour rule.</li>
+              <li><b>Check funding conditions against the plan</b> (share of regional species, minimum number of species).</li>
+            </ol>
           </div></details>
         </div>
       </details>
@@ -1518,7 +1658,7 @@ import Layout from '../layouts/Layout.astro';
       </details>
 
       <details class="part" id="es-hintergrund">
-        <summary><span class="num">5</span><span><span class="title">Contexto</span><span class="hint">Proceso de diseño, bosques comestibles, policultivos &amp; gremios</span></span></summary>
+        <summary><span class="num">5</span><span><span class="title">Contexto</span><span class="hint">Proceso de diseño, bosques comestibles, policultivos &amp; gremios, criterios de elección</span></span></summary>
         <div class="part-body">
           <p>Para la mayoría de las personas la herramienta funciona mejor en su forma simplificada. Pero está pensada para ir mucho más lejos y permite mucho más detalle y personalización, de modo que también es posible la planificación profesional. Aquí solo damos una breve introducción; para profundizar, mira las <a href="#literatur">fuentes</a> más abajo.</p>
           <p>En general queremos responder a la pregunta de cómo puede organizarse nuestro uso de la tierra en armonía con la naturaleza. Para ello nos basamos sobre todo en la ecología y las ciencias naturales, aplicadas en el espíritu de la ética y los principios de diseño de la permacultura. Lo más importante es observar e imitar la naturaleza – de ella aprendemos a «cultivar como el bosque».</p>
@@ -1566,6 +1706,76 @@ import Layout from '../layouts/Layout.astro';
             <p>Ya se puede hablar de policultivo cuando en el cultivo intensivo se planta más de un estrato. Estos <b>cultivos asociados</b> («companion planting», «interplanting») pueden beneficiarse mutuamente, pero no crean relaciones complejas.</p>
             <p>Estas solo surgen cuando se suman plantas leñosas, normalmente como elemento central. Entonces se habla a menudo de <b>gremios de frutales</b>: árboles frutales con un sotobosque de plantas que los apoyan.</p>
             <p>Más allá de eso, son posibles todo tipo de combinaciones de leñosas y herbáceas para <b>objetivos de diseño especiales</b> – el único límite real es la imaginación. Un ejemplo típico es un seto cortavientos; también la protección frente a miradas o ruido puede ser el rendimiento deseado. Los policultivos pueden servir de abono verde para bancales intensivos vecinos, ofrecer usos culinarios cerca de la cocina, proporcionar materiales naturales para artesanía y mucho más.</p>
+          </div></details>
+
+          <details class="sub" id="es-kriterien-wahl"><summary>Elección de especies y variedades: criterios</summary><div class="sub-body">
+            <p>Qué criterios cuentan al elegir especie y variedad, y cuáles comprueba ya el Perma Design Kit. Se basa en los datos de las plantas, el clima del sitio, el suelo de cada zona y los avisos del plan; las funciones marcadas «prueba beta» solo están allí por ahora.</p>
+            <p class="small"><span class="amp ok"></span>considerado · <span class="amp mid"></span>en parte o solo como texto/aviso · <span class="amp no"></span>falta. Estado en noviembre de 2026: de 41 criterios, 23 considerados, 7 en parte, 11 faltan.</p>
+            <div class="tablewrap"><table class="krit">
+              <thead><tr><th>Ámbito</th><th>Criterio</th><th>Estado</th><th>Dónde en el PDK</th></tr></thead>
+              <tbody>
+                <tr><td>Sitio y clima</td><td>Rusticidad (zona USDA)</td><td><span class="amp ok"></span>considerado</td><td>zona climática de la planta frente a la del sitio, aviso en el plan</td></tr>
+                <tr><td></td><td>Clima en el año objetivo (cambio climático)</td><td><span class="amp ok"></span>considerado</td><td>año objetivo, escenario y modelo por plan (prueba beta)</td></tr>
+                <tr><td></td><td>Heladas tardías en floración</td><td><span class="amp ok"></span>considerado</td><td>última helada frente al mes de floración, calendario «protección contra heladas»; hondonadas de aire frío en la prueba beta</td></tr>
+                <tr><td></td><td>Calor, horas frío, suma térmica hasta la madurez</td><td><span class="amp ok"></span>considerado</td><td>a partir de mínimas y máximas diarias (prueba beta)</td></tr>
+                <tr><td></td><td>Luz</td><td><span class="amp ok"></span>considerado</td><td>sol, semisombra, sombra frente a horas de sol en el punto, avisos de sombra en el plan</td></tr>
+                <tr><td></td><td>Agua: sequía, encharcamiento</td><td><span class="amp ok"></span>considerado</td><td>necesidad de agua de la planta, humedad del suelo por zona, lluvia de verano en el año objetivo</td></tr>
+                <tr><td></td><td>Suelo: pH, textura, suelo pobre</td><td><span class="amp ok"></span>considerado</td><td>suelo por zona, con propuesta de SoilGrids y BÜK 200</td></tr>
+                <tr><td></td><td>Viento, costa</td><td><span class="amp ok"></span>considerado</td><td>datos de planta cortavientos y costa; protección en el punto en la prueba beta</td></tr>
+                <tr><td></td><td>Microclima (hondonada, muro sur, pendiente)</td><td><span class="amp ok"></span>considerado</td><td>a partir del terreno, edificios y sol (prueba beta)</td></tr>
+                <tr><td></td><td>Agua en el terreno (escorrentía, hondonadas)</td><td><span class="amp mid"></span>en parte</td><td>capa de agua en el plan; aún sin relación con la elección de plantas</td></tr>
+                <tr><td></td><td>Sal (sal de carretera, costa), contaminación, clima urbano</td><td><span class="amp no"></span>falta</td><td>–</td></tr>
+                <tr><td></td><td>Riego posible o no</td><td><span class="amp no"></span>falta</td><td>–</td></tr>
+                <tr><td>Uso y función</td><td>Uso (comestible, medicinal, madera, forraje, fibra …)</td><td><span class="amp ok"></span>considerado</td><td>datos de planta y filtros de la lista</td></tr>
+                <tr><td></td><td>Función ecológica (fijadora de N, acumuladora, insectos, control de plagas, cobertura)</td><td><span class="amp ok"></span>considerado</td><td>datos de planta, roles en policultivos, análisis en el plan</td></tr>
+                <tr><td></td><td>Meses de floración y cosecha, huecos de néctar</td><td><span class="amp ok"></span>considerado</td><td>calendario; huecos de néctar en la prueba beta</td></tr>
+                <tr><td></td><td>Rendimiento, nutrientes, rentabilidad</td><td><span class="amp ok"></span>considerado</td><td>prueba beta</td></tr>
+                <tr><td></td><td>Fauna (alimento para aves, refugio)</td><td><span class="amp mid"></span>en parte</td><td>solo el atributo «fauna»</td></tr>
+                <tr><td></td><td>Especialistas (plantas nutricias de orugas, abejas oligolécticas)</td><td><span class="amp no"></span>falta</td><td>–</td></tr>
+                <tr><td>Plan y diseño</td><td>Estrato, porte, tamaño final, velocidad de crecimiento</td><td><span class="amp ok"></span>considerado</td><td>datos de planta, control de años en el plan</td></tr>
+                <tr><td></td><td>Distancia y competencia</td><td><span class="amp ok"></span>considerado</td><td>aviso «demasiado cerca» en el plan</td></tr>
+                <tr><td></td><td>Vecindad (p. ej. juglona del nogal)</td><td><span class="amp ok"></span>considerado</td><td>avisos de vecindad en el plan</td></tr>
+                <tr><td></td><td>Sistema radicular, estolones</td><td><span class="amp ok"></span>considerado</td><td>datos de Edible Forest Gardens (prueba beta)</td></tr>
+                <tr><td></td><td>Distancia al lindero según derecho vecinal</td><td><span class="amp mid"></span>en parte</td><td>prueba beta: Baviera, Baja Sajonia, si no regla práctica (mitad de la altura final)</td></tr>
+                <tr><td></td><td>Esfuerzo de cuidado, zona</td><td><span class="amp ok"></span>considerado</td><td>calendario, zonas de permacultura en el plan</td></tr>
+                <tr><td>Seguridad y conservación</td><td>Especies invasoras (lista de la Unión, Reg. (UE) 1143/2014)</td><td><span class="amp ok"></span>considerado</td><td>prueba beta</td></tr>
+                <tr><td></td><td>Clasificación nacional (BfN: lista negra, gris y de observación)</td><td><span class="amp no"></span>falta</td><td>– (fuente: Nehring et al. 2013, BfN-Skripten 352)</td></tr>
+                <tr><td></td><td>Autóctona</td><td><span class="amp mid"></span>en parte</td><td>solo «Europa» de forma aproximada (Edible Forest Gardens); sin cotejo con una flora alemana</td></tr>
+                <tr><td></td><td>Procedencia regional (§ 40 BNatSchG)</td><td><span class="amp no"></span>falta</td><td>– (ver abajo)</td></tr>
+                <tr><td></td><td>Toxicidad, espinas</td><td><span class="amp mid"></span>en parte</td><td>datos de Edible Forest Gardens, incompletos</td></tr>
+                <tr><td></td><td>Alérgenos (polen)</td><td><span class="amp no"></span>falta</td><td>–</td></tr>
+                <tr><td></td><td>Sanidad vegetal (huéspedes del fuego bacteriano, huéspedes alternos como el enebro en la roya del peral)</td><td><span class="amp no"></span>falta</td><td>–</td></tr>
+                <tr><td>Elección de variedad</td><td>Polinización, variedad polinizadora, ploidía</td><td><span class="amp ok"></span>considerado</td><td>prueba beta: pareja al alcance según polinización (insectos, viento), con floración común</td></tr>
+                <tr><td></td><td>Portainjerto, vigor, forma de conducción</td><td><span class="amp ok"></span>considerado</td><td>prueba beta</td></tr>
+                <tr><td></td><td>Maduración, madurez de consumo, conservación, uso</td><td><span class="amp ok"></span>considerado</td><td>prueba beta, maduración frente a suma térmica</td></tr>
+                <tr><td></td><td>Sensibilidad a enfermedades (moteado, oídio, fuego bacteriano)</td><td><span class="amp mid"></span>en parte</td><td>prueba beta, como texto y de forma aproximada en la valoración</td></tr>
+                <tr><td></td><td>Idoneidad regional, variedades locales</td><td><span class="amp no"></span>falta</td><td>fuentes solo como texto; sin lista por región</td></tr>
+                <tr><td></td><td>Vecería, autofertilidad como valor</td><td><span class="amp no"></span>falta</td><td>solo texto libre</td></tr>
+                <tr><td>Normativa y ayudas</td><td>Programas de ayudas con condiciones de plantación</td><td><span class="amp mid"></span>en parte</td><td>prueba beta: condiciones indicadas (p. ej. «50 % de planta de procedencia regional»), no comprobadas en el plan</td></tr>
+                <tr><td></td><td>Ecopuntos (compensación)</td><td><span class="amp ok"></span>considerado</td><td>prueba beta</td></tr>
+                <tr><td></td><td>Normas municipales (ordenanza de arbolado, listas en el plan urbanístico)</td><td><span class="amp no"></span>falta</td><td>–</td></tr>
+                <tr><td></td><td>Origen de especies forestales (ley de material forestal de reproducción)</td><td><span class="amp no"></span>falta</td><td>–</td></tr>
+              </tbody>
+            </table></div>
+            <h4>Recomendaciones de autoridades y asociaciones (Alemania)</h4>
+            <ul>
+              <li><b>§ 40 (1) BNatSchG (ley federal de conservación de la naturaleza):</b> desde el 1 de marzo de 2020, introducir plantas no autóctonas en la naturaleza abierta requiere autorización. Leñosas y semillas deben proceder de la región de procedencia adecuada. Jardines y zonas urbanas no cuentan como naturaleza abierta, y la agricultura y la silvicultura están exentas; los setos y bosquetes en el campo sí están incluidos.</li>
+              <li><b>BMU (2012): guía sobre leñosas de procedencia regional.</b> Divide Alemania en seis regiones de procedencia para leñosas; base de los certificados de origen (p. ej. de asociaciones de productores).</li>
+              <li><b>Semilla regional:</b> reglamento de mezclas de conservación y 22 regiones de origen para semillas silvestres (asociación alemana de productores de semillas y plantas silvestres).</li>
+              <li><b>BfN, neobiota:</b> evaluaciones de invasividad con lista negra, gris y de observación; añaden a la lista de la Unión especies que causan problemas en Alemania (p. ej. falsa acacia, cerezo americano).</li>
+              <li><b>Agencias de los estados federados:</b> listas de leñosas regionales por región natural y consejos para plantar en el paisaje abierto (p. ej. LfU Baviera); las ayudas suelen exigir especies de estas listas.</li>
+              <li><b>Árboles urbanos y climáticos:</b> lista de árboles de calle GALK y matriz de especies climáticas (KLAM, Roloff) valoran la tolerancia a la sequía y a las heladas; LWG Veitshöchheim («Stadtgrün 2021») con ensayos de campo.</li>
+              <li><b>Variedades frutales:</b> recomendaciones de los estados para huertos tradicionales, variedades regionales de la asociación de pomólogos, banco genético alemán de frutales; normas sobre fuego bacteriano (Instituto Julius Kühn) para frutales de pepita y membrilleros ornamentales.</li>
+              <li><b>Asociaciones de conservación:</b> NABU y BUND recomiendan leñosas autóctonas para aves y abejas silvestres; listas normalmente por especie, no por procedencia.</li>
+            </ul>
+            <h4>Lo que debería venir después</h4>
+            <ol>
+              <li><b>Procedencia regional y autóctona:</b> lista «autóctona de Alemania» (p. ej. de la flora) y región de procedencia según el sitio del plan; aviso para planes fuera de zonas urbanas. Encaja con la comprobación de ayudas.</li>
+              <li><b>Listas del BfN</b> junto a la lista de la Unión: aviso para especies de la lista gris.</li>
+              <li><b>Recomendaciones regionales de variedades</b> como datos por estado federado.</li>
+              <li><b>Sanidad vegetal:</b> huéspedes del fuego bacteriano y huéspedes alternos (enebro–peral) como regla de vecindad.</li>
+              <li><b>Comprobar las condiciones de las ayudas en el plan</b> (proporción de especies regionales, número mínimo de especies).</li>
+            </ol>
           </div></details>
         </div>
       </details>
@@ -1817,6 +2027,10 @@ import Layout from '../layouts/Layout.astro';
   .hilfe .swatches { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; }
   .hilfe .sw { display: inline-block; width: 6px; height: 14px; border-radius: 2px; margin-right: 5px; vertical-align: -2px; }
   .hilfe .tablewrap { overflow-x: auto; }
+  .hilfe table.krit { min-width: 640px; }
+  .hilfe table.krit td:nth-child(3) { white-space: nowrap; }
+  .hilfe .amp { display: inline-block; width: .65em; height: .65em; border-radius: 50%; margin-right: .35em; vertical-align: .05em; }
+  .hilfe .amp.ok { background: #3f7d2c; } .hilfe .amp.mid { background: #c08413; } .hilfe .amp.no { background: #b03a2e; }
   .hilfe table { border-collapse: collapse; width: 100%; }
   .hilfe td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--h-line); vertical-align: top; }
   .hilfe td:first-child { white-space: nowrap; width: 1%; padding-right: 20px; }
