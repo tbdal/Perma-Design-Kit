@@ -1,6 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { crownShape } from '../src/lib/plant-mesh-3d';
-import { trunkRadiusM, maturityYears } from '../src/lib/growth-model';
+import { trunkRadiusM, maturityYears, displayRadiusM, growthLayer } from '../src/lib/growth-model';
+
+describe('growth by growth form (#6)', () => {
+  const base = { widthM: 2, growSpeedLow: false, growSpeedMid: true, growSpeedHigh: false };
+  it('herbs and shrubs reach full size long before trees', () => {
+    expect(maturityYears('mid', 'herb')).toBeLessThan(maturityYears('mid', 'shrub'));
+    expect(maturityYears('mid', 'shrub')).toBeLessThan(maturityYears('mid', 'tree'));
+    expect(displayRadiusM({ ...base, habit: 'herb' }, 1)).toBeCloseTo(0.5, 2);     // half-grown at half its time
+    expect(displayRadiusM({ ...base, habit: 'herb' }, 4)).toBeGreaterThan(0.94);
+    expect(displayRadiusM({ ...base, habit: 'tree' }, 4)).toBeLessThan(0.3);
+  });
+  it('without habit or height the old tree curve stays', () => {
+    expect(growthLayer({})).toBeNull();
+    expect(growthLayer({ heightM: 1.2 })).toBe('shrub');
+    expect(displayRadiusM(base, 15)).toBeCloseTo(0.95, 2);
+  });
+});
 
 const p = (latinName: string) => ({ latinName });
 

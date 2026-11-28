@@ -1,4 +1,5 @@
 import type { PlantData } from './types';
+import { deriveLayer, type PlantLayer } from './plant-layer';
 
 /**
  * Growth-over-time heuristic for the Gartenplan visualization. PFAF has no
@@ -10,6 +11,20 @@ import type { PlantData } from './types';
 export type GrowthPace = 'low' | 'mid' | 'high';
 
 const MATURITY_AGE_YEARS: Record<GrowthPace, number> = { high: 6, mid: 15, low: 30 };
+/** Years to (nearly) full size by growth form (#6): a perennial herb is full-grown after a few seasons, a shrub well
+ *  before a tree. Trees keep the original table. Same caveat: rough figures from garden practice, not measured data. */
+const MATURITY_BY_LAYER: Record<PlantLayer, Record<GrowthPace, number>> = {
+  tree: MATURITY_AGE_YEARS,
+  shrub: { high: 3, mid: 7, low: 15 },
+  climber: { high: 2, mid: 5, low: 10 },
+  herb: { high: 1, mid: 2, low: 4 },
+  rhizo: { high: 1, mid: 2, low: 3 },
+};
+type LayerHint = Partial<Pick<PlantData, 'heightM' | 'groundCover' | 'habit'>>;
+/** The layer when the plant says enough about its form (habit or height); else null = the tree table as before. */
+export function growthLayer(p: LayerHint): PlantLayer | null {
+  return p.habit || p.heightM != null ? deriveLayer({ heightM: p.heightM ?? null, groundCover: !!p.groundCover, habit: p.habit }) : null;
+}
 const MIN_DISPLAY_RADIUS_M = 0.08; // ~8cm floor so a year-0 planting stays visible/clickable
 
 /** 0 or ≥2 flags set is ambiguous — falls back to 'mid'. */
@@ -23,15 +38,15 @@ export function resolveGrowthPace(
 
 /** size(t)/final = 1 / (1 + e^-k(t - tMid)); tMid = maturityAge/2;
  *  k = ln(19)/tMid so the curve hits ~95% of final size at maturityAge. */
-export function growthFraction(years: number, pace: GrowthPace): number {
-  const tMid = MATURITY_AGE_YEARS[pace] / 2;
+export function growthFraction(years: number, pace: GrowthPace, layer: PlantLayer | null = null): number {
+  const tMid = maturityYears(pace, layer) / 2;
   const k = Math.log(19) / tMid;
   return 1 / (1 + Math.exp(-k * (Math.max(0, years) - tMid)));
 }
 
 /** Years until a plant of this pace is (nearly) full size. */
-export function maturityYears(pace: GrowthPace): number {
-  return MATURITY_AGE_YEARS[pace];
+export function maturityYears(pace: GrowthPace, layer: PlantLayer | null = null): number {
+  return (layer ? MATURITY_BY_LAYER[layer] : MATURITY_AGE_YEARS)[pace];
 }
 
 /**
@@ -46,10 +61,10 @@ export function trunkRadiusM(currentHeightM: number, years: number, pace: Growth
 }
 
 export function displayRadiusM(
-  p: Pick<PlantData, 'widthM' | 'growSpeedLow' | 'growSpeedMid' | 'growSpeedHigh'>,
+  p: Pick<PlantData, 'widthM' | 'growSpeedLow' | 'growSpeedMid' | 'growSpeedHigh'> & LayerHint,
   years: number
 ): number {
   const finalWidthM = p.widthM && p.widthM > 0 ? p.widthM : 0.5; // unknown widthM ⇒ small default
   const finalRadius = finalWidthM / 2;
-  return Math.max(MIN_DISPLAY_RADIUS_M, finalRadius * growthFraction(years, resolveGrowthPace(p)));
+  return Math.max(MIN_DISPLAY_RADIUS_M, finalRadius * growthFraction(years, resolveGrowthPace(p), growthLayer(p)));
 }
