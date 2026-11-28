@@ -12,7 +12,24 @@ export type SoilNutrients = 'poor' | 'mid' | 'rich';
 /** Every field may stay empty: then it is not checked. ph: 0 very acidic … 4 very alkaline (the plant data's steps). */
 export interface Soil { tex?: SoilTexture; ph?: number; wat?: SoilWater; nut?: SoilNutrients; /** USDA texture class (soil-triangle.ts); sets `tex`. */ cls?: string;
   /** Soil type (Braunerde, Pseudogley …), a note that presets empty fields (#616). */ typ?: string;
-  /** Where the values came from: a soil map ('buek', 'soilgrids'); absent = own observation (#616). */ src?: string }
+  /** Where the values came from: a soil map ('buek', 'soilgrids'); absent = own observation (#616). */ src?: string;
+  /** Own soil analysis (lab or test kit, #644): measured values; a measured pH sets `ph`. */ lab?: SoilLab }
+
+/** ph: measured value; humus in %; p/k/mg in mg per 100 g soil (P₂O₅, K₂O, Mg as German labs report them). */
+export interface SoilLab { date?: string; ph?: number; humus?: number; p?: number; k?: number; mg?: number; note?: string }
+const LAB_RANGE = { ph: [2, 11], humus: [0, 100], p: [0, 500], k: [0, 500], mg: [0, 500] } as const;
+
+export function normalizeSoilLab(raw: unknown): SoilLab | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>, l: SoilLab = {};
+  for (const [k, [lo, hi]] of Object.entries(LAB_RANGE) as [keyof typeof LAB_RANGE, readonly [number, number]][]) {
+    const v = r[k];
+    if (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi) l[k] = Math.round(v * 100) / 100;
+  }
+  if (typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) l.date = r.date;
+  if (typeof r.note === 'string' && r.note.trim()) l.note = r.note.trim().slice(0, 500);
+  return Object.keys(l).length ? l : null;
+}
 
 export const SOIL_TEX: SoilTexture[] = ['L', 'M', 'H'];
 export const SOIL_WAT: SoilWater[] = ['d', 'm', 'w', 's'];
@@ -31,6 +48,8 @@ export function normalizeSoil(raw: unknown): Soil | null {
   if (c) { s.cls = c.k; s.tex = c.z; } // the class decides the step
   if (typeof r.typ === 'string' && r.typ.trim()) s.typ = r.typ.trim().slice(0, 60);
   if (r.src === 'buek' || r.src === 'soilgrids') s.src = r.src;
+  const lab = normalizeSoilLab(r.lab);
+  if (lab) s.lab = lab;
   return Object.keys(s).some(k => k !== 'src') ? s : null; // a source alone is no soil
 }
 
