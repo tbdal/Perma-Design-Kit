@@ -16,9 +16,9 @@ describe('savePath', () => {
   it('installed iOS app without file sharing: never a silent download', () => {
     expect(savePath({ standalone: true, ios: true, canShareFiles: false })).toBe('fallback');
   });
-  it('Firefox on Android: the server relay as installed app, a download in a tab (#739)', () => {
+  it('Firefox on Android: always the server relay, app or tab (#739)', () => {
     expect(savePath({ standalone: true, ios: false, canShareFiles: false, firefoxAndroid: true })).toBe('relay');
-    expect(savePath({ standalone: false, ios: false, canShareFiles: false, firefoxAndroid: true })).toBe('download');
+    expect(savePath({ standalone: false, ios: false, canShareFiles: true, firefoxAndroid: true })).toBe('relay');
   });
 });
 
@@ -65,13 +65,15 @@ describe('saveFile picks the path from matchMedia/navigator', () => {
   });
 
   it('Firefox as Android app downloads through a server link, not a blob', async () => {
-    const s = stub({ standalone: true, ua: 'Mozilla/5.0 (Android 15; Mobile; rv:145.0) Gecko/145.0 Firefox/145.0', canShare: false });
+    const s = stub({ standalone: false, ua: 'Mozilla/5.0 (Android 15; Mobile; rv:145.0) Gecko/145.0 Firefox/145.0', canShare: false });
     const fetch = vi.fn(async () => ({ ok: true, json: async () => ({ url: '/api/datei/abc/m.pdf' }) }));
     vi.stubGlobal('fetch', fetch);
+    const assign = vi.fn();
+    vi.stubGlobal('location', { assign });
     await saveFile(new Blob(['x'], { type: 'application/pdf' }), 'm.pdf');
     expect((fetch.mock.calls[0] as unknown as [string])[0]).toBe('/api/datei?name=m.pdf');
-    expect(s.a.href).toBe('/api/datei/abc/m.pdf');
-    expect(s.click).toHaveBeenCalledOnce();
+    expect(assign).toHaveBeenCalledWith('/api/datei/abc/m.pdf');
+    expect(s.click).not.toHaveBeenCalled();
   });
 
   it('a failing share outside iOS falls back to the download', async () => {
