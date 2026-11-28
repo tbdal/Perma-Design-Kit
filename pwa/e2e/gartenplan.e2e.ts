@@ -57,6 +57,21 @@ test('placement view: search only there, neighbours, yield, zones', async ({ pag
   void errors;
 });
 
+test('incompatible plants in the planner (#174): ⚠ in the picker, a notice on placing near the walnut', async ({ page, errors }) => {
+  await stubNetwork(page);
+  await seedNeighbourPlan(page);
+  await openPlan(page, 'np');
+  const apple = await withDb<string>(page, `return (await all('plants')).find(p => p.latinName === 'Malus domestica').id;`);
+  const row = page.locator('#plant-picker > div', { has: page.locator(`[data-picker-plant="${apple}"]`) });
+  await expect(row.locator('[data-picker-clash]')).toHaveAttribute('title', /Schwarznuss|Juglans nigra/);
+  await row.locator('[data-picker-plant]').click();
+  // place it 9 m from the walnut (8, 8), outside its crown but inside the juglone reach of 16 m
+  const at = await page.evaluate(() => { const svg = document.getElementById('plan-svg') as unknown as SVGSVGElement; const p = svg.createSVGPoint(); p.x = 200; p.y = 1500; const s = p.matrixTransform(svg.getScreenCTM()!); return { x: s.x, y: s.y }; });
+  await page.mouse.click(at.x, at.y);
+  await expect(page.locator('#toast, [role="status"]').filter({ hasText: '⚠' }).first()).toContainText('Juglon');
+  void errors;
+});
+
 test('3D and back to 2D keeps the 2D section (no zooming out on every switch) @slow', async ({ page, errors }) => {
   await stubNetwork(page);
   await seedNeighbourPlan(page);

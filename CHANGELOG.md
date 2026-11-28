@@ -4,6 +4,9 @@ Abgeschlossene Roadmap-Punkte, chronologisch (neueste oben) nach Abarbeitung inn
 
 Stichworte am Zeilenende (sortierbar auf der Entwicklungsseite): `#bugs` Fehlerbehebung, `#minor` kleine Verbesserung, `#major` große Neuerung.
 
+## Planer: unverträgliche Nachbarn beim Setzen 2026-11-28
+- [x] **Unverträglich im Planer** (#174): ⚠ in der Pflanzenauswahl bei Pflanzen, die sich mit einer im Plan nicht vertragen; beim Setzen in Reichweite (z. B. Apfel 9 m neben Schwarznuss, Juglon bis 16 m) sofort ein Hinweis; Vorschläge für Lücken lassen solche Pflanzen aus #minor #prüfen
+
 ## Polykulturen: Warnung bei unverträglichen Arten 2026-11-28
 - [x] **Unverträglich-Hinweis** (Allelopathie, z. B. Juglon der Walnuss): Mitglieder, die von der Ankerart oder einem anderen Mitglied gehemmt werden oder sie hemmen, tragen ⚠ mit Erklärung; solche Vorschläge stehen am Ende ihrer Rolle, „Rollen automatisch füllen“ lässt sie aus (#174) #major #prüfen
 
