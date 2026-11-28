@@ -295,7 +295,7 @@ test('soil per area (#600): set in the area panel, hints for pH and waterlogging
   // the area's soil in its panel: neutral pH → the apple (acidic only) gets a hint
   await page.locator('[data-area-id="beet"] .area-name').focus();
   const editor = page.locator('#selected-panel [data-soil-editor]');
-  await editor.locator('summary').click();
+  await editor.locator('> summary').click();
   await editor.locator('[data-soil-k="ph"][data-soil-v="2"]').click();
   await expect(editor.locator('[data-soil-k="ph"][data-soil-v="2"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(soil).toContainText('Kulturapfel in „Südbeet“: braucht pH sauer, hier neutral');
@@ -315,6 +315,15 @@ test('soil per area (#600): set in the area panel, hints for pH and waterlogging
   await editor.locator('[data-soil-k="tex"][data-soil-v="L"]').click();
   await expect(editor.locator('[data-soil-cls-out]')).toContainText('Stufe leicht (Sand) gewählt');
   await expect(page.locator('#warnings-list')).not.toContainText('Kulturapfel in „Südbeet“');
+  // #644: a measured pH from a soil analysis sets the step; the other values are kept
+  const lab = page.locator('#selected-panel [data-soil-lab-box]');
+  await lab.locator('summary').click();
+  await lab.locator('[data-soil-lab="ph"]').fill('7.4');
+  await lab.locator('[data-soil-lab="ph"]').blur();
+  await expect(page.locator('#selected-panel [data-soil-k="ph"][data-soil-v="3"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#selected-panel [data-soil-lab="humus"]').fill('3.5');
+  await page.locator('#selected-panel [data-soil-lab="humus"]').blur();
+  await expect.poll(() => withDb(page, `return (await all('gardenPlans')).find(p => p.id === 'np').areas[0].soil`)).toEqual({ tex: 'L', ph: 3, lab: { ph: 7.4, humus: 3.5 } });
   void errors;
 });
 
@@ -327,11 +336,14 @@ test('soil maps (#616): BÜK 200 and SoilGrids suggestions for an area, taken ov
   await openPlan(page, 'np');
   await page.locator('[data-area-id="beet"] .area-name').focus();
   const editor = page.locator('#selected-panel [data-soil-editor]');
-  await editor.locator('summary').click();
+  await editor.locator('> summary').click();
   await editor.locator('[data-soil-maps]').click();
   await expect(editor.locator('[data-soil-take]')).toHaveCount(2);
   expect(asked.some(u => /buek\?pt=9\.\d{4},51\.\d{4}$/.test(u))).toBe(true);   // the middle of the area, 4 decimals
   await expect(editor.locator('[data-soil-point]')).toHaveCount(1);              // SoilGrids' point in the triangle
+  // #622: each source links to its map, and the asked spot opens on a map
+  await expect(editor.locator('a[href*="bgr.bund.de"]')).toHaveCount(1);
+  await expect(editor.locator('a[href^="https://www.openstreetmap.org/?mlat=51."]')).toHaveCount(1);
   await editor.locator('[data-soil-take="0"]').click();                          // BÜK 200: Pseudogley → waterlogged, loess → medium
   await expect(editor.locator('[data-soil-k="wat"][data-soil-v="s"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(editor.locator('[data-soil-typ]')).toHaveValue('Pseudogley');

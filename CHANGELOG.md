@@ -4,6 +4,10 @@ Abgeschlossene Roadmap-Punkte, chronologisch (neueste oben) nach Abarbeitung inn
 
 Stichworte am Zeilenende (sortierbar auf der Entwicklungsseite): `#bugs` Fehlerbehebung, `#minor` kleine Verbesserung, `#major` große Neuerung.
 
+## Boden je Fläche: Bodenanalyse und Quellen 2026-11-28
+- [x] **Bodenanalyse je Fläche** (#644): Datum, gemessener pH (setzt die pH-Stufe), Humus, P₂O₅, K₂O, Mg und Notiz zu Labor/Methode; reist mit dem Plan #minor #prüfen
+- [x] **Bodenkarten mit Quellen** (#622): Quellenname verlinkt (BGR BÜK 200, SoilGrids), Abfragepunkt mit Koordinaten und Link „Stelle auf der Karte zeigen“ #minor #prüfen
+
 ## Polykulturen: Warnung bei unverträglichen Arten 2026-11-28
 - [x] **Unverträglich-Hinweis** (Allelopathie, z. B. Juglon der Walnuss): Mitglieder, die von der Ankerart oder einem anderen Mitglied gehemmt werden oder sie hemmen, tragen ⚠ mit Erklärung; solche Vorschläge stehen am Ende ihrer Rolle, „Rollen automatisch füllen“ lässt sie aus (#174) #major #prüfen
 

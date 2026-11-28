@@ -664,7 +664,7 @@ import Layout from '../layouts/Layout.astro';
   import { installZoomer } from '../lib/zoomer';
   import { surroundM } from '../lib/surroundings';
   import { normalizeSoil, soilAt, soilCheck, SOIL_TEX, SOIL_WAT, SOIL_NUT, type Soil } from '../lib/soil';
-  import { SOIL_TYPES, typePreset, type SoilSuggestion } from '../lib/soil-maps';
+  import { SOIL_TYPES, typePreset, phStep, type SoilSuggestion } from '../lib/soil-maps';
   import { textureClass, triangleSvg } from '../lib/soil-triangle';
   import { explorerControlsHtml, explorerOutHtml, statusTitle, STATUS_COLOR, infoHtml, infoText } from '../lib/climate-explorer';
   import { createEmptyGardenPlan, type GardenPlan, type GardenPlanPlacement, type GardenPlanPoint, type GardenPlanArea, type Polyculture, type PlantData } from '../lib/types';
@@ -2595,6 +2595,30 @@ import Layout from '../layouts/Layout.astro';
   let soilEdOpen = false;
   /** Soil map suggestions per area ('' = plot) while the plan is open (#616): asked on a click, kept for redraws. */
   const soilMapMemo = new Map<string, SoilSuggestion[] | 'loading' | 'error'>();
+  /** Where the maps were asked (#622), shown with a link to that spot. */
+  const soilMapPoint = new Map<string, { lat: number; lon: number }>();
+  const SOIL_SRC_URL: Record<string, string> = {
+    buek: 'https://www.bgr.bund.de/DE/Themen/Boden/Informationsgrundlagen/Bodenkundliche_Karten_Datenbanken/BUEK200/buek200_node.html',
+    soilgrids: 'https://soilgrids.org/',
+  };
+  /** Own soil analysis (#644): measured pH (sets the step), humus, P/K/Mg, date and lab note. */
+  function soilLabHtml(s: Soil | undefined) {
+    const l = s?.lab;
+    const inp = (k: string, label: string, attrs: string, v: number | string | undefined) => `<label class="flex items-center gap-1"><span class="w-20 shrink-0 text-[11px] text-stone-500 dark:text-stone-400">${escapeHtml(label)}</span><input data-soil-lab="${k}" ${attrs} value="${v ?? ''}" class="w-24 rounded-md border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-1 py-0.5 text-[11px]"></label>`;
+    const num = (k: 'ph' | 'humus' | 'p' | 'k' | 'mg', label: string, step: string, max: number) => inp(k, label, `type="number" inputmode="decimal" min="0" max="${max}" step="${step}"`, l?.[k]);
+    const phOut = l?.ph != null ? `<p class="text-[10px] text-stone-500 dark:text-stone-400">${escapeHtml(t('soilLabPhStep', { v: new Intl.NumberFormat(lang).format(l.ph), step: t(`soilPh${phStep(l.ph)}`) }))}</p>` : '';
+    return `<details data-soil-lab-box class="rounded-md border border-stone-200 dark:border-stone-700 p-1.5" ${l ? 'open' : ''}><summary class="cursor-pointer text-[11px] font-semibold">${escapeHtml(t('soilLab'))}${l?.date ? ` <span class="font-normal text-stone-500 dark:text-stone-400">– ${escapeHtml(new Date(l.date).toLocaleDateString(lang))}</span>` : ''}</summary>
+      <div class="mt-1 grid gap-1">
+        ${inp('date', t('soilLabDate'), 'type="date"', l?.date)}
+        ${num('ph', t('soilLabPh'), '0.1', 11)}${phOut}
+        ${num('humus', t('soilLabHumus'), '0.1', 100)}
+        ${num('p', t('soilLabP'), '0.1', 500)}
+        ${num('k', t('soilLabK'), '0.1', 500)}
+        ${num('mg', t('soilLabMg'), '0.1', 500)}
+        <label class="grid gap-0.5"><span class="text-[11px] text-stone-500 dark:text-stone-400">${escapeHtml(t('soilLabNote'))}</span><textarea data-soil-lab="note" rows="2" maxlength="500" class="rounded-md border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-1 py-0.5 text-[11px]">${escapeHtml(l?.note ?? '')}</textarea></label>
+        <p class="text-[10px] text-stone-500 dark:text-stone-400">${escapeHtml(t('soilLabHint'))}</p>
+      </div></details>`;
+  }
   /** Soil of an area or of the plot (#600): four rows of choices, a second click clears; how to tell, below. */
   function soilEditorHtml(s: Soil | undefined, isArea: boolean, memoKey: string) {
     const chip = (k: string, v: string | number, label: string, on: boolean) => `<button type="button" data-soil-k="${k}" data-soil-v="${v}" aria-pressed="${on}" class="rounded-full px-2 py-0.5 text-[11px] ring-1 ring-stone-300 dark:ring-stone-600 aria-pressed:bg-green-700 aria-pressed:text-white aria-pressed:ring-green-700">${escapeHtml(label)}</button>`;
@@ -2607,6 +2631,7 @@ import Layout from '../layouts/Layout.astro';
         ${row(t('soilWat'), SOIL_WAT.map(v => chip('wat', v, t(`soilWat${v}`), s?.wat === v)).join(''))}
         ${row(t('soilNut'), SOIL_NUT.map(v => chip('nut', v, t(`soilNut${v}`), s?.nut === v)).join(''))}
         ${row(t('soilTyp'), `<select data-soil-typ class="rounded-md border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-1 py-0.5 text-[11px]"><option value="">${escapeHtml(t('soilTypNone'))}</option>${[...new Set([...SOIL_TYPES, ...(s?.typ ? [s.typ] : [])])].map(v => `<option${s?.typ === v ? ' selected' : ''}>${escapeHtml(v)}</option>`).join('')}</select>`)}
+        ${soilLabHtml(s)}
         <p data-soil-origin class="text-[10px] text-stone-500 dark:text-stone-400">${escapeHtml(t('soilOrigin', { src: s?.src ? t(`soilSrc_${s.src}`) : t('soilSrcOwn') }))}</p>
         ${soilMapsHtml(memoKey)}
         <p class="text-[10px] text-stone-500 dark:text-stone-400">${escapeHtml(t(s?.tex ? `soilHow${s.tex}` : 'soilHow'))} ${escapeHtml(t(isArea ? 'soilAreaNote' : 'soilPlotNote'))}</p>
@@ -2619,12 +2644,14 @@ import Layout from '../layouts/Layout.astro';
     const m = soilMapMemo.get(memoKey);
     const btn = 'rounded-md bg-stone-100 dark:bg-stone-700 px-2 py-0.5 text-[11px] ring-1 ring-stone-200 dark:ring-stone-600';
     const list = Array.isArray(m)
-      ? (m.length ? m.map((x, i) => `<li class="flex items-start gap-2"><span class="min-w-0 flex-1"><b class="font-mono text-[10px] text-stone-500 dark:text-stone-400">${escapeHtml(t(`soilSrc_${x.src}`))}</b> ${escapeHtml(x.text)}</span><button type="button" data-soil-take="${i}" class="${btn} shrink-0">${escapeHtml(t('soilTake'))}</button></li>`).join('')
+      ? (m.length ? m.map((x, i) => `<li class="flex items-start gap-2"><span class="min-w-0 flex-1"><a href="${SOIL_SRC_URL[x.src] ?? '#'}" target="_blank" rel="noopener" class="font-mono text-[10px] font-bold text-stone-500 underline dark:text-stone-400">${escapeHtml(t(`soilSrc_${x.src}`))}</a> ${escapeHtml(x.text)}</span><button type="button" data-soil-take="${i}" class="${btn} shrink-0">${escapeHtml(t('soilTake'))}</button></li>`).join('')
         : `<li class="text-stone-500">${escapeHtml(t('soilMapsNone'))}</li>`)
       : m === 'loading' ? `<li class="text-stone-500">${escapeHtml(t('soilMapsLoading'))}</li>` : m === 'error' ? `<li class="text-red-700 dark:text-red-400">${escapeHtml(t('soilMapsError'))}</li>` : '';
     return `<div class="mt-1 rounded-md border border-dashed border-stone-300 dark:border-stone-600 p-1.5 text-[11px]">
       <div class="flex flex-wrap items-center justify-between gap-1"><span class="font-semibold">${escapeHtml(t('soilMaps'))}</span>${Array.isArray(m) || m === 'loading' ? '' : `<button type="button" data-soil-maps class="${btn}">${escapeHtml(t('soilMapsAsk'))}</button>`}</div>
       ${list ? `<ul class="mt-1 space-y-1">${list}</ul>` : ''}
+      ${(() => { const pt = soilMapPoint.get(memoKey); if (!pt || !Array.isArray(m)) return ''; const la = pt.lat.toFixed(5), lo = pt.lon.toFixed(5);
+        return `<p class="mt-1 text-[10px] text-stone-500 dark:text-stone-400">${escapeHtml(t('soilMapsAt', { lat: la, lon: lo }))} <a href="https://www.openstreetmap.org/?mlat=${la}&amp;mlon=${lo}#map=17/${la}/${lo}" target="_blank" rel="noopener" class="underline">${escapeHtml(t('soilMapsShow'))}</a></p>`; })()}
       <p class="mt-1 text-[10px] text-stone-500 dark:text-stone-400">${escapeHtml(t('soilMapsNote'))}</p></div>`;
   }
   function soilTriangleHtml(s: Soil | undefined, memoKey = '') {
@@ -2700,6 +2727,7 @@ import Layout from '../layouts/Layout.astro';
       const c = pts2.length ? { xM: pts2.reduce((a, p) => a + p.xM, 0) / pts2.length, yM: pts2.reduce((a, p) => a + p.yM, 0) / pts2.length } : { xM: editing!.areaWidthM / 2, yM: editing!.areaHeightM / 2 };
       const { lat, lon } = planToLatLon(c, geo);
       soilMapMemo.set(memoKey, 'loading');
+      soilMapPoint.set(memoKey, { lat, lon });
       renderSelectedShapePanel();
       void import('../lib/soil-maps').then(m => m.soilMapsAt(lat, lon, lang === 'en' ? 'en' : 'de'))
         .then(list => soilMapMemo.set(memoKey, list), () => soilMapMemo.set(memoKey, 'error'))
@@ -2709,6 +2737,15 @@ import Layout from '../layouts/Layout.astro';
       const m = soilMapMemo.get(memoKey), x = Array.isArray(m) ? m[Number(b.dataset.soilTake)] : undefined;
       if (x) putSoil({ ...owner().soil, ...x.set, src: x.src });
     }));
+    soilEd?.querySelector('[data-soil-lab-box]')?.addEventListener('change', e => {
+      const el = (e.target as Element).closest<HTMLInputElement | HTMLTextAreaElement>('[data-soil-lab]');
+      if (!el) return;
+      const k = el.dataset.soilLab!, raw = el.value.trim();
+      const lab: Record<string, unknown> = { ...owner().soil?.lab, [k]: raw === '' ? undefined : k === 'date' || k === 'note' ? raw : Number(raw.replace(',', '.')) };
+      const next: Record<string, unknown> = { ...owner().soil, lab };
+      if (k === 'ph' && typeof lab.ph === 'number' && Number.isFinite(lab.ph)) { next.ph = phStep(lab.ph); delete next.src; } // measured: own observation
+      putSoil(next);
+    });
     soilEd?.addEventListener('keydown', e => {
       const cls = (e.target as Element).closest<SVGElement>('[data-soil-cls]');
       if (cls && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setSoil('cls', cls.dataset.soilCls!); }

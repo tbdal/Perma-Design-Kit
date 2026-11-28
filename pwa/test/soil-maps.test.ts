@@ -30,4 +30,10 @@ describe('soil maps', () => {
     expect(normalizeSoil({ src: 'buek' })).toBeNull();
     expect(normalizeSoil({ tex: 'L', src: 'elsewhere' })).toEqual({ tex: 'L' });
   });
+  it('keeps a soil analysis in range (#644)', () => {
+    expect(normalizeSoil({ ph: 2, lab: { ph: 6.456, humus: 3.2, p: 12, k: 'x', mg: -1, date: '2026-04-01', note: ' LUFA ' } }))
+      .toEqual({ ph: 2, lab: { ph: 6.46, humus: 3.2, p: 12, date: '2026-04-01', note: 'LUFA' } });
+    expect(normalizeSoil({ lab: { date: '1.4.2026', ph: 14 } })).toBeNull();
+    expect(normalizeSoil({ lab: { note: 'nur Notiz' } })).toEqual({ lab: { note: 'nur Notiz' } });
+  });
 });
