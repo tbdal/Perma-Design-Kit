@@ -281,7 +281,7 @@ const isFirefox = typeof navigator !== 'undefined' && /Firefox\//.test(navigator
 // The SVG viewBox is 2286×2482 (≈ 7.62×8.27 inch).
 const BAUMSCHEIBE_MM = { w: 193.5, h: 210.2 };
 
-async function svgStringToCanvas(svg: string, width: number, height: number): Promise<HTMLCanvasElement> {
+export async function svgStringToCanvas(svg: string, width: number, height: number): Promise<HTMLCanvasElement> {
   const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
   const url  = URL.createObjectURL(blob);
   try {
@@ -304,7 +304,7 @@ async function svgStringToCanvas(svg: string, width: number, height: number): Pr
   }
 }
 
-function canvasToJpegBytes(canvas: HTMLCanvasElement, quality = 0.9): Uint8Array {
+export function canvasToJpegBytes(canvas: HTMLCanvasElement, quality = 0.9): Uint8Array {
   const dataUrl = canvas.toDataURL('image/jpeg', quality);
   const b64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
   const bin = atob(b64);
