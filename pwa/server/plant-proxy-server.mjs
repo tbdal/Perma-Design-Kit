@@ -13,6 +13,7 @@ import { parsePfafHtml, pfafLatinName, pfafNameCandidates } from './pfaf-parse.m
 import { lookupEfg, efgIndex } from './efg.mjs';
 import { createAuthHandler, createStore } from './auth.mjs';
 import { createBeispiele, createBeispieleHandler } from './beispiele.mjs';
+import { createDateiHandler } from './datei.mjs';
 
 const PORT = process.env.PLANT_PROXY_PORT || 8787;
 const UPSTREAM_TIMEOUT_MS = 15_000;
@@ -337,11 +338,15 @@ async function handleTokenApi(req, res, url) {
   return expertServer.handleApi(req, res, url, { ip: clientIp(req) });
 }
 
+// Short-lived https links for files the app built (Firefox on Android as an installed app, #739).
+const handleDatei = createDateiHandler({ isAllowedOrigin, clientIp });
+
 async function handleRequest(req, res) {
   const url = new URL(req.url, `http://${req.headers.host}`);
   if (url.pathname.startsWith('/api/beta/')) return handleBeta(req, res, url);
   if (url.pathname.startsWith('/api/x/')) return handleExpert(req, res, url);
   if (url.pathname === '/api/v1' || url.pathname.startsWith('/api/v1/')) return handleTokenApi(req, res, url);
+  if (url.pathname.startsWith('/api/datei') && await handleDatei(req, res, url)) return;
   if (await handleBeispiele(req, res, url)) return;
   if (await handleAuth(req, res, url, clientIp(req))) return;
   const origin = req.headers.origin || null;

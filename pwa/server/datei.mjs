@@ -1,0 +1,67 @@
+// Hands a file the app just built back as a plain https download (Werkstatt #739). Firefox on Android, as an
+// installed app, opens a blob: download link in the normal browser, where the blob does not exist: the user
+// only sees about:blank. So the app uploads the file here and opens a short-lived link instead.
+// Files live only in memory, for TTL_MS, under an unguessable token; served as attachment, never rendered.
+import { randomBytes } from 'node:crypto';
+
+export const TTL_MS = 10 * 60_000;
+export const MAX_BYTES = 25 * 1024 * 1024;   // like the backup routes
+const MAX_TOTAL = 200 * 1024 * 1024;         // all files held at once
+const PER_IP = 20;                           // uploads per address and TTL window
+
+export function createDateiStore({ now = () => Date.now() } = {}) {
+  const files = new Map();   // token → { name, type, body, until }
+  const uploads = new Map(); // ip → upload times
+  const sweep = () => { const t = now(); for (const [k, f] of files) if (f.until <= t) files.delete(k); };
+  return {
+    /** null when this address uploaded too much or the store is full. */
+    put(ip, name, type, body) {
+      sweep();
+      const t = now();
+      const recent = (uploads.get(ip) ?? []).filter(x => t - x < TTL_MS);
+      if (recent.length >= PER_IP) return null;
+      let total = body.length;
+      for (const f of files.values()) total += f.body.length;
+      if (total > MAX_TOTAL) return null;
+      recent.push(t); uploads.set(ip, recent);
+      const token = randomBytes(18).toString('base64url');
+      files.set(token, { name, type, body, until: t + TTL_MS });
+      return token;
+    },
+    get(token) { sweep(); return files.get(token) ?? null; },
+  };
+}
+
+/** Safe file name for the header and URL: no path, no quotes or control characters. */
+export function cleanName(raw) {
+  const n = String(raw ?? '').normalize('NFC').replace(/[\\/:*?"<>|\x00-\x1f]+/g, '_').trim().slice(0, 120);
+  return n || 'datei';
+}
+
+/** POST /api/datei (body = file, ?name=) → { url }; GET /api/datei/<token>/<name> → the file. True when handled. */
+export function createDateiHandler({ store = createDateiStore(), isAllowedOrigin, clientIp }) {
+  const json = (res, status, body) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)); };
+  return async function handle(req, res, url) {
+    if (url.pathname === '/api/datei' && req.method === 'POST') {
+      if (!isAllowedOrigin(req.headers.origin || null)) return json(res, 403, { error: 'origin' }), true;
+      const chunks = []; let size = 0;
+      for await (const c of req) { size += c.length; if (size > MAX_BYTES) return json(res, 413, { error: 'too-big' }), true; chunks.push(c); }
+      const name = cleanName(url.searchParams.get('name'));
+      const type = /^[\w.+-]+\/[\w.+-]+$/.test(req.headers['content-type'] ?? '') ? req.headers['content-type'] : 'application/octet-stream';
+      const token = store.put(clientIp(req), name, type, Buffer.concat(chunks));
+      if (!token) return json(res, 429, { error: 'limit' }), true;
+      return json(res, 200, { url: `/api/datei/${token}/${encodeURIComponent(name)}` }), true;
+    }
+    const m = /^\/api\/datei\/([\w-]{20,40})(?:\/|$)/.exec(url.pathname);
+    if (m && (req.method === 'GET' || req.method === 'HEAD')) {
+      const f = store.get(m[1]);
+      if (!f) return json(res, 404, { error: 'gone' }), true;
+      res.writeHead(200, {
+        'Content-Type': f.type, 'Content-Length': f.body.length, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+        'Content-Disposition': `attachment; filename="${f.name.replace(/[^\x20-\x7e]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(f.name)}`,
+      });
+      return res.end(req.method === 'HEAD' ? undefined : f.body), true;
+    }
+    return false;
+  };
+}
