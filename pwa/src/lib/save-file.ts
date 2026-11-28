@@ -5,18 +5,21 @@
 import { createT } from './i18n/core';
 import { layoutDict } from './i18n/dict-layout';
 
-export type SavePath = 'share' | 'download' | 'fallback';
+export type SavePath = 'share' | 'download' | 'fallback' | 'relay';
 
 export interface SaveEnv {
   standalone: boolean;
   ios: boolean;
   canShareFiles: boolean;
+  /** Firefox on Android: as an installed app it opens blob: links in the browser, where they are empty (#739). */
+  firefoxAndroid?: boolean;
 }
 
 /** share sheet where downloads don't work (iOS, installed apps), else a download. */
 export function savePath(env: SaveEnv): SavePath {
   if (env.canShareFiles && (env.standalone || env.ios)) return 'share';
   if (env.standalone && env.ios) return 'fallback';
+  if (env.standalone && env.firefoxAndroid) return 'relay';
   return 'download';
 }
 
@@ -28,6 +31,7 @@ function currentEnv(file: File): SaveEnv {
     standalone: !!window.matchMedia?.('(display-mode: standalone)').matches || nav.standalone === true,
     ios: /iPad|iPhone|iPod/.test(nav.userAgent) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1),
     canShareFiles,
+    firefoxAndroid: /Android/.test(nav.userAgent) && /Firefox\//.test(nav.userAgent),
   };
 }
 
@@ -54,6 +58,12 @@ export async function saveFile(blob: Blob, filename: string, opts: SaveOptions =
       if (name === 'NotAllowedError') { readyDialog(file, opts); return true; }
       if (env.standalone && env.ios) { await fallbackDialog(file); return true; }
     }
+  } else if (path === 'relay') {
+    // The server holds the file for a few minutes and hands it out as a normal https download.
+    try {
+      const res = await fetch(`/api/datei?name=${encodeURIComponent(file.name)}`, { method: 'POST', body: file, headers: { 'Content-Type': file.type } });
+      if (res.ok) { const { url } = await res.json(); download(file, url); return true; }
+    } catch { /* offline or limit: the blob link is still better than nothing */ }
   } else if (path === 'fallback') {
     await fallbackDialog(file);
     return true;
@@ -62,8 +72,8 @@ export async function saveFile(blob: Blob, filename: string, opts: SaveOptions =
   return true;
 }
 
-function download(file: File): void {
-  const url = URL.createObjectURL(file);
+function download(file: File, href?: string): void {
+  const url = href ?? URL.createObjectURL(file);
   const a = document.createElement('a');
   a.href = url;
   a.download = file.name;
@@ -72,7 +82,7 @@ function download(file: File): void {
   a.click();
   a.remove();
   // Safari still reads the blob after click() returns
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  if (!href) setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 function dialogShell(): { dlg: HTMLDialogElement; body: HTMLDivElement; actions: HTMLDivElement; close: () => void } {
