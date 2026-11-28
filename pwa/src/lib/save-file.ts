@@ -17,10 +17,10 @@ export interface SaveEnv {
 
 /** share sheet where downloads don't work (iOS, installed apps), else a download. */
 export function savePath(env: SaveEnv): SavePath {
-  // Firefox on Android opens blob: and download links in an empty tab (about:blank, #739), app or not.
-  if (env.firefoxAndroid) return 'relay';
   if (env.canShareFiles && (env.standalone || env.ios)) return 'share';
   if (env.standalone && env.ios) return 'fallback';
+  // Firefox on Android as an installed app cannot download at all (only about:blank, #739); its browser can.
+  if (env.standalone && env.firefoxAndroid) return 'relay';
   return 'download';
 }
 
@@ -63,8 +63,8 @@ export async function saveFile(blob: Blob, filename: string, opts: SaveOptions =
     // The server holds the file for a few minutes and hands it out as a normal https download.
     try {
       const res = await fetch(`/api/datei?name=${encodeURIComponent(file.name)}`, { method: 'POST', body: file, headers: { 'Content-Type': file.type } });
-      // Opened in this window, not as a link: the answer is an attachment, so the page stays and the download starts.
-      if (res.ok) { const { url } = await res.json(); location.assign(url); return true; }
+      // A link the user taps (target _blank) leaves the app for the Firefox browser, which downloads it.
+      if (res.ok) { const { url } = await res.json(); relayDialog(file, url); return true; }
     } catch { /* offline or limit: the blob link is still better than nothing */ }
   } else if (path === 'fallback') {
     await fallbackDialog(file);
@@ -132,6 +132,26 @@ function readyDialog(file: File, opts: SaveOptions): void {
   });
   actions.append(cancel, save);
   save.focus();
+}
+
+function relayDialog(file: File, url: string): void {
+  const t = createT(layoutDict);
+  const { body, actions, close } = dialogShell();
+  const p = document.createElement('p');
+  p.textContent = t('saveFileRelay', { name: file.name });
+  body.append(p);
+  const cancel = button(t('closeBtn'), false);
+  cancel.addEventListener('click', close);
+  const open = document.createElement('a');
+  open.href = url;
+  open.target = '_blank';
+  open.rel = 'noopener';
+  open.textContent = t('saveFileOpen');
+  open.className = button('', true).className;
+  open.dataset.saveFile = 'relay';
+  open.addEventListener('click', () => setTimeout(close, 300));
+  actions.append(cancel, open);
+  open.focus();
 }
 
 async function fallbackDialog(file: File): Promise<void> {

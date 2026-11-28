@@ -12,6 +12,8 @@ export const layoutDict: Dict = {
   saveFileSave: { de: 'Sichern', en: 'Save' },
   saveFileFailed: { de: '„{name}“ ließ sich auf diesem Gerät nicht speichern. Öffne die Seite im Browser (z. B. Safari) und versuche es dort.', en: '“{name}” could not be saved on this device. Open the page in the browser (e.g. Safari) and try there.' },
   saveFileFailedText: { de: '„{name}“ ließ sich nicht als Datei speichern. Kopiere den Inhalt und füge ihn z. B. in eine Notiz oder Mail ein.', en: '“{name}” could not be saved as a file. Copy the content and paste it e.g. into a note or mail.' },
+  saveFileRelay: { de: '„{name}“ ist bereit. Die installierte Firefox-App kann selbst keine Dateien speichern – tippe auf „Im Browser öffnen“, Firefox lädt die Datei dann herunter. Der Link gilt 10 Minuten.', en: '“{name}” is ready. The installed Firefox app cannot save files itself – tap “Open in browser” and Firefox downloads it. The link works for 10 minutes.' },
+  saveFileOpen: { de: 'Im Browser öffnen', en: 'Open in browser' },
   saveFileCopy: { de: 'Kopieren', en: 'Copy' },
   saveFileCopied: { de: 'Kopiert', en: 'Copied' },
   feedbackButton: { de: 'Feedback', en: 'Feedback' },
