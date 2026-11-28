@@ -4,6 +4,9 @@ Abgeschlossene Roadmap-Punkte, chronologisch (neueste oben) nach Abarbeitung inn
 
 Stichworte am Zeilenende (sortierbar auf der Entwicklungsseite): `#bugs` Fehlerbehebung, `#minor` kleine Verbesserung, `#major` große Neuerung.
 
+## Planer: unverträgliche Nachbarn beim Setzen 2026-11-28
+- [x] **Unverträglich im Planer** (#174): ⚠ in der Pflanzenauswahl bei Pflanzen, die sich mit einer im Plan nicht vertragen; beim Setzen in Reichweite (z. B. Apfel 9 m neben Schwarznuss, Juglon bis 16 m) sofort ein Hinweis; Vorschläge für Lücken lassen solche Pflanzen aus #minor #prüfen
+
 ## Wachstum nach Wuchsform 2026-11-28
 - [x] **Wachstumskurve je Wuchsform** (#6): Stauden und Bodendecker sind nach 1–4 Jahren ausgewachsen, Kletterpflanzen nach 2–10, Sträucher nach 3–15, Bäume wie bisher nach 6–30 Jahren (je nach Wuchsgeschwindigkeit); wirkt auf 2D, 3D, Schatten, Ertrag, Deckung und Hinweise. Ohne Wuchsform und Höhe bleibt die bisherige Kurve #minor #prüfen
 

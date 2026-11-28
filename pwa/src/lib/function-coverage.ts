@@ -5,6 +5,7 @@ import { compatScore } from './compat';
 import type { SunClass } from './sun-hours';
 import { ageAt, isPlanted } from './phases';
 import { soilAt, soilCheck } from './soil';
+import { clashNear } from './neighbors';
 
 // "Funktions-Abdeckung": where in the garden are the ecological functions
 // (nitrogen, minerals, insects, pest control, ground cover, wildlife, wind)
@@ -116,7 +117,7 @@ export function suggestPlants(fn: CoverFunc, collection: PlantData[], plan: Gard
   const soil = plan.areas ? soilAt(plan, at)?.soil : undefined;
   const soilOf = (p: PlantData) => (soil ? soilCheck(p, soil)?.level : undefined);
   return collection
-    .filter(p => Boolean(p[fn]) && soilOf(p) !== 'unsuitable')
+    .filter(p => Boolean(p[fn]) && soilOf(p) !== 'unsuitable' && !clashNear(plan, plantsById, p, at))  // no walnut neighbour for a sensitive plant (#174)
     .map(p => {
       const compat = near.length ? near.reduce((s, n) => s + compatScore(p, n), 0) / near.length : 3;
       const fits = !p.widthM || p.widthM / 2 <= gapR * 1.5 ? 1 : 0;

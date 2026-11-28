@@ -73,6 +73,20 @@ export function clashWith<T extends Pick<PlantData, 'latinName'>>(p: Pick<PlantD
   return null;
 }
 
+/** The nearest planted neighbour that `p` at `at` would harm or be harmed by, within the harmer's reach (#174, planner). */
+export function clashNear(plan: Pick<GardenPlan, 'placements'>, plantsById: Map<string, PlantData>, p: PlantData, at: { xM: number; yM: number }, skipId?: string): { other: PlantData; reason: Allelopath; pHarmed: boolean; distM: number } | null {
+  let best: { other: PlantData; reason: Allelopath; pHarmed: boolean; distM: number } | null = null;
+  for (const pl of plan.placements) {
+    const o = plantsById.get(pl.plantId);
+    if (!o || pl.id === skipId || o.id === p.id) continue;
+    const d = Math.hypot(pl.xM - at.xM, pl.yM - at.yM);
+    const toO = harms(p, o), toP = harms(o, p);
+    const hit = toP && d < toP.radiusM ? { reason: toP, pHarmed: true } : toO && d < toO.radiusM ? { reason: toO, pHarmed: false } : null;
+    if (hit && (!best || d < best.distM)) best = { other: o, ...hit, distM: d };
+  }
+  return best;
+}
+
 export interface BadNeighbor { kind: 'badNeighbor'; source: string; target: string; distM: number; radiusM: number; reason: Allelopath; }
 export interface GoodNeighbor { kind: 'goodNeighbor'; target: string; helpers: { id: string; role: 'nitrogen' | 'nutrients' | 'insects' }[]; }
 

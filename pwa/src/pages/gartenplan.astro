@@ -653,7 +653,7 @@ import Layout from '../layouts/Layout.astro';
   import { normalizeGardenPlan } from '../lib/plant-normalize';
   import { displayName, displayCommonName, nameWithVariety } from '../lib/plant-name';
   import { LAST_PLAN_KEY, planViewKey, readPlanView, writePlanView, type PlanView } from '../lib/plan-view';
-  import { neighborHints } from '../lib/neighbors';
+  import { neighborHints, clashNear, clashWith } from '../lib/neighbors';
   import { wayTo, arrived } from '../lib/field-mode';
   import { latLonToPlan, maxTilesForScreen } from '../lib/gartenplan-geo';
   import { ageAt, isAlive, isPlanted, phaseLabel, phaseGroups, phaseOf, clampPhase, MAX_PHASE, MIN_PHASE } from '../lib/phases';
@@ -1926,6 +1926,7 @@ import Layout from '../layouts/Layout.astro';
         renderSuggestions();
         view3d?.refreshPlacements();
         addPlacementMarkers([placement]); // the 2D marker right away (and saving, hints, modules), not only after switching back
+        warnClash(placement);
       },
       onPlacementDragEnd(placementId, xM, yM) {
         const pl = editing?.placements.find(p => p.id === placementId);
@@ -2275,7 +2276,15 @@ import Layout from '../layouts/Layout.astro';
       const tip = statusTitle(ck, outlook.scenario.year, lang === 'en' ? 'en' : 'de');
       return `<span data-climate-dot="${ck.status}" class="inline-block h-2 w-2 shrink-0 rounded-full" style="background:${STATUS_COLOR[ck.status]}" title="${escapeHtml(tip)}" role="img" aria-label="${escapeHtml(tip)}"></span>`;
     };
-    plantPickerEl.innerHTML = filtered.map(p => `<div class="flex items-center gap-1">${dot(p)}
+    // ⚠ for plants that do not get on with one already in the plan (#174); where exactly is checked on placing.
+    const inPlanPlants = [...inPlan.keys()].flatMap(id => plantsById.get(id) ?? []);
+    const clash = (p: PlantData) => {
+      const c = clashWith(p, inPlanPlants.filter(o => o.id !== p.id));
+      if (!c) return '';
+      const tip = t(c.pHarmed ? 'pickerClashHarmed' : 'pickerClashHarms', { b: displayName(c.other) || c.other.latinName, r: c.reason.radiusM, reason: c.reason.label[lang === 'en' ? 'en' : 'de'] });
+      return `<span data-picker-clash class="shrink-0 cursor-help text-[11px] text-amber-700 dark:text-amber-400" title="${escapeHtml(tip)}" role="img" aria-label="${escapeHtml(tip)}">⚠</span>`;
+    };
+    plantPickerEl.innerHTML = filtered.map(p => `<div class="flex items-center gap-1">${dot(p)}${clash(p)}
       <button data-picker-plant="${escapeHtml(p.id)}" class="block min-w-0 flex-1 truncate rounded px-2 py-1 text-left text-xs ${p.id === armedPlantId ? 'bg-green-700 text-white' : 'text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800'}">${plantLabel(p)}</button>
       ${inPlan.has(p.id) ? `<span class="shrink-0 rounded-full bg-green-100 dark:bg-green-900/40 px-1.5 text-[10px] font-semibold tabular-nums text-green-800 dark:text-green-200" title="${escapeHtml(t('pickerInPlanTitle'))}">${inPlan.get(p.id)}×</span>` : ''}
       <button type="button" data-picker-edit="${escapeHtml(p.id)}" title="${escapeHtml(t('pickerEditTitle'))}" aria-label="${escapeHtml(t('pickerEditTitle'))}: ${escapeHtml(displayName(p) || p.latinName)}" class="shrink-0 rounded px-1.5 py-0.5 text-xs text-stone-500 hover:bg-stone-100 hover:text-stone-800 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-100">✎</button>
@@ -3021,6 +3030,15 @@ import Layout from '../layouts/Layout.astro';
     return { id, plantId, xM, yM, notes: '', ...(phase ? { phaseYear: phase } : {}) };
   }
 
+  /** A just placed plant that stands too close to a walnut etc. (#174): say so at once, the hint list follows. */
+  function warnClash(pl: GardenPlanPlacement) {
+    const p = plantsById.get(pl.plantId);
+    const c = editing && p ? clashNear(editing, plantsById, p, pl, pl.id) : null;
+    if (!c || !p) return;
+    const fmt1 = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+    showToast(t(c.pHarmed ? 'clashToastHarmed' : 'clashToastHarms', { a: displayName(p) || p.latinName, b: displayName(c.other) || c.other.latinName, d: fmt1.format(c.distM), r: fmt1.format(c.reason.radiusM), reason: c.reason.label[lang === 'en' ? 'en' : 'de'] }));
+  }
+
   function placeArmedPlant(e: PointerEvent) {
     if (!editing || !armedPlantId) return;
     const pt = clientToMeters(planSvg, e.clientX, e.clientY);
@@ -3031,6 +3049,7 @@ import Layout from '../layouts/Layout.astro';
     renderUnplacedList();
     renderSuggestions();
     addPlacementMarkers([placement]);
+    warnClash(placement);
   }
 
   // While the slider moves: 2D markers and the 3D stand-in at most every 120 ms (each marker change repaints the
@@ -4591,6 +4610,7 @@ import Layout from '../layouts/Layout.astro';
     addPlacementMarkers([pl]);
     view3d?.refreshPlacements();
     showToast(t('gpsPlaced'));
+    warnClash(pl);
   });
   gpsMove.addEventListener('click', () => {
     if (!editing || !gpsPos || !selectedPlacementId) return;

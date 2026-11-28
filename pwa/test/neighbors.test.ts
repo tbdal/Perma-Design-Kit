@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { createEmptyGardenPlan, createEmptyPlant, type PlantData } from '../src/lib/types';
-import { neighborHints, allelopathOf, jugloneSensitive, clashWith } from '../src/lib/neighbors';
+import { neighborHints, allelopathOf, jugloneSensitive, clashWith, clashNear } from '../src/lib/neighbors';
+
+describe('clashNear (planner, #174)', () => {
+  const pl = (id: string, latinName: string) => ({ ...createEmptyPlant(), id, latinName });
+  const w = pl('w', 'Juglans nigra'), a = pl('a', 'Malus domestica');
+  const byId = new Map([[w.id, w], [a.id, a]]);
+  const plan = { placements: [{ id: 'pw', plantId: 'w', xM: 0, yM: 0, notes: '' }] };
+  it('finds the walnut within its reach, not beyond', () => {
+    expect(clashNear(plan, byId, a, { xM: 9, yM: 0 })).toMatchObject({ other: w, pHarmed: true, distM: 9 });
+    expect(clashNear(plan, byId, a, { xM: 20, yM: 0 })).toBeNull();
+    expect(clashNear(plan, byId, w, { xM: 1, yM: 0 })).toBeNull();   // the same species
+  });
+});
 
 describe('clashWith (polyculture warning, #174)', () => {
   const p = (latinName: string) => ({ latinName });
