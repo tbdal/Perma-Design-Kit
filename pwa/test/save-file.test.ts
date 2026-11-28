@@ -69,12 +69,13 @@ describe('saveFile picks the path from matchMedia/navigator', () => {
     const fetch = vi.fn(async () => ({ ok: true, json: async () => ({ url: '/api/datei/abc/m.pdf' }) }));
     vi.stubGlobal('fetch', fetch);
     const els: any[] = [];
-    const el = () => { const e: any = { dataset: {}, append: vi.fn(), prepend: vi.fn(), addEventListener: vi.fn(), showModal: vi.fn(), focus: vi.fn(), className: '' }; els.push(e); return e; };
+    const el = () => { const e: any = { dataset: {}, setAttribute: vi.fn(), append: vi.fn(), prepend: vi.fn(), addEventListener: vi.fn(), showModal: vi.fn(), focus: vi.fn(), className: '' }; els.push(e); return e; };
     vi.stubGlobal('document', { createElement: el, body: { append: vi.fn() } });
+    vi.stubGlobal('location', { origin: 'https://dev.example' });
     await saveFile(new Blob(['x'], { type: 'application/pdf' }), 'm.pdf');
     expect((fetch.mock.calls[0] as unknown as [string])[0]).toBe('/api/datei?name=m.pdf');
-    const link = els.find(e => e.dataset.saveFile === 'relay');
-    expect([link.href, link.target]).toEqual(['/api/datei/abc/m.pdf', '_blank']);
+    expect(els.some(e => e.dataset.saveFile === 'relay')).toBe(true);
+    expect(els.find(e => 'readOnly' in e).value).toBe('https://dev.example/api/datei/abc/m.pdf');
   });
 
   it('a failing share outside iOS falls back to the download', async () => {

@@ -63,7 +63,7 @@ export async function saveFile(blob: Blob, filename: string, opts: SaveOptions =
     // The server holds the file for a few minutes and hands it out as a normal https download.
     try {
       const res = await fetch(`/api/datei?name=${encodeURIComponent(file.name)}`, { method: 'POST', body: file, headers: { 'Content-Type': file.type } });
-      // A link the user taps (target _blank) leaves the app for the Firefox browser, which downloads it.
+      // The browser can download it, the app cannot: the dialog hands the link over.
       if (res.ok) { const { url } = await res.json(); relayDialog(file, url); return true; }
     } catch { /* offline or limit: the blob link is still better than nothing */ }
   } else if (path === 'fallback') {
@@ -134,24 +134,35 @@ function readyDialog(file: File, opts: SaveOptions): void {
   save.focus();
 }
 
-function relayDialog(file: File, url: string): void {
+function relayDialog(file: File, path: string): void {
   const t = createT(layoutDict);
+  const url = location.origin + path;
   const { body, actions, close } = dialogShell();
   const p = document.createElement('p');
   p.textContent = t('saveFileRelay', { name: file.name });
-  body.append(p);
-  const cancel = button(t('closeBtn'), false);
-  cancel.addEventListener('click', close);
-  const open = document.createElement('a');
-  open.href = url;
-  open.target = '_blank';
-  open.rel = 'noopener';
-  open.textContent = t('saveFileOpen');
-  open.className = button('', true).className;
-  open.dataset.saveFile = 'relay';
-  open.addEventListener('click', () => setTimeout(close, 300));
-  actions.append(cancel, open);
-  open.focus();
+  const field = document.createElement('input');
+  field.readOnly = true;
+  field.value = url;
+  field.setAttribute('aria-label', file.name);
+  field.className = 'w-full rounded-lg border border-stone-300 bg-stone-50 p-2 font-mono text-xs dark:border-stone-600 dark:bg-stone-800';
+  body.append(p, field);
+  const ok = button(t('closeBtn'), false);
+  ok.addEventListener('click', close);
+  actions.append(ok);
+  // Links inside the app's scope open in the app again (which cannot download): the user hands it to the browser.
+  if (typeof navigator.share === 'function') {
+    const share = button(t('saveFileShareLink'), false);
+    share.addEventListener('click', () => { navigator.share({ url, title: file.name }).catch(() => {}); });
+    actions.append(share);
+  }
+  const copy = button(t('saveFileCopyLink'), true);
+  copy.dataset.saveFile = 'relay';
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(url); copy.textContent = t('saveFileCopied'); }
+    catch { field.focus(); field.select(); }
+  });
+  actions.append(copy);
+  copy.focus();
 }
 
 async function fallbackDialog(file: File): Promise<void> {
