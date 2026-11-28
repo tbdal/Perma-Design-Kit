@@ -17,9 +17,10 @@ export interface SaveEnv {
 
 /** share sheet where downloads don't work (iOS, installed apps), else a download. */
 export function savePath(env: SaveEnv): SavePath {
+  // Firefox on Android opens blob: and download links in an empty tab (about:blank, #739), app or not.
+  if (env.firefoxAndroid) return 'relay';
   if (env.canShareFiles && (env.standalone || env.ios)) return 'share';
   if (env.standalone && env.ios) return 'fallback';
-  if (env.standalone && env.firefoxAndroid) return 'relay';
   return 'download';
 }
 
@@ -62,7 +63,8 @@ export async function saveFile(blob: Blob, filename: string, opts: SaveOptions =
     // The server holds the file for a few minutes and hands it out as a normal https download.
     try {
       const res = await fetch(`/api/datei?name=${encodeURIComponent(file.name)}`, { method: 'POST', body: file, headers: { 'Content-Type': file.type } });
-      if (res.ok) { const { url } = await res.json(); download(file, url); return true; }
+      // Opened in this window, not as a link: the answer is an attachment, so the page stays and the download starts.
+      if (res.ok) { const { url } = await res.json(); location.assign(url); return true; }
     } catch { /* offline or limit: the blob link is still better than nothing */ }
   } else if (path === 'fallback') {
     await fallbackDialog(file);
@@ -72,8 +74,8 @@ export async function saveFile(blob: Blob, filename: string, opts: SaveOptions =
   return true;
 }
 
-function download(file: File, href?: string): void {
-  const url = href ?? URL.createObjectURL(file);
+function download(file: File): void {
+  const url = URL.createObjectURL(file);
   const a = document.createElement('a');
   a.href = url;
   a.download = file.name;
@@ -82,7 +84,7 @@ function download(file: File, href?: string): void {
   a.click();
   a.remove();
   // Safari still reads the blob after click() returns
-  if (!href) setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 function dialogShell(): { dlg: HTMLDialogElement; body: HTMLDivElement; actions: HTMLDivElement; close: () => void } {
