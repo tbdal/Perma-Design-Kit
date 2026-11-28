@@ -65,6 +65,14 @@ describe('autoFillRoles', () => {
     expect(r.find(x => x.role === 'companion')).toBeUndefined(); // nothing left for it
     expect(r.find(x => x.role === 'pestConfuser')).toBeUndefined();
   });
+
+  it('skips plants that clash with the anchor (juglone, #174)', () => {
+    const walnuss = plant('walnuss', { latinName: 'Juglans nigra' });
+    const heidel = plant('heidel', { latinName: 'Vaccinium corymbosum', nitrogenFix: true });
+    const erle = plant('erle', { latinName: 'Elaeagnus umbellata', nitrogenFix: true });
+    const r = autoFillRoles(walnuss, [walnuss, heidel, erle], new Set(['walnuss']), ['nFixer']);
+    expect(r).toEqual([{ plantId: 'erle', role: 'nFixer' }]);
+  });
 });
 
 describe('tidyName', () => {

@@ -4,7 +4,7 @@ export const es: Record<string, string> = {
   introText: 'Un policultivo es un grupo de plantas con nombre en torno a una especie ancla, que se apoyan entre sí. Más en la',
   btnEmptyNew: 'Crear tu primer policultivo', btnBackToList: '← Volver a la lista', alertEnterName: 'Introduce un nombre.',
   labelName: 'Nombre', placeholderName: 'p. ej. policultivo del manzano, jardín sur', labelDescription: 'Descripción', labelNotes: 'Notas', placeholderNotes: 'Lugar, objetivos, observaciones…',
-  suggestionsHeading: 'Sugerencias', suggestionsIntro: 'Plantas de tu colección que cubren roles abiertos y coinciden con la especie ancla en sol/agua/pH.', sunWaterPhTitle: 'Coincidencia sol/agua/pH', btnAdd: '+ añadir',
+  suggestionsHeading: 'Sugerencias', suggestionsIntro: 'Plantas de tu colección que cubren roles abiertos y coinciden con la especie ancla en sol/agua/pH.', sunWaterPhTitle: 'Coincidencia sol/agua/pH', clashBadge: 'incompatible', clashHarms: 'Inhibe a {other} – {reason}', clashHarmedBy: 'Inhibida por {other} – {reason}', btnAdd: '+ añadir',
   btnExamples: 'Cargar ejemplos', examplesTitle: 'Policultivos de ejemplo', examplesIntro: 'Elige uno: se copia con sus plantas en tus listas y después puedes cambiarlo libremente.',
   examplesLoading: 'Cargando…', examplesNone: 'Ahora mismo no hay ejemplos.', examplesFailed: 'No se pudieron cargar los ejemplos.', examplesPlants: '{n} plantas', examplesLoad: 'Cargar', examplesLoaded: '«{name}» cargado ({n} plantas nuevas)',
   btnNewGuild: '+ Nuevo policultivo', fromGroupLabel: 'Crear un policultivo a partir de un grupo de plantas', fromGroupPlaceholder: 'Crear a partir de un grupo…', fromGroupNone: 'Crear a partir de un grupo… (aún no hay grupos)',

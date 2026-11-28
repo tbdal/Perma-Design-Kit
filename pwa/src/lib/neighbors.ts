@@ -54,6 +54,25 @@ export function jugloneSensitive(p: Pick<PlantData, 'latinName'>): boolean {
   return !!keyMatch(p.latinName, JUGLONE_SENSITIVE);
 }
 
+/** The allelopathy by which `a` harms `b`, or null. */
+export function harms(a: Pick<PlantData, 'latinName'>, b: Pick<PlantData, 'latinName'>): Allelopath | null {
+  const al = allelopathOf(a);
+  if (!al) return null;
+  return (al.affects === 'juglone' ? jugloneSensitive(b) : !allelopathOf(b)) ? al : null;
+}
+
+/** First plant of `others` that `p` harms or is harmed by (a polyculture stands within every radius). */
+export function clashWith<T extends Pick<PlantData, 'latinName'>>(p: Pick<PlantData, 'latinName'>, others: T[]): { other: T; reason: Allelopath; pHarmed: boolean } | null {
+  for (const o of others) {
+    if (o === p) continue;
+    const toO = harms(p, o);
+    if (toO) return { other: o, reason: toO, pHarmed: false };
+    const toP = harms(o, p);
+    if (toP) return { other: o, reason: toP, pHarmed: true };
+  }
+  return null;
+}
+
 export interface BadNeighbor { kind: 'badNeighbor'; source: string; target: string; distM: number; radiusM: number; reason: Allelopath; }
 export interface GoodNeighbor { kind: 'goodNeighbor'; target: string; helpers: { id: string; role: 'nitrogen' | 'nutrients' | 'insects' }[]; }
 
@@ -83,8 +102,7 @@ export function neighborHints(plan: GardenPlan, plantsById: Map<string, PlantDat
     for (const bi of near(a.pl.xM, al.radiusM)) {
       const b = items[bi];
       if (a === b || b.p.id === a.p.id) continue;
-      const hit = al.affects === 'juglone' ? jugloneSensitive(b.p) : !allelopathOf(b.p);
-      if (!hit) continue;
+      if (!harms(a.p, b.p)) continue;
       const d = Math.hypot(a.pl.xM - b.pl.xM, a.pl.yM - b.pl.yM);
       if (d < al.radiusM) bad.push({ kind: 'badNeighbor', source: a.pl.id, target: b.pl.id, distM: d, radiusM: al.radiusM, reason: al });
     }

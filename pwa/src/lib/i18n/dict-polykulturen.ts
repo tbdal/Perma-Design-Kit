@@ -60,6 +60,9 @@ export const polyculturesDict: Dict = {
   btnImport: { de: '↓ importieren', en: '↓ import' },
   noPlantForRole: { de: 'Du hast keine Pflanze für diese Rolle. Bekannte Vertreter zum Importieren:', en: 'You have no plant for this role. Known representatives to import:' },
   sunWaterPhTitle: { de: 'Sonne/Wasser/pH-Übereinstimmung', en: 'Sun/water/pH match' },
+  clashBadge: { de: 'unverträglich', en: 'incompatible' },
+  clashHarms: { de: 'Hemmt {other} – {reason}', en: 'Inhibits {other} – {reason}' },
+  clashHarmedBy: { de: 'Wird von {other} gehemmt – {reason}', en: 'Inhibited by {other} – {reason}' },
   btnAdd: { de: '+ hinzufügen', en: '+ add' },
   knownRepresentatives: { de: 'Bekannte Vertreter', en: 'Known representatives' },
 
