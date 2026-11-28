@@ -4,6 +4,9 @@ Abgeschlossene Roadmap-Punkte, chronologisch (neueste oben) nach Abarbeitung inn
 
 Stichworte am Zeilenende (sortierbar auf der Entwicklungsseite): `#bugs` Fehlerbehebung, `#minor` kleine Verbesserung, `#major` große Neuerung.
 
+## Wachstum nach Wuchsform 2026-11-28
+- [x] **Wachstumskurve je Wuchsform** (#6): Stauden und Bodendecker sind nach 1–4 Jahren ausgewachsen, Kletterpflanzen nach 2–10, Sträucher nach 3–15, Bäume wie bisher nach 6–30 Jahren (je nach Wuchsgeschwindigkeit); wirkt auf 2D, 3D, Schatten, Ertrag, Deckung und Hinweise. Ohne Wuchsform und Höhe bleibt die bisherige Kurve #minor #prüfen
+
 ## Prüfbericht November: zweite Runde 2026-11-23
 - [x] **Löschungen reisen beim Abgleich mit** (Server-Speicher, WebDAV, Gist): eine auf einem Gerät gelöschte Pflanze, Polykultur oder ein Plan kommt nicht mehr vom anderen Gerät zurück; was dort danach noch bearbeitet wurde, bleibt; eine bewusst eingespielte Sicherungsdatei holt Gelöschtes zurück #bugs #prüfen
 - [x] **Klima auf der Südhalbkugel**: letzter und erster Frost, Blütenfrost-Hinweise, Sommerregen und Köppen rechnen dort mit Winter Juni–August #bugs #prüfen
