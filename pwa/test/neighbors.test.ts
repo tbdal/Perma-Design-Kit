@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { createEmptyGardenPlan, createEmptyPlant, type PlantData } from '../src/lib/types';
-import { neighborHints, allelopathOf, jugloneSensitive } from '../src/lib/neighbors';
+import { neighborHints, allelopathOf, jugloneSensitive, clashWith } from '../src/lib/neighbors';
+
+describe('clashWith (polyculture warning, #174)', () => {
+  const p = (latinName: string) => ({ latinName });
+  it('finds the clash in both directions and ignores tolerant plants', () => {
+    const w = p('Juglans nigra'), a = p('Malus domestica'), b = p('Pyrus communis');
+    expect(clashWith(a, [b, w])).toMatchObject({ other: w, pHarmed: true });
+    expect(clashWith(w, [b, a])).toMatchObject({ other: a, pHarmed: false });
+    expect(clashWith(b, [w])).toBeNull();
+  });
+});
 
 const plant = (id: string, latinName: string, extra: Partial<PlantData> = {}): PlantData => ({ ...createEmptyPlant(), id, latinName, ...extra });
 const walnut = plant('w', 'Juglans nigra', { heightM: 25, widthM: 15 });

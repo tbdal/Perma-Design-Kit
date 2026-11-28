@@ -129,12 +129,13 @@ import Layout from '../layouts/Layout.astro';
   import { importPlants } from '../lib/db';
   import { providePageApi } from '../lib/expert-api';
   import { compatScore } from '../lib/compat';
+  import { clashWith } from '../lib/neighbors';
   import { getAllGardenPlans } from '../lib/db';
   import { polycultureUsage } from '../lib/plan-usage';
   import { autoFillRoles } from '../lib/polyculture-autofill';
   import type { GardenPlan } from '../lib/types';
   import { polycultureFromGroup, allGroups, roleFor } from '../lib/polyculture-from-group';
-  import { createT, applyStaticI18n } from '../lib/i18n/core';
+  import { createT, applyStaticI18n, getLang } from '../lib/i18n/core';
   import { shareDict } from '../lib/i18n/dict-share';
   import { polyculturesDict } from '../lib/i18n/dict-polykulturen';
   import { registerCommands } from '../lib/command-palette';
@@ -263,6 +264,20 @@ import Layout from '../layouts/Layout.astro';
     return escapeHtml(label);
   }
 
+  /** ⚠ badge when `p` harms or is harmed by one of `others` (walnut juglone etc., #174). */
+  function clashBadge(p: { latinName: string } | undefined, others: PlantData[]): string {
+    const c = p ? clashWith(p, others) : null;
+    if (!c) return '';
+    const title = t(c.pHarmed ? 'clashHarmedBy' : 'clashHarms', { other: plantLabel(c.other), reason: c.reason.label[getLang()] });
+    return `<span class="shrink-0 cursor-help rounded bg-amber-100 dark:bg-amber-900/40 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 dark:text-amber-300" title="${title}">⚠ ${t('clashBadge')}</span>`;
+  }
+  /** Anchor and members of the open polyculture, optionally without one plant. */
+  function groupPlants(without?: string): PlantData[] {
+    if (!editing) return [];
+    const anchorId = fAnchor.value || editing.anchorPlantId;
+    return [anchorId, ...editing.members.map(m => m.plantId)].filter(id => id && id !== without).flatMap(id => plantsById.get(id!) ?? []);
+  }
+
   // ── Listenansicht ──────────────────────────────────────────────────────
   function renderList() {
     if (polycultures.length === 0) {
@@ -341,6 +356,7 @@ import Layout from '../layouts/Layout.astro';
       return `
         <div class="flex items-center gap-2 rounded-md bg-stone-50 dark:bg-stone-900 p-2 ring-1 ring-stone-200 dark:ring-stone-700">
           <span class="flex-1 text-sm text-stone-800 dark:text-stone-100">${plantLabel(p)}</span>
+          ${clashBadge(p, groupPlants(m.plantId))}
           <select data-member-idx="${i}" class="member-role rounded-md border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-2 py-1 text-xs">${roleOptions}</select>
           <button data-remove-idx="${i}" class="rounded-md bg-red-100 dark:bg-red-900/40 px-2 py-1 text-xs font-medium text-red-700 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-900/60">×</button>
         </div>`;
@@ -377,13 +393,14 @@ import Layout from '../layouts/Layout.astro';
     const shownRoles = ROLES.filter(r => r !== 'other');
     const allFilled = shownRoles.every(r => filledRoles.has(r));
 
+    const group = groupPlants();
     const blocks = shownRoles.map(role => {
       const requirements = ROLE_REQUIREMENT[role];
       const candidates = plants
         .filter(p => !memberIds.has(p.id))
         .filter(p => requirements.length === 0 || requirements.every(k => Boolean((p as any)[k])))
-        .map(p => ({ p, score: compatScore(p, anchor) }))
-        .sort((a, b) => b.score - a.score)
+        .map(p => ({ p, score: compatScore(p, anchor), clash: clashBadge(p, group) }))
+        .sort((a, b) => Number(!!a.clash) - Number(!!b.clash) || b.score - a.score)
         .slice(0, 5);
 
       const curatedAvailable = (curatedByRole[role] ?? []).filter(s => !findByLatin(s.latin));
@@ -407,9 +424,10 @@ import Layout from '../layouts/Layout.astro';
             ${curatedHtml}
           </div>`;
       }
-      const items = candidates.map(({ p, score }) => `
+      const items = candidates.map(({ p, score, clash }) => `
         <div class="flex items-center justify-between gap-2 rounded px-2 py-1 text-xs hover:bg-stone-100 dark:hover:bg-stone-700">
           <span class="min-w-0 flex-1 truncate text-stone-800 dark:text-stone-100" title="${plantLabel(p)}">${plantLabel(p)}</span>
+          ${clash}
           <span class="shrink-0 font-mono text-[10px] text-stone-500 dark:text-stone-400" title="${t('sunWaterPhTitle')}">${score}/3</span>
           <button data-add-plant="${escapeHtml(p.id)}" data-add-role="${role}" class="shrink-0 rounded bg-green-100 dark:bg-green-900/40 px-2 py-0.5 font-medium text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/60">${t('btnAdd')}</button>
         </div>`).join('');
@@ -600,6 +618,7 @@ import Layout from '../layouts/Layout.astro';
 
   fAnchor.addEventListener('change', () => {
     if (editing) editing.anchorPlantId = fAnchor.value || null;
+    renderMembers();
     renderSuggestions();
     queueMicrotask(notifyEditor);
   });
