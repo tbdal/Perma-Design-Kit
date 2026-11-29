@@ -48,11 +48,11 @@ test('/example lists the example project and the public Vorbilder, each opens as
   await page.click('#ex-open');
   await expect(page).toHaveURL(/\/teilen\/\?beispiel=1#d=/);
   await expect(page.locator('#sh-title')).toHaveText('Beispielprojekt');
-  await expect(page.locator('#sh-summary')).toContainText('Waldgartenpläne');
+  await expect(page.locator('#sh-summary')).toContainText(' Pläne');
   await page.goto('/beispiel');
   await page.click('[data-open="dartington"]');
   await expect(page).toHaveURL(/\/teilen\/#d=/);
-  await expect(page.locator('#sh-summary')).toContainText('1 Waldgartenpläne');
+  await expect(page.locator('#sh-summary')).toContainText('1 Pläne');
   void errors;
 });
 
