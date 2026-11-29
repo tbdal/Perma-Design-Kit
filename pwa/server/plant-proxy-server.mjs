@@ -339,7 +339,7 @@ async function handleTokenApi(req, res, url) {
 }
 
 // Short-lived https links for files the app built (Firefox on Android as an installed app, #739).
-const handleDatei = createDateiHandler({ isAllowedOrigin, clientIp });
+const handleDatei = createDateiHandler({ isAllowedOrigin, clientIp, linkBase: process.env.PDK_DATEI_BASE ?? '' });
 
 async function handleRequest(req, res) {
   const url = new URL(req.url, `http://${req.headers.host}`);

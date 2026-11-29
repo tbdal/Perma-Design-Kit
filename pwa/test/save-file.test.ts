@@ -76,6 +76,11 @@ describe('saveFile picks the path from matchMedia/navigator', () => {
     expect((fetch.mock.calls[0] as unknown as [string])[0]).toBe('/api/datei?name=m.pdf');
     expect(els.some(e => e.dataset.saveFile === 'relay')).toBe(true);
     expect(els.find(e => 'readOnly' in e).value).toBe('https://dev.example/api/datei/abc/m.pdf');
+    // a link on another host (outside the app's scope) stays as it is
+    fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ url: 'https://files.example/dev/api/datei/abc/m.pdf' }) });
+    els.length = 0;
+    await saveFile(new Blob(['x'], { type: 'application/pdf' }), 'm.pdf');
+    expect(els.find(e => 'readOnly' in e).value).toBe('https://files.example/dev/api/datei/abc/m.pdf');
   });
 
   it('a failing share outside iOS falls back to the download', async () => {
