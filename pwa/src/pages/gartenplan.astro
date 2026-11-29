@@ -27,7 +27,7 @@ import Layout from '../layouts/Layout.astro';
         <h1 class="text-2xl font-bold text-stone-900 dark:text-stone-100" data-i18n="pageTitle">Planer</h1>
         <span class="rounded-md border border-stone-500 dark:border-stone-400 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-200" data-i18n-title="betaLabelTitle" title="Der Planer wird laufend erweitert"><span data-i18n="betaLabel">Beta</span></span>
       </div>
-      <label data-feature="export" class="cursor-pointer rounded-lg bg-stone-100 dark:bg-stone-800 px-3.5 py-2 text-sm font-medium text-stone-700 dark:text-stone-200 ring-1 ring-stone-200 dark:ring-stone-700 hover:bg-stone-200 dark:hover:bg-stone-700" data-i18n-title="importGeojsonTitle" title="GeoJSON aus QGIS & Co. als Waldgartenplan übernehmen">
+      <label data-feature="export" class="cursor-pointer rounded-lg bg-stone-100 dark:bg-stone-800 px-3.5 py-2 text-sm font-medium text-stone-700 dark:text-stone-200 ring-1 ring-stone-200 dark:ring-stone-700 hover:bg-stone-200 dark:hover:bg-stone-700" data-i18n-title="importGeojsonTitle" title="GeoJSON aus QGIS & Co. als Plan übernehmen">
         <span data-i18n="btnImportGeojson">⤒ GeoJSON importieren</span>
         <input id="geojson-input" type="file" accept=".geojson,.json,application/geo+json,application/json" class="hidden" />
       </label>
@@ -91,7 +91,7 @@ import Layout from '../layouts/Layout.astro';
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <button id="btn-back-to-list" data-i18n="btnBackToList" class="text-sm font-medium text-stone-600 dark:text-stone-300 hover:text-green-700 dark:hover:text-green-400">← Zurück zur Liste</button>
       <div class="flex items-center gap-2">
-        <button id="btn-save-plan" data-i18n="btnSavePlan" class="rounded-lg bg-green-700 px-3 py-1.5 text-sm font-medium text-white shadow transition hover:bg-green-800 active:scale-95">Waldgartenplan speichern</button>
+        <button id="btn-save-plan" data-i18n="btnSavePlan" class="rounded-lg bg-green-700 px-3 py-1.5 text-sm font-medium text-white shadow transition hover:bg-green-800 active:scale-95">Plan speichern</button>
         <button id="btn-delete-plan" data-i18n="btnDeletePlan" class="rounded-lg bg-red-100 dark:bg-red-900/40 px-3 py-1.5 text-sm font-medium text-red-700 dark:text-red-300 ring-1 ring-red-300 dark:ring-red-800 hover:bg-red-200 dark:hover:bg-red-900/60">Löschen</button>
       </div>
     </div>

@@ -140,7 +140,7 @@ test('admin overrides from the server apply; admin page edits them', async ({ pa
   expect(popBox.x).toBeLessThanOrEqual(iBox.x + 1);
   await page.keyboard.press('Escape');
   // the planner group folds, and "Alle" switches the whole group
-  await expect(page.locator('[data-group-box="gartenplan"] summary')).toContainText('Waldgartenplan');
+  await expect(page.locator('[data-group-box="gartenplan"] summary')).toContainText('Plan');
   await page.check('input[data-group="gartenplan"][data-mode="simple"]');
   await expect(page.locator('input[data-id="lasso"][data-mode="simple"]')).toBeChecked();
   await page.uncheck('input[data-group="gartenplan"][data-mode="simple"]');

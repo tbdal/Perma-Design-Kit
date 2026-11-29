@@ -20,7 +20,7 @@ The plant list can be ordered to show the flowering and fruiting times over the 
 *** Polycultures
 On the Polycultures page you can create your own polycultures: pick an anchor species, add members with a desired ecosystem function (ground cover, nitrogen fixer, mineral accumulator, plants useful for pollinators and small animals) and edible yield (fruit, nuts and others). The suggestion panel filters your plant stock by unfulfilled functions and shows a light/water/pH compatibility score (0–3) in comparison to the anchor species.
 
-*** Garden plan
+*** Plan
 (in development)
 
 ** Views

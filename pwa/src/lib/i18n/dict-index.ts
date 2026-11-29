@@ -82,7 +82,7 @@ export const indexDict: Dict = {
   filterTextPlaceholder: { de: 'Name filtern…', en: 'Filter by name…' },
   filterPlanAll: { de: 'Plan: alle Pflanzen', en: 'Plan: all plants' },
   filterPlanOption: { de: 'Plan: {name}', en: 'Plan: {name}' },
-  a11yFilterPlan: { de: 'Nach Waldgartenplan ordnen', en: 'Arrange by forest garden plan' },
+  a11yFilterPlan: { de: 'Nach Plan ordnen', en: 'Arrange by plan' },
   planInPlan: { de: 'Im Plan', en: 'In the plan' },
   planNotInPlan: { de: 'Nicht im Plan', en: 'Not in the plan' },
   planHabit_tree: { de: 'Bäume', en: 'Trees' },

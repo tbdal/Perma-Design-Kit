@@ -46,7 +46,7 @@ export function planToGeoJson(plan: GardenPlan, plantsById: Map<string, PlantDat
       } });
   }
   return {
-    type: 'FeatureCollection', name: plan.name || 'Waldgartenplan', features,
+    type: 'FeatureCollection', name: plan.name || 'Plan', features,
     pdk: { version: 1, planId: plan.id, gridSpacingM: plan.gridSpacingM, yearsSincePlanting: plan.yearsSincePlanting },
   };
 }

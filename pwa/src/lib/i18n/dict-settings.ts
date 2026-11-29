@@ -121,7 +121,7 @@ export const settingsDict: Dict = {
   syncTargetWebdav: { de: 'WebDAV (z. B. Nextcloud)', en: 'WebDAV (e.g. Nextcloud)' },
   syncTargetGist: { de: 'GitHub Gist', en: 'GitHub Gist' },
   reloadMasterHint: { de: 'Fügt die Standard-Artenliste deinen Pflanzen hinzu.', en: 'Adds the default species list to your plants.' },
-  syncSubtitle: { de: 'Pflanzen, Polykulturen, Waldgartenpläne und eigene Sortenlisten in einen externen Speicher sichern — manuell oder automatisch beim Verlassen der App.', en: 'Back up plants, polycultures, forest garden plans and your own variety lists to external storage — manually or automatically when leaving the app.' },
+  syncSubtitle: { de: 'Pflanzen, Polykulturen, Pläne und eigene Sortenlisten in einen externen Speicher sichern — manuell oder automatisch beim Verlassen der App.', en: 'Back up plants, polycultures, plans and your own variety lists to external storage — manually or automatically when leaving the app.' },
   autoSyncLabel: { de: 'Automatisch synchronisieren', en: 'Sync automatically' },
   autoSyncDesc: { de: 'Beim Tab-Wechsel oder Schließen automatisch zum ersten konfigurierten Anbieter hochladen, wenn sich etwas geändert hat (Priorität: WebDAV → GitHub Gist). Liegt dort ein Backup von einem anderen Gerät, wird nichts überschrieben — du bekommst einen Hinweis.', en: 'Automatically upload to the first configured provider when switching tabs or closing, if something changed (priority: WebDAV → GitHub Gist). If a backup from another device is found there, nothing is overwritten — you get a notice.' },
 
@@ -180,7 +180,7 @@ export const settingsDict: Dict = {
   restoreEmpty: { de: 'Keine Daten im Backup gefunden', en: 'No data found in backup' },
   restoreInvalid: { de: 'Das ist keine gültige Backup-Datei', en: 'This is not a valid backup file' },
   restoreGuildPart: { de: ' + {n} Polykulturen', en: ' + {n} polycultures' },
-  restoreGardenPlanPart: { de: ' + {n} Waldgartenpläne', en: ' + {n} forest garden plans' },
+  restoreGardenPlanPart: { de: ' + {n} Pläne', en: ' + {n} plans' },
   restoreVarietyPart: { de: ' + {n} Sortenlisten', en: ' + {n} variety lists' },
   restoreSettingsPart: { de: ' + Einstellungen', en: ' + settings' },
   restoreConfirm: { de: '{plants} Pflanzen{guildPart}{gardenPlanPart}{varietyPart}{settingsPart} aus dem Backup einlesen? Einträge mit gleicher ID werden überschrieben, alles andere auf diesem Gerät bleibt erhalten.', en: 'Read {plants} plants{guildPart}{gardenPlanPart}{varietyPart}{settingsPart} from the backup? Entries with the same ID are overwritten, everything else on this device is kept.' },
@@ -196,7 +196,7 @@ export const settingsDict: Dict = {
   reloadMasterToast: { de: '{n} Pflanzen importiert', en: '{n} plants imported' },
   reloadMasterFailed: { de: 'Import fehlgeschlagen: {msg}', en: 'Import failed: {msg}' },
 
-  clearAllConfirm1: { de: 'WIRKLICH alle Pflanzen, Polykulturen, Waldgartenpläne, Sortenlisten und Einstellungen löschen? Das kann nicht rückgängig gemacht werden.', en: 'REALLY delete all plants, polycultures, forest garden plans, variety lists and settings? This cannot be undone.' },
+  clearAllConfirm1: { de: 'WIRKLICH alle Pflanzen, Polykulturen, Pläne, Sortenlisten und Einstellungen löschen? Das kann nicht rückgängig gemacht werden.', en: 'REALLY delete all plants, polycultures, plans, variety lists and settings? This cannot be undone.' },
   clearAllConfirm2: { de: 'Letzte Warnung: alle Daten gehen verloren. Fortfahren?', en: 'Last warning: all data will be lost. Continue?' },
 
   sectionVarieties: { de: 'Sortenlisten', en: 'Variety lists' },
