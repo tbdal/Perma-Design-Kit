@@ -4,7 +4,7 @@
 // Files live only in memory, for TTL_MS, under an unguessable token; served as attachment, never rendered.
 // linkBase (PDK_DATEI_BASE) puts the link on a host outside the app's manifest scope: Firefox opens any link
 // on the app's own host in the installed app again, even when pasted into the browser, and the app cannot
-// download. Dev: https://stats.permadesignkit.org/dev, nginx there passes GET /dev/api/datei/ to this proxy.
+// download. Dev: https://export.permadesignkit.org/dev (server/nginx/export.permadesignkit.org.conf).
 import { randomBytes } from 'node:crypto';
 
 export const TTL_MS = 10 * 60_000;

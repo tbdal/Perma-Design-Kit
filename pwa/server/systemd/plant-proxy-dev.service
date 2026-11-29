@@ -18,7 +18,7 @@ Environment=PDK_ASSETS_DIR=/var/lib/pdk-dev/assets
 Environment=PDK_BASE_URL=https://dev.permadesignkit.org
 Environment=PDK_ROADMAP_SYNC=0
 # Download links of the file relay outside the app's scope (server/datei.mjs, #739)
-Environment=PDK_DATEI_BASE=https://stats.permadesignkit.org/dev
+Environment=PDK_DATEI_BASE=https://export.permadesignkit.org/dev
 # Same sandbox as plant-proxy (its drop-in sandbox.conf); /root/pdk read-only for the git history (Dev ↔ Live).
 NoNewPrivileges=yes
 CapabilityBoundingSet=
