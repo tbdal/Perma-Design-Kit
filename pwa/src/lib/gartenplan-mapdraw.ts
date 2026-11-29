@@ -14,6 +14,10 @@ export interface MapDrawer {
   points(): LatLon[];
   undo(): void;
   clear(): void;
+  /** Replaces the clicked corners (e.g. a parcel's outline from a module). */
+  setPoints(p: LatLon[]): void;
+  /** A click on the map goes to `fn` first; when it returns true no corner is set. null = corners again. */
+  onMapClick(fn: ((p: LatLon) => boolean) | null): void;
   /** Re-measure after the container became visible or changed size. */
   refresh(): void;
   destroy(): void;
@@ -59,13 +63,19 @@ export function createMapDrawer(el: HTMLElement, opts: MapDrawerOptions): MapDra
     opts.onChange(pts.length);
   }
 
-  const onClick = (e: L.LeafletMouseEvent) => { pts.push(e.latlng); redraw(); };
+  let clickHook: ((p: LatLon) => boolean) | null = null;
+  const onClick = (e: L.LeafletMouseEvent) => {
+    if (clickHook?.({ lat: e.latlng.lat, lon: e.latlng.lng })) return;
+    pts.push(e.latlng); redraw();
+  };
   m.on('click', onClick);
 
   return {
     points: () => pts.map(p => ({ lat: p.lat, lon: p.lng })),
     undo() { pts.pop(); redraw(); },
     clear() { pts = []; redraw(); },
+    setPoints(p) { pts = p.map(q => L.latLng(q.lat, q.lon)); redraw(); if (pts.length) m.fitBounds(L.latLngBounds(pts), { maxZoom: 19, padding: [30, 30] }); },
+    onMapClick(fn) { clickHook = fn; },
     refresh() { m.invalidateSize(); },
     destroy() { m.off('click', onClick); unwire(); unwireSurr(); m.remove(); },
   };

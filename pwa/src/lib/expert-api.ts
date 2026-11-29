@@ -171,6 +171,10 @@ export interface GartenplanApi {
   setRowPath(fn: ((points: GardenPlanPoint[]) => GardenPlanPoint[]) | null): void;
   /** Redraws the row tool's preview (after `setRowPath`'s output changed). */
   refreshRowDraft(): void;
+  /** A box in the "new plan" form below "Fläche zeichnen starten" (hidden whenever the feature is off), e.g. other ways to the outline. */
+  addNewPlanExtra(featureId: string, render: (box: HTMLElement) => void): void;
+  /** The map the new plan's outline is clicked on, while it is open (map mode); starts it when `start` and the form allows. */
+  newPlanDrawer(start?: boolean): Promise<import('./gartenplan-mapdraw').MapDrawer | null>;
   /** True when there is an agroforestry row the row tool can lay out without a chosen plant. */
   hasRowPatterns(): boolean;
 }

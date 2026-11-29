@@ -6162,6 +6162,22 @@ import Layout from '../layouts/Layout.astro';
     setRowPath: fn => { rowPathFn = fn; renderRowDraft(); },
     refreshRowDraft: () => renderRowDraft(),
     hasRowPatterns: () => agroforests().length > 0,
+    addNewPlanExtra(featureId, render) {
+      const box = document.createElement('div');
+      box.dataset.feature = featureId;
+      box.className = 'mt-3';
+      btnStartDrawing.parentElement!.appendChild(box);
+      try { render(box); } catch (e) { console.warn('new plan extra failed', e); }
+    },
+    async newPlanDrawer(start) {
+      if (!editing || editing.boundary.length) return null;
+      if (!mapDrawer && start) {
+        if (!fName.value.trim()) { alert(t('alertEnterName')); fName.focus(); return null; }
+        if (drawMode() !== 'map') setDrawMode('map');
+        await startDrawing();
+      }
+      return mapDrawer;
+    },
     getPluginData: <T,>(featureId: string) => editing?.ext?.[featureId] as T | undefined,
     setPluginData(featureId, data) {
       if (!editing) return;
