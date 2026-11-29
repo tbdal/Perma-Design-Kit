@@ -118,6 +118,12 @@ export interface GardenPlanArea {
   points: GardenPlanPoint[]; // ≥ 3, plan meters
   /** Soil of this area (#600); absent = the plot's (GardenPlan.soil). */
   soil?: import('./soil').Soil;
+  /** Kind of area from a fixed list (Flurstück, Feldblock, Schlag, Gehölzstreifen …; #740); absent = not set. */
+  art?: string;
+  /** Official id when the outline came from an authority (Flurstückskennzeichen, FLIK; #740): outline read-only until released. */
+  kennung?: string;
+  /** Where the outline came from, e.g. "ALKIS Sachsen-Anhalt, 29.11.2026" (#740). */
+  quelle?: string;
 }
 
 export interface GardenPlan {
