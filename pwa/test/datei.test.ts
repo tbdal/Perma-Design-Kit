@@ -24,6 +24,8 @@ describe('file relay (#739)', () => {
     expect(String(got.headers!['Content-Disposition'])).toMatch(/^attachment; filename="Hof Lindenau\.pdf"/);
     t += TTL_MS;
     expect((await call(handle, 'GET', url)).status).toBe(404);
+    const far = createDateiHandler({ isAllowedOrigin: () => true, clientIp: () => 'y', linkBase: 'https://files.example/dev' });
+    expect(JSON.parse(String((await call(far, 'POST', '/api/datei?name=a.pdf', Buffer.from('a'))).body)).url).toMatch(/^https:\/\/files\.example\/dev\/api\/datei\/[\w-]{24}\/a\.pdf$/);
   });
   it('refuses foreign origins, odd types and too many uploads', async () => {
     const no = createDateiHandler({ isAllowedOrigin: () => false, clientIp: () => 'x' });

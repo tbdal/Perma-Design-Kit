@@ -136,7 +136,7 @@ function readyDialog(file: File, opts: SaveOptions): void {
 
 function relayDialog(file: File, path: string): void {
   const t = createT(layoutDict);
-  const url = location.origin + path;
+  const url = /^https?:/.test(path) ? path : location.origin + path;
   const { body, actions, close } = dialogShell();
   const p = document.createElement('p');
   p.textContent = t('saveFileRelay', { name: file.name });

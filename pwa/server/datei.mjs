@@ -2,6 +2,9 @@
 // installed app, opens a blob: download link in the normal browser, where the blob does not exist: the user
 // only sees about:blank. So the app uploads the file here and opens a short-lived link instead.
 // Files live only in memory, for TTL_MS, under an unguessable token; served as attachment, never rendered.
+// linkBase (PDK_DATEI_BASE) puts the link on a host outside the app's manifest scope: Firefox opens any link
+// on the app's own host in the installed app again, even when pasted into the browser, and the app cannot
+// download. Dev: https://stats.permadesignkit.org/dev, nginx there passes GET /dev/api/datei/ to this proxy.
 import { randomBytes } from 'node:crypto';
 
 export const TTL_MS = 10 * 60_000;
@@ -39,7 +42,7 @@ export function cleanName(raw) {
 }
 
 /** POST /api/datei (body = file, ?name=) → { url }; GET /api/datei/<token>/<name> → the file. True when handled. */
-export function createDateiHandler({ store = createDateiStore(), isAllowedOrigin, clientIp }) {
+export function createDateiHandler({ store = createDateiStore(), isAllowedOrigin, clientIp, linkBase = '' }) {
   const json = (res, status, body) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)); };
   return async function handle(req, res, url) {
     if (url.pathname === '/api/datei' && req.method === 'POST') {
@@ -50,7 +53,7 @@ export function createDateiHandler({ store = createDateiStore(), isAllowedOrigin
       const type = /^[\w.+-]+\/[\w.+-]+$/.test(req.headers['content-type'] ?? '') ? req.headers['content-type'] : 'application/octet-stream';
       const token = store.put(clientIp(req), name, type, Buffer.concat(chunks));
       if (!token) return json(res, 429, { error: 'limit' }), true;
-      return json(res, 200, { url: `/api/datei/${token}/${encodeURIComponent(name)}` }), true;
+      return json(res, 200, { url: `${linkBase}/api/datei/${token}/${encodeURIComponent(name)}` }), true;
     }
     const m = /^\/api\/datei\/([\w-]{20,40})(?:\/|$)/.exec(url.pathname);
     if (m && (req.method === 'GET' || req.method === 'HEAD')) {
