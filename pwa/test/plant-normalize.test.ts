@@ -57,6 +57,15 @@ describe('normalizePlant', () => {
 });
 
 describe('normalizeGardenPlan', () => {
+  it('keeps kind, official id, source, use and free data of areas, cleaned (#762)', () => {
+    const pts = [{ xM: 0, yM: 0 }, { xM: 1, yM: 0 }, { xM: 1, yM: 1 }];
+    const g = normalizeGardenPlan({ id: 'g', areas: [{ id: 'a', name: 'A', color: '#22c55e', points: pts, art: 'Flurstück', kennung: 'K1', quelle: 'ALKIS', nutzung: 'gruenland', daten: { Blatt: 410, leer: '', ' ': 'x', obj: { a: 1 } } },
+      { id: 'b', name: 'B', color: '#22c55e', points: pts, nutzung: 'wiese', daten: [] }] })!;
+    expect(g.areas[0]).toMatchObject({ art: 'Flurstück', kennung: 'K1', quelle: 'ALKIS', nutzung: 'gruenland', daten: { Blatt: '410', obj: '{"a":1}' } });
+    expect(g.areas[1]).not.toHaveProperty('nutzung');
+    expect(g.areas[1]).not.toHaveProperty('daten');
+  });
+
   it('drops malformed placements and boundary points', () => {
     const g = normalizeGardenPlan({
       id: 'g', boundary: [{ xM: 0, yM: 0 }, { xM: 'a' }],

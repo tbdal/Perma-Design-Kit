@@ -127,6 +127,8 @@ export interface GardenPlanArea {
   /** Main agricultural use as the farm registers it (Hauptbodennutzung, #744): arable land, permanent grassland,
    *  permanent crop, or not farmland; absent = not stated. Funding checks look at it. */
   nutzung?: 'acker' | 'gruenland' | 'dauerkultur' | 'keine';
+  /** Free key/value data of the area (Sachdaten, e.g. from imported geodata or a land register); absent = none. */
+  daten?: Record<string, string>;
 }
 
 export interface GardenPlan {

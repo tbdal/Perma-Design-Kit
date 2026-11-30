@@ -6,6 +6,7 @@ import { newId } from './id';
 import { sanitizeZones } from './zones-sectors';
 import { clampPhase } from './phases';
 import { MAX_PLAN_M } from './gartenplan-extent';
+import { areaAttrs } from './area-attrs';
 import { normalizeGridAngle } from './gartenplan-geometry';
 import { normalizeScenario } from './site-climate';
 import { normalizeSoil } from './soil';
@@ -229,6 +230,7 @@ function normalizeGardenPlanArea(raw: unknown, point: (v: unknown) => { xM: numb
     color: typeof raw.color === 'string' && /^#[0-9a-f]{6}$/i.test(raw.color) ? raw.color.toLowerCase() : '#22c55e',
     points,
     ...(normalizeSoil(raw.soil) ? { soil: normalizeSoil(raw.soil)! } : {}),
+    ...areaAttrs(raw),
   };
 }
 

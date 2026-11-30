@@ -25,6 +25,14 @@ describe('GeoJSON export', () => {
     expect(fc.pdk?.planId).toBe('plan1');
   });
 
+  it('carries kind, official id, use and free data of areas both ways', () => {
+    const p2: GardenPlan = { ...plan, areas: [{ ...plan.areas[0], art: 'Flurstück', kennung: '150581006000670003__', nutzung: 'acker', daten: { Grundbuch: 'Bl. 410', name: 'clash' } }] };
+    const props = planToGeoJson(p2, new Map()).features[1].properties!;
+    expect(props).toMatchObject({ name: 'Beet', art: 'Flurstück', kennung: '150581006000670003__', nutzung: 'acker', Grundbuch: 'Bl. 410', daten_name: 'clash' });
+    const back = planFromGeoJson(JSON.parse(JSON.stringify(planToGeoJson(p2, new Map()))), []).plan.areas[0];
+    expect(back).toMatchObject({ art: 'Flurstück', kennung: '150581006000670003__', nutzung: 'acker', daten: { Grundbuch: 'Bl. 410' } });
+  });
+
   it('refuses plans without a location', () => {
     expect(() => planToGeoJson({ ...plan, geo: null }, new Map())).toThrow();
   });

@@ -6,6 +6,7 @@ import { AREA_PALETTE } from './gartenplan-render';
 import { newId } from './id';
 import { ageAt } from './phases';
 import { tidyName } from './plant-match';
+import { areaAttrsFromProps, areaProps } from './area-attrs';
 
 // GeoJSON exchange with QGIS & co. One FeatureCollection in WGS84 (RFC 7946,
 // lon/lat): the garden outline and areas as polygons, plants as points with
@@ -31,7 +32,7 @@ export function planToGeoJson(plan: GardenPlan, plantsById: Map<string, PlantDat
   }
   for (const a of plan.areas ?? []) {
     features.push({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring(a.points)] },
-      properties: { pdk_type: 'area', pdk_id: a.id, name: a.name, color: a.color } });
+      properties: { pdk_type: 'area', pdk_id: a.id, name: a.name, color: a.color, ...areaProps(a) } });
   }
   for (const pl of plan.placements) {
     const p = plantsById.get(pl.plantId);
@@ -122,6 +123,7 @@ export function planFromGeoJson(fc: unknown, existingPlants: PlantData[], spacin
     name: str(p.props.name) || str(p.props.Name) || `Fläche ${i + 1}`,
     color: /^#[0-9a-f]{6}$/i.test(str(p.props.color)) ? str(p.props.color).toLowerCase() : AREA_PALETTE[i % AREA_PALETTE.length],
     points: openRing(p.ring).map(toPlan),
+    ...areaAttrsFromProps(p.props),
   })).filter(a => a.points.length >= 3);
 
   const byId = new Map(existingPlants.map(p => [p.id, p]));
