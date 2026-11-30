@@ -5,7 +5,8 @@ import { ROLE_REQUIREMENT, type PlantData, type PolycultureRole } from './types'
 import { compatScore } from './compat';
 import { clashWith } from './neighbors';
 
-export function autoFillRoles(anchor: PlantData, plants: PlantData[], taken: Set<string>, roles: PolycultureRole[]): { plantId: string; role: PolycultureRole }[] {
+/** `avoidClashes`: leave out plants that clash with the anchor or the chosen ones (#174, beta 'unvertraeglich'). */
+export function autoFillRoles(anchor: PlantData, plants: PlantData[], taken: Set<string>, roles: PolycultureRole[], avoidClashes = true): { plantId: string; role: PolycultureRole }[] {
   const used = new Set(taken);
   const chosen = [anchor, ...plants.filter(p => taken.has(p.id))];  // allelopathy: skip plants that clash with these (#174)
   const out: { plantId: string; role: PolycultureRole }[] = [];
@@ -16,7 +17,7 @@ export function autoFillRoles(anchor: PlantData, plants: PlantData[], taken: Set
     for (const p of plants) {
       if (used.has(p.id) || p.id === anchor.id) continue;
       if (req.length && !req.every(k => Boolean(p[k]))) continue;
-      if (clashWith(p, chosen)) continue;
+      if (avoidClashes && clashWith(p, chosen)) continue;
       const score = compatScore(p, anchor);
       if (!best || score > best.score) best = { p, score };
     }

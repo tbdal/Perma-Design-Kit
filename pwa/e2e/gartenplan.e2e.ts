@@ -58,6 +58,7 @@ test('placement view: search only there, neighbours, yield, zones', async ({ pag
 });
 
 test('incompatible plants in the planner (#174): ⚠ in the picker, a notice on placing near the walnut', async ({ page, errors }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('pdk-feature-config', JSON.stringify({ unvertraeglich: ['classic', 'expert', 'team'] })); } catch { /* ignore */ } }); // beta feature
   await stubNetwork(page);
   await seedNeighbourPlan(page);
   await openPlan(page, 'np');
@@ -295,6 +296,7 @@ test('climate explorer: target year, scenario and model drive the hints and stay
 });
 
 test('soil per area (#600): set in the area panel, hints for pH and waterlogging grouped under "Boden"', async ({ page, errors }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('pdk-feature-config', JSON.stringify({ bodenanalyse: ['classic', 'expert', 'team'] })); } catch { /* ignore */ } }); // beta feature
   await stubNetwork(page);
   // the plot is waterlogged; the area around the apple is neutral and fresh
   await seedNeighbourPlan(page, { soil: { wat: 's' }, areas: [{ id: 'beet', name: 'Südbeet', color: '#c9a86a', points: [{ xM: 12, yM: 6 }, { xM: 20, yM: 6 }, { xM: 20, yM: 14 }, { xM: 12, yM: 14 }] }] });

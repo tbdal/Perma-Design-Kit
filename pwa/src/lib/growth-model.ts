@@ -20,9 +20,13 @@ const MATURITY_BY_LAYER: Record<PlantLayer, Record<GrowthPace, number>> = {
   herb: { high: 1, mid: 2, low: 4 },
   rhizo: { high: 1, mid: 2, low: 3 },
 };
+/** Growth by growth form is a beta feature ('wuchsform'): off = every plant follows the tree table as before. */
+let byForm = true;
+export function setGrowthByForm(on: boolean): void { byForm = on; }
 type LayerHint = Partial<Pick<PlantData, 'heightM' | 'groundCover' | 'habit'>>;
 /** The layer when the plant says enough about its form (habit or height); else null = the tree table as before. */
 export function growthLayer(p: LayerHint): PlantLayer | null {
+  if (!byForm) return null;
   return p.habit || p.heightM != null ? deriveLayer({ heightM: p.heightM ?? null, groundCover: !!p.groundCover, habit: p.habit }) : null;
 }
 const MIN_DISPLAY_RADIUS_M = 0.08; // ~8cm floor so a year-0 planting stays visible/clickable

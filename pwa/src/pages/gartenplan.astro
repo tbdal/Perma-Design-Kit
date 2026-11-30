@@ -2279,6 +2279,7 @@ import Layout from '../layouts/Layout.astro';
     // ⚠ for plants that do not get on with one already in the plan (#174); where exactly is checked on placing.
     const inPlanPlants = [...inPlan.keys()].flatMap(id => plantsById.get(id) ?? []);
     const clash = (p: PlantData) => {
+      if (!featureOn('unvertraeglich')) return '';
       const c = clashWith(p, inPlanPlants.filter(o => o.id !== p.id));
       if (!c) return '';
       const tip = t(c.pHarmed ? 'pickerClashHarmed' : 'pickerClashHarms', { b: displayName(c.other) || c.other.latinName, r: c.reason.radiusM, reason: c.reason.label[lang === 'en' ? 'en' : 'de'] });
@@ -2612,6 +2613,7 @@ import Layout from '../layouts/Layout.astro';
   };
   /** Own soil analysis (#644): measured pH (sets the step), humus, P/K/Mg, date and lab note. */
   function soilLabHtml(s: Soil | undefined) {
+    if (!featureOn('bodenanalyse')) return ''; // beta
     const l = s?.lab;
     const inp = (k: string, label: string, attrs: string, v: number | string | undefined) => `<label class="flex items-center gap-1"><span class="w-20 shrink-0 text-[11px] text-stone-500 dark:text-stone-400">${escapeHtml(label)}</span><input data-soil-lab="${k}" ${attrs} value="${v ?? ''}" class="w-24 rounded-md border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-1 py-0.5 text-[11px]"></label>`;
     const num = (k: 'ph' | 'humus' | 'p' | 'k' | 'mg', label: string, step: string, max: number) => inp(k, label, `type="number" inputmode="decimal" min="0" max="${max}" step="${step}"`, l?.[k]);
@@ -3033,7 +3035,7 @@ import Layout from '../layouts/Layout.astro';
   /** A just placed plant that stands too close to a walnut etc. (#174): say so at once, the hint list follows. */
   function warnClash(pl: GardenPlanPlacement) {
     const p = plantsById.get(pl.plantId);
-    const c = editing && p ? clashNear(editing, plantsById, p, pl, pl.id) : null;
+    const c = editing && p && featureOn('unvertraeglich') ? clashNear(editing, plantsById, p, pl, pl.id) : null;
     if (!c || !p) return;
     const fmt1 = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
     showToast(t(c.pHarmed ? 'clashToastHarmed' : 'clashToastHarms', { a: displayName(p) || p.latinName, b: displayName(c.other) || c.other.latinName, d: fmt1.format(c.distM), r: fmt1.format(c.reason.radiusM), reason: c.reason.label[lang === 'en' ? 'en' : 'de'] }));

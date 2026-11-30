@@ -7,6 +7,7 @@ import {
   effectiveMode, featureCss, initialMode, isUiMode, modesFor, offFeatures, sanitizeFeatureConfig,
   type FeatureConfig, type FeatureDef, type Role, type UiMode,
 } from './features';
+import { setGrowthByForm } from './growth-model';
 
 export interface AuthInfo { name: string; role: Role }
 
@@ -77,6 +78,7 @@ function featureSheet(): CSSStyleSheet | null {
 /** Re-applies mode + feature visibility and tells listeners (pages re-render overlays). */
 export function applyFeatures(): void {
   const mode = currentMode();
+  setGrowthByForm(featureOn('wuchsform'));
   document.documentElement.dataset.mode = mode;
   featureSheet()?.replaceSync(featureCss(offFeatures(mode, config, allDefs())));
   document.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: { mode } }));
@@ -190,3 +192,6 @@ async function dropPrivateCache(): Promise<void> {
 }
 
 export { isUiMode };
+
+// Beta switches pure modules read without asking the feature table each time.
+setGrowthByForm(featureOn('wuchsform'));

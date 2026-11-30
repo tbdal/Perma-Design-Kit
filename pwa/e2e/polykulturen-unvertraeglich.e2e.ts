@@ -2,6 +2,7 @@
 import { test, expect, stubNetwork, withDb, loadSamples } from './helpers';
 
 test('polycultures: incompatible members and suggestions get a warning', async ({ page, errors }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('pdk-feature-config', JSON.stringify({ unvertraeglich: ['classic', 'expert', 'team'] })); } catch { /* ignore */ } }); // beta feature
   await stubNetwork(page);
   await loadSamples(page);
   await withDb(page, `const p = (await all('plants'))[0];

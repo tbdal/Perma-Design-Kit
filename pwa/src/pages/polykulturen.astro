@@ -114,6 +114,7 @@ import Layout from '../layouts/Layout.astro';
 
 <script>
   import { getAllPlants, savePlant } from '../lib/db';
+  import { featureOn } from '../lib/ui-mode';
   import { displayName, displayCommonName } from '../lib/plant-name';
   import { getAllPolycultures, getPolyculture, savePolyculture, deletePolyculture } from '../lib/db';
   import { searchPlants, commonsFileName, fetchCommonsCredit } from '../lib/plant-search';
@@ -266,7 +267,7 @@ import Layout from '../layouts/Layout.astro';
 
   /** ⚠ badge when `p` harms or is harmed by one of `others` (walnut juglone etc., #174). */
   function clashBadge(p: { latinName: string } | undefined, others: PlantData[]): string {
-    const c = p ? clashWith(p, others) : null;
+    const c = p && featureOn('unvertraeglich') ? clashWith(p, others) : null;
     if (!c) return '';
     const title = t(c.pHarmed ? 'clashHarmedBy' : 'clashHarms', { other: plantLabel(c.other), reason: c.reason.label[getLang()] });
     return `<span class="shrink-0 cursor-help rounded bg-amber-100 dark:bg-amber-900/40 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 dark:text-amber-300" title="${title}">⚠ ${t('clashBadge')}</span>`;
@@ -520,7 +521,7 @@ import Layout from '../layouts/Layout.astro';
     if (!anchor) { showToast(t('chooseAnchorFirst')); return; }
     const filled = new Set(editing.members.map(m => m.role));
     const open = ROLES.filter(r => !filled.has(r) && r !== 'other');
-    const add = autoFillRoles(anchor, plants, new Set([anchor.id, ...editing.members.map(m => m.plantId)]), open);
+    const add = autoFillRoles(anchor, plants, new Set([anchor.id, ...editing.members.map(m => m.plantId)]), open, featureOn('unvertraeglich'));
     for (const a of add) editing.members.push({ ...a, notes: '' });
     renderMembers();
     renderSuggestions();
