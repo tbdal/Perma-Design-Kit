@@ -452,7 +452,7 @@ import Layout from '../layouts/Layout.astro';
                 <tr><td></td><td>Spezialisten (Raupenfutterpflanzen, oligolektische Wildbienen)</td><td><span class="amp no"></span>fehlt</td><td>–</td></tr>
                 <tr><td>Plan und Gestaltung</td><td>Schicht, Wuchsform, Endgröße, Wuchsgeschwindigkeit</td><td><span class="amp ok"></span>berücksichtigt</td><td>Pflanzendaten, Jahre-Regler im Plan</td></tr>
                 <tr><td></td><td>Abstand und Konkurrenz</td><td><span class="amp ok"></span>berücksichtigt</td><td>Hinweis „zu eng“ im Plan</td></tr>
-                <tr><td></td><td>Nachbarschaft (z. B. Juglon der Walnuss)</td><td><span class="amp ok"></span>berücksichtigt</td><td>Hinweise zu Nachbarn im Plan</td></tr>
+                <tr><td></td><td>Nachbarschaft (z. B. Juglon der Walnuss)</td><td><span class="amp ok"></span>berücksichtigt</td><td>Hinweise zu Nachbarn im Plan, Polykultur-Editor (<a href="#unvertraeglich">Details</a>)</td></tr>
                 <tr><td></td><td>Wurzelbild, Ausläufer</td><td><span class="amp ok"></span>berücksichtigt</td><td>Daten aus Edible Forest Gardens (Beta-Test)</td></tr>
                 <tr><td></td><td>Grenzabstand nach Nachbarrecht</td><td><span class="amp mid"></span>teilweise</td><td>Beta-Test: Bayern, Niedersachsen, sonst Faustregel (halbe Endhöhe)</td></tr>
                 <tr><td></td><td>Pflegeaufwand, Zone</td><td><span class="amp ok"></span>berücksichtigt</td><td>Kalender, Permakultur-Zonen im Plan</td></tr>
@@ -494,6 +494,31 @@ import Layout from '../layouts/Layout.astro';
               <li><b>Pflanzengesundheit:</b> Feuerbrand-Wirte und Zwischenwirte (Wacholder–Birne) als Nachbarschaftsregel.</li>
               <li><b>Förderauflagen am Plan prüfen</b> (Anteil gebietseigener Arten, Mindestzahl der Arten).</li>
             </ol>
+          </div></details>
+
+          <details class="sub" id="unvertraeglich"><summary>Unverträglichkeiten: was das Perma Design Kit prüft</summary><div class="sub-body">
+            <p>Manche Pflanzen hemmen ihre Nachbarn über Stoffe aus Wurzeln, Laub oder Fruchtschalen (<b>Allelopathie</b>). Das Perma Design Kit kennt die folgenden Fälle und warnt dort, wo du Pflanzen zusammenstellst oder setzt.</p>
+            <div class="tablewrap"><table class="krit">
+              <thead><tr><th>Verursacher</th><th>Stoff</th><th>Reichweite (ausgewachsen)</th><th>Betroffen</th></tr></thead>
+              <tbody>
+                <tr><td>Schwarznuss (<i>Juglans nigra</i>)</td><td>Juglon, stark</td><td>16 m</td><td rowspan="5">Juglon-empfindliche Pflanzen (Liste unten)</td></tr>
+                <tr><td>Butternuss (<i>Juglans cinerea</i>)</td><td>Juglon, stark</td><td>14 m</td></tr>
+                <tr><td>Echte Walnuss (<i>Juglans regia</i>)</td><td>Juglon, mäßig</td><td>8 m</td></tr>
+                <tr><td>Japanische Walnuss (<i>Juglans ailanthifolia</i>)</td><td>Juglon, mäßig</td><td>8 m</td></tr>
+                <tr><td>Hickory, Pekannuss (Gattung <i>Carya</i>)</td><td>Juglon, mäßig</td><td>6 m</td></tr>
+                <tr><td>Fenchel (<i>Foeniculum vulgare</i>)</td><td>hemmt Nachbarn allgemein</td><td>1,5 m</td><td rowspan="2">alle Nachbarn außer andere hemmende Pflanzen</td></tr>
+                <tr><td>Wermut (<i>Artemisia absinthium</i>)</td><td>hemmt Nachbarn allgemein</td><td>1,5 m</td></tr>
+              </tbody>
+            </table></div>
+            <p><b>Juglon-empfindlich</b> (Gattung oder Art): Apfel (<i>Malus</i>), Heidel- und Preiselbeere (<i>Vaccinium</i>), Brombeere (<i>Rubus fruticosus</i>, <i>R. allegheniensis</i>), Birke, Erle, Kiefer, Fichte, Flieder, Magnolie, Rhododendron, Lorbeerrose (<i>Kalmia</i>), Liguster, Pfingstrose, Rhabarber, Spargel, Tomate und Kartoffel (<i>Solanum</i>), Paprika, Kohl (<i>Brassica</i>), Luzerne (<i>Medicago</i>), Silber-Ahorn. Birne gilt als unempfindlich.</p>
+            <p><b>Wo die Warnung erscheint:</b></p>
+            <ul>
+              <li><b>Polykultur-Editor:</b> ⚠ „unverträglich“ an Mitgliedern und Vorschlägen, die sich mit dem Anker oder einem Mitglied nicht vertragen. Solche Vorschläge stehen am Ende ihrer Rolle, „Rollen automatisch füllen“ lässt sie aus. In einer Polykultur stehen alle Pflanzen nah beieinander, deshalb zählt dort die Reichweite nicht.</li>
+              <li><b>Plan, Pflanzenauswahl:</b> ⚠ bei Pflanzen, die sich mit einer Pflanze im Plan nicht vertragen.</li>
+              <li><b>Plan, beim Setzen:</b> ein Hinweis, sobald die Pflanze in der Reichweite einer unverträglichen steht (z. B. Apfel 9 m neben einer Schwarznuss, Juglon bis 16 m).</li>
+              <li><b>Plan, Hinweise:</b> „Schlechte Nachbarn“ listet alle Paare in Reichweite; die Lücken-Vorschläge lassen unverträgliche Pflanzen aus.</li>
+            </ul>
+            <p class="small"><b>Grenzen:</b> Die Reichweite gilt für ausgewachsene Bäume; junge Walnüsse wirken schwächer. Juglon wird im Boden abgebaut, gut durchlüftete Böden mildern die Wirkung. Die Liste der empfindlichen Pflanzen ist eine Auswahl der häufigsten; fehlt eine Pflanze, heißt das nicht, dass sie unempfindlich ist. Fenchel und Wermut beruhen auf Erfahrungen aus der Gartenliteratur (schwächere Belege). Quellen: PNW Plant Disease Management Handbook („Walnut – Black Walnut Toxicity“), R. Funt und J. Martin (Ohio State University, „Black Walnut Toxicity“), Penn State Extension.</p>
           </div></details>
         </div>
       </details>
@@ -1094,7 +1119,7 @@ import Layout from '../layouts/Layout.astro';
                 <tr><td></td><td>Specialists (caterpillar food plants, oligolectic wild bees)</td><td><span class="amp no"></span>missing</td><td>–</td></tr>
                 <tr><td>Plan and design</td><td>Layer, habit, final size, growth rate</td><td><span class="amp ok"></span>covered</td><td>plant data, years slider in the plan</td></tr>
                 <tr><td></td><td>Spacing and competition</td><td><span class="amp ok"></span>covered</td><td>hint “too close” in the plan</td></tr>
-                <tr><td></td><td>Neighbours (e.g. walnut juglone)</td><td><span class="amp ok"></span>covered</td><td>neighbour hints in the plan</td></tr>
+                <tr><td></td><td>Neighbours (e.g. walnut juglone)</td><td><span class="amp ok"></span>covered</td><td>neighbour hints in the plan, polyculture editor (<a href="#en-unvertraeglich">details</a>)</td></tr>
                 <tr><td></td><td>Root pattern, runners</td><td><span class="amp ok"></span>covered</td><td>data from Edible Forest Gardens (beta test)</td></tr>
                 <tr><td></td><td>Boundary distance under neighbour law</td><td><span class="amp mid"></span>partly</td><td>beta test: Bavaria, Lower Saxony, otherwise rule of thumb (half the final height)</td></tr>
                 <tr><td></td><td>Care effort, zone</td><td><span class="amp ok"></span>covered</td><td>calendar, permaculture zones in the plan</td></tr>
@@ -1136,6 +1161,31 @@ import Layout from '../layouts/Layout.astro';
               <li><b>Plant health:</b> fire blight hosts and alternate hosts (juniper–pear) as a neighbour rule.</li>
               <li><b>Check funding conditions against the plan</b> (share of regional species, minimum number of species).</li>
             </ol>
+          </div></details>
+
+          <details class="sub" id="en-unvertraeglich"><summary>Incompatible neighbours: what the Perma Design Kit checks</summary><div class="sub-body">
+            <p>Some plants inhibit their neighbours through substances from roots, leaves or husks (<b>allelopathy</b>). The Perma Design Kit knows the following cases and warns where you put plants together or place them.</p>
+            <div class="tablewrap"><table class="krit">
+              <thead><tr><th>Source</th><th>Substance</th><th>Reach (mature)</th><th>Affected</th></tr></thead>
+              <tbody>
+                <tr><td>Black walnut (<i>Juglans nigra</i>)</td><td>juglone, strong</td><td>16 m</td><td rowspan="5">juglone-sensitive plants (list below)</td></tr>
+                <tr><td>Butternut (<i>Juglans cinerea</i>)</td><td>juglone, strong</td><td>14 m</td></tr>
+                <tr><td>English walnut (<i>Juglans regia</i>)</td><td>juglone, moderate</td><td>8 m</td></tr>
+                <tr><td>Japanese walnut (<i>Juglans ailanthifolia</i>)</td><td>juglone, moderate</td><td>8 m</td></tr>
+                <tr><td>Hickory, pecan (genus <i>Carya</i>)</td><td>juglone, moderate</td><td>6 m</td></tr>
+                <tr><td>Fennel (<i>Foeniculum vulgare</i>)</td><td>inhibits neighbours in general</td><td>1.5 m</td><td rowspan="2">all neighbours except other inhibiting plants</td></tr>
+                <tr><td>Wormwood (<i>Artemisia absinthium</i>)</td><td>inhibits neighbours in general</td><td>1.5 m</td></tr>
+              </tbody>
+            </table></div>
+            <p><b>Juglone-sensitive</b> (genus or species): apple (<i>Malus</i>), blueberry and lingonberry (<i>Vaccinium</i>), blackberry (<i>Rubus fruticosus</i>, <i>R. allegheniensis</i>), birch, alder, pine, spruce, lilac, magnolia, rhododendron, mountain laurel (<i>Kalmia</i>), privet, peony, rhubarb, asparagus, tomato and potato (<i>Solanum</i>), pepper, cabbage (<i>Brassica</i>), alfalfa (<i>Medicago</i>), silver maple. Pear counts as tolerant.</p>
+            <p><b>Where the warning shows:</b></p>
+            <ul>
+              <li><b>Polyculture editor:</b> ⚠ “incompatible” on members and suggestions that do not get on with the anchor or a member. Such suggestions go to the end of their role, “fill roles automatically” leaves them out. In a polyculture all plants stand close together, so the reach does not count there.</li>
+              <li><b>Plan, plant picker:</b> ⚠ on plants that do not get on with a plant in the plan.</li>
+              <li><b>Plan, when placing:</b> a hint as soon as the plant stands within reach of an incompatible one (e.g. apple 9 m from a black walnut, juglone up to 16 m).</li>
+              <li><b>Plan, hints:</b> “Bad neighbours” lists every pair within reach; the gap suggestions leave incompatible plants out.</li>
+            </ul>
+            <p class="small"><b>Limits:</b> the reach is for mature trees; young walnuts act less. Juglone breaks down in the soil, well-aerated soils soften the effect. The list of sensitive plants is a selection of the most common ones; a plant missing from it is not necessarily tolerant. Fennel and wormwood rest on gardening literature (weaker evidence). Sources: PNW Plant Disease Management Handbook (“Walnut – Black Walnut Toxicity”), R. Funt and J. Martin (Ohio State University, “Black Walnut Toxicity”), Penn State Extension.</p>
           </div></details>
         </div>
       </details>
@@ -1734,7 +1784,7 @@ import Layout from '../layouts/Layout.astro';
                 <tr><td></td><td>Especialistas (plantas nutricias de orugas, abejas oligolécticas)</td><td><span class="amp no"></span>falta</td><td>–</td></tr>
                 <tr><td>Plan y diseño</td><td>Estrato, porte, tamaño final, velocidad de crecimiento</td><td><span class="amp ok"></span>considerado</td><td>datos de planta, control de años en el plan</td></tr>
                 <tr><td></td><td>Distancia y competencia</td><td><span class="amp ok"></span>considerado</td><td>aviso «demasiado cerca» en el plan</td></tr>
-                <tr><td></td><td>Vecindad (p. ej. juglona del nogal)</td><td><span class="amp ok"></span>considerado</td><td>avisos de vecindad en el plan</td></tr>
+                <tr><td></td><td>Vecindad (p. ej. juglona del nogal)</td><td><span class="amp ok"></span>considerado</td><td>avisos de vecindad en el plan, editor de policultivos (<a href="#es-unvertraeglich">detalles</a>)</td></tr>
                 <tr><td></td><td>Sistema radicular, estolones</td><td><span class="amp ok"></span>considerado</td><td>datos de Edible Forest Gardens (prueba beta)</td></tr>
                 <tr><td></td><td>Distancia al lindero según derecho vecinal</td><td><span class="amp mid"></span>en parte</td><td>prueba beta: Baviera, Baja Sajonia, si no regla práctica (mitad de la altura final)</td></tr>
                 <tr><td></td><td>Esfuerzo de cuidado, zona</td><td><span class="amp ok"></span>considerado</td><td>calendario, zonas de permacultura en el plan</td></tr>
@@ -1776,6 +1826,31 @@ import Layout from '../layouts/Layout.astro';
               <li><b>Sanidad vegetal:</b> huéspedes del fuego bacteriano y huéspedes alternos (enebro–peral) como regla de vecindad.</li>
               <li><b>Comprobar las condiciones de las ayudas en el plan</b> (proporción de especies regionales, número mínimo de especies).</li>
             </ol>
+          </div></details>
+
+          <details class="sub" id="es-unvertraeglich"><summary>Vecinos incompatibles: qué comprueba el Perma Design Kit</summary><div class="sub-body">
+            <p>Algunas plantas inhiben a sus vecinas con sustancias de las raíces, las hojas o la cáscara del fruto (<b>alelopatía</b>). El Perma Design Kit conoce los casos siguientes y avisa donde combinas o colocas plantas.</p>
+            <div class="tablewrap"><table class="krit">
+              <thead><tr><th>Causante</th><th>Sustancia</th><th>Alcance (adulto)</th><th>Afectadas</th></tr></thead>
+              <tbody>
+                <tr><td>Nogal negro (<i>Juglans nigra</i>)</td><td>juglona, fuerte</td><td>16 m</td><td rowspan="5">plantas sensibles a la juglona (lista abajo)</td></tr>
+                <tr><td>Nogal ceniciento (<i>Juglans cinerea</i>)</td><td>juglona, fuerte</td><td>14 m</td></tr>
+                <tr><td>Nogal común (<i>Juglans regia</i>)</td><td>juglona, moderada</td><td>8 m</td></tr>
+                <tr><td>Nogal japonés (<i>Juglans ailanthifolia</i>)</td><td>juglona, moderada</td><td>8 m</td></tr>
+                <tr><td>Nogal americano, pacana (género <i>Carya</i>)</td><td>juglona, moderada</td><td>6 m</td></tr>
+                <tr><td>Hinojo (<i>Foeniculum vulgare</i>)</td><td>inhibe a los vecinos en general</td><td>1,5 m</td><td rowspan="2">todos los vecinos salvo otras plantas inhibidoras</td></tr>
+                <tr><td>Ajenjo (<i>Artemisia absinthium</i>)</td><td>inhibe a los vecinos en general</td><td>1,5 m</td></tr>
+              </tbody>
+            </table></div>
+            <p><b>Sensibles a la juglona</b> (género o especie): manzano (<i>Malus</i>), arándano (<i>Vaccinium</i>), zarzamora (<i>Rubus fruticosus</i>, <i>R. allegheniensis</i>), abedul, aliso, pino, pícea, lila, magnolia, rododendro, laurel de montaña (<i>Kalmia</i>), aligustre, peonía, ruibarbo, espárrago, tomate y patata (<i>Solanum</i>), pimiento, col (<i>Brassica</i>), alfalfa (<i>Medicago</i>), arce plateado. El peral se considera tolerante.</p>
+            <p><b>Dónde aparece el aviso:</b></p>
+            <ul>
+              <li><b>Editor de policultivos:</b> ⚠ «incompatible» en miembros y sugerencias que no se llevan con el ancla o un miembro. Esas sugerencias van al final de su función; «rellenar funciones automáticamente» las omite. En un policultivo todas las plantas están juntas, por eso allí no cuenta el alcance.</li>
+              <li><b>Plan, selección de plantas:</b> ⚠ en plantas que no se llevan con una planta del plan.</li>
+              <li><b>Plan, al colocar:</b> un aviso en cuanto la planta queda al alcance de una incompatible (p. ej. manzano a 9 m de un nogal negro, juglona hasta 16 m).</li>
+              <li><b>Plan, avisos:</b> «Malos vecinos» lista todos los pares al alcance; las sugerencias para huecos omiten las plantas incompatibles.</li>
+            </ul>
+            <p class="small"><b>Límites:</b> el alcance vale para árboles adultos; los nogales jóvenes actúan menos. La juglona se descompone en el suelo; los suelos bien aireados suavizan el efecto. La lista de plantas sensibles es una selección de las más comunes; que falte una planta no significa que sea tolerante. Hinojo y ajenjo se basan en la literatura de jardinería (pruebas más débiles). Fuentes: PNW Plant Disease Management Handbook («Walnut – Black Walnut Toxicity»), R. Funt y J. Martin (Ohio State University, «Black Walnut Toxicity»), Penn State Extension.</p>
           </div></details>
         </div>
       </details>
