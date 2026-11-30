@@ -29,7 +29,7 @@ describe('feature table', () => {
 
   it('simple mode hides everything but the guide and the polyculture package; classic shows everything but the guide, the team-only Mapbox satellite and the beta climate explorer', () => {
     expect(offFeatures('simple')).toEqual(FEATURES.filter(f => f.id !== 'simple-guide' && f.id !== 'polyculture-package').map(f => f.id));
-    expect(offFeatures('classic')).toEqual(['simple-guide', 'basemap-mapbox', 'climate-future']);
+    expect(offFeatures('classic')).toEqual(['simple-guide', 'basemap-mapbox', 'unvertraeglich', 'bodenanalyse', 'wuchsform', 'climate-future']);
     expect(offFeatures('expert')).toEqual(['simple-guide', 'basemap-mapbox']);
     expect(offFeatures('team')).toEqual(['simple-guide']);
   });
