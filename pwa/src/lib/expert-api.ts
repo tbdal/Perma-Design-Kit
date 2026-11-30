@@ -107,8 +107,8 @@ export interface GartenplanApi {
   /** A box under the selected plant(s) in the selection panel, drawn again with every change of selection; `ids` = the selected placements. */
   addSelectionExtra(featureId: string, render: (box: HTMLElement, ids: string[]) => void): void;
   /** A box in the panel of the selected area (above "Löschen"), drawn again whenever that panel is; `areaId` = the selected area.
-   *  With `boundary` also in the panel of the selected outline, then with `areaId` ''. */
-  addAreaExtra(featureId: string, render: (box: HTMLElement, areaId: string) => void, opts?: { boundary?: boolean }): void;
+   *  With `boundary` also in the panel of the selected outline, then with `areaId` ''. With `last` below all other boxes. */
+  addAreaExtra(featureId: string, render: (box: HTMLElement, areaId: string) => void, opts?: { boundary?: boolean; last?: boolean }): void;
   /** Saves a plant into the user's list when it is not there yet (so placePlantAt() and the placements can use it). */
   addPlant(plant: PlantData): Promise<void>;
   /** Shows a plant that is not in the list yet in the plant editor over the plan ("Verwerfen"/"Speichern" at the top);
@@ -131,6 +131,10 @@ export interface GartenplanApi {
   onLasso(cb: (polygon: GardenPlanPoint[]) => void): void;
   /** Called whenever the selection changes. */
   onSelectionChange(cb: () => void): void;
+  /** Selects this area (null: none), as a click on it would. */
+  selectArea(areaId: string | null): void;
+  /** Flies the view to this part of the plan (metres) so that it fills most of it; 3D flies there too. */
+  fitRect(minX: number, minY: number, maxX: number, maxY: number): void;
   /** Selects these placements (one, several or none), as a click or the lasso would; none also clears a selected area. */
   setSelection(placementIds: string[]): void;
   /** Changes fields of these placements (redrawn and saved like any plan edit); null removes the field. */

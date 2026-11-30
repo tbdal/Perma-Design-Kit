@@ -2768,7 +2768,7 @@ import Layout from '../layouts/Layout.astro';
       renderAreasList();
       scheduleAutosave();
     });
-    for (const x of areaExtras) {
+    for (const x of [...areaExtras.filter(e => !e.last), ...areaExtras.filter(e => e.last)]) {
       if (!featureOn(x.featureId) || (!area && !x.boundary)) continue;
       const box = document.createElement('div');
       box.dataset.feature = x.featureId;
@@ -2779,7 +2779,7 @@ import Layout from '../layouts/Layout.astro';
     }
   }
   // Boxes modules add under the selected area (addAreaExtra).
-  const areaExtras: { featureId: string; render: (box: HTMLElement, areaId: string) => void; boundary?: boolean }[] = [];
+  const areaExtras: { featureId: string; render: (box: HTMLElement, areaId: string) => void; boundary?: boolean; last?: boolean }[] = [];
 
   // ── Plan SVG: grid + boundary + plant markers ───────────────────────────
   // Each placement renders as a <g transform="translate(x,y)"> containing a
@@ -6041,7 +6041,21 @@ import Layout from '../layouts/Layout.astro';
     addClimateExtra(featureId, render) { climateExtras.push({ featureId, render }); renderClimatePanel(); },
     addHints(featureId, label, fn, more) { pluginHints.push({ featureId, label, fn, more }); scheduleWarnings(); },
     addSelectionExtra(featureId, render) { selectionExtras.push({ featureId, render }); renderSelectedPanel(); },
-    addAreaExtra(featureId, render, opts) { areaExtras.push({ featureId, render, boundary: opts?.boundary }); if (selectedAreaId) renderSelectedShapePanel(); },
+    addAreaExtra(featureId, render, opts) { areaExtras.push({ featureId, render, boundary: opts?.boundary, last: opts?.last }); if (selectedAreaId) renderSelectedShapePanel(); },
+    selectArea(areaId) {
+      const id = areaId && editing?.areas.some(a => a.id === areaId) ? areaId : null;
+      if (id) setBoundaryEdit(false);
+      if (id !== selectedAreaId) { selectedAreaId = id; markSelectedArea(); }
+    },
+    fitRect(minX, minY, maxX, maxY) {
+      if (!editing) return;
+      const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, span = Math.max(maxX - minX, maxY - minY);
+      if (view3d && !plan3dContainer.hidden) { view3d.flyTo(cx, cy, Math.max(span * 1.6, 30)); return; }
+      if (!planView.w) return;
+      const asp = canvasAspect();
+      const w = Math.max((maxX - minX) * 1.6, (maxY - minY) * 1.6 / asp, 20) * U, h = w * asp;
+      flyPlanView({ x: cx * U - w / 2, y: cy * U - h / 2, w, h });
+    },
     previewPlant: plant => openPlantEditor(plant, true),
     async addPlant(plant) {
       if (plants.some(p => p.id === plant.id)) return; // plants a plugin only brings along (shared plans) are not in the list yet
