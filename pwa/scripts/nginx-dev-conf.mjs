@@ -26,6 +26,23 @@ export function devConf(live) {
   // /api/v1/ too: scripts and GIS (QGIS) send a personal token, no login cookie; the proxy checks the token.
   // /api/datei too: its links are opened in the browser outside the app, the random token is the secret (#739).
   s = s.replace(/(location ~ \^\/api\/\(auth\|admin\|x\|beta\)\/ \{\n|location \^~ \/api\/x\/big\/ \{\n|location = \/api\/features \{\n|location = \/_pdk_auth \{\n|location ~ \^\/api\/v1\(\/\|\$\) \{\n|location \^~ \/api\/datei \{\n)/g, '$1        auth_request off;\n');
+  // The Werkstatt on dev is the live one (its entries, screenshots, files): the data copy would drop what is
+  // typed on dev. The live proxy checks the login itself (same session secret, copied). It only allows its own
+  // Origin, so dev's own is left out; any other Origin passes unchanged and is refused there.
+  const toLive = (path, size) => `
+    location = ${path} {
+        auth_request off;
+        if (-f /var/www/maintenance.on) { return 503; }
+        set $pdk_dev_origin $http_origin;
+        if ($http_origin = "https://dev.permadesignkit.org") { set $pdk_dev_origin ""; }
+        client_max_body_size ${size};
+        proxy_read_timeout 90s;
+        proxy_pass http://127.0.0.1:8787;
+        proxy_set_header Origin $pdk_dev_origin;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }`;
   const gate = `
     # Dev instance (Werkstatt #656): everything only for team/admin accounts, except what the login page needs.
     auth_request /_pdk_team;
@@ -56,6 +73,7 @@ export function devConf(live) {
         auth_request off;
         return 200 "User-agent: *\\nDisallow: /\\n";
     }
+${toLive('/api/x/entwicklung/aufgaben', '16k')}${toLive('/api/x/big/entwicklung/bild', '25m')}${toLive('/api/x/big/entwicklung/datei', '25m')}
 `;
   // Anchored on the newline: the 8-space `index` of nested locations (/intern/) must not get the gate too.
   swap('\n    index index.html;\n', `\n    index index.html;\n${gate}`);

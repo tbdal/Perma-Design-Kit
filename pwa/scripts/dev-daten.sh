@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copy of the live data for the dev instance (Werkstatt #656): accounts, Werkstatt, beta list, shared plans …
 # from server/data/private and the Werkstatt file store, into /var/lib/pdk-dev. What was typed on dev is
-# overwritten. Mail credentials are left out, so dev never sends mail. Then the dev server restarts.
+# overwritten (not the Werkstatt: on dev it is the live one, see nginx-dev-conf.mjs). Mail credentials are left out, so dev never sends mail. Then the dev server restarts.
 set -euo pipefail
 LIVE=/root/pdk/pwa/server/data/private
 DEV=/var/lib/pdk-dev
