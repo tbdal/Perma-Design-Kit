@@ -7,7 +7,7 @@ import Layout from '../layouts/Layout.astro';
 // Pictures live in public/hilfe/; a click opens them full size.
 ---
 <Layout title="Perma Design Kit — Anleitung">
-  <article class="hilfe mx-auto max-w-3xl">
+  <article class="hilfe mx-auto max-w-6xl">
 
     <!-- ═════════════════════════════ DEUTSCH ═════════════════════════════ -->
     <div class="lang-de">
@@ -444,18 +444,24 @@ import Layout from '../layouts/Layout.astro';
                 <tr><td></td><td>Wasser im Gelände (Abfluss, Senken)</td><td><span class="amp mid"></span>teilweise</td><td>Wasser-Ebene im Plan; noch nicht mit der Pflanzenwahl verknüpft</td></tr>
                 <tr><td></td><td>Salz (Streusalz, Küste), Immissionen, Stadtklima</td><td><span class="amp no"></span>fehlt</td><td>–</td></tr>
                 <tr><td></td><td>Bewässerung möglich oder nicht</td><td><span class="amp no"></span>fehlt</td><td>–</td></tr>
+              </tbody>
+              <tbody>
                 <tr><td>Nutzen und Funktion</td><td>Nutzung (essbar, Heilpflanze, Holz, Futter, Faser …)</td><td><span class="amp ok"></span>berücksichtigt</td><td>Pflanzendaten und Filter der Pflanzenliste</td></tr>
                 <tr><td></td><td>Ökologische Funktion (N-Fixierer, Mineralsammler, Insekten, Schädlingsabwehr, Bodendecker)</td><td><span class="amp ok"></span>berücksichtigt</td><td>Pflanzendaten, Rollen in Polykulturen, Auswertungen im Plan</td></tr>
                 <tr><td></td><td>Blüh- und Erntemonate, Trachtlücken</td><td><span class="amp ok"></span>berücksichtigt</td><td>Kalender; Trachtlücken im Beta-Test</td></tr>
                 <tr><td></td><td>Ertrag, Nährwerte, Wirtschaftlichkeit</td><td><span class="amp ok"></span>berücksichtigt</td><td>Beta-Test</td></tr>
                 <tr><td></td><td>Wildtiere (Vogelnährgehölz, Unterschlupf)</td><td><span class="amp mid"></span>teilweise</td><td>nur das Merkmal „Kleintiere“</td></tr>
                 <tr><td></td><td>Spezialisten (Raupenfutterpflanzen, oligolektische Wildbienen)</td><td><span class="amp no"></span>fehlt</td><td>–</td></tr>
+              </tbody>
+              <tbody>
                 <tr><td>Plan und Gestaltung</td><td>Schicht, Wuchsform, Endgröße, Wuchsgeschwindigkeit</td><td><span class="amp ok"></span>berücksichtigt</td><td>Pflanzendaten, Jahre-Regler im Plan</td></tr>
                 <tr><td></td><td>Abstand und Konkurrenz</td><td><span class="amp ok"></span>berücksichtigt</td><td>Hinweis „zu eng“ im Plan</td></tr>
                 <tr><td></td><td>Nachbarschaft (z. B. Juglon der Walnuss)</td><td><span class="amp ok"></span>berücksichtigt</td><td>Hinweise zu Nachbarn im Plan, Polykultur-Editor (<a href="#unvertraeglich">Details</a>)</td></tr>
                 <tr><td></td><td>Wurzelbild, Ausläufer</td><td><span class="amp ok"></span>berücksichtigt</td><td>Daten aus Edible Forest Gardens (Beta-Test)</td></tr>
                 <tr><td></td><td>Grenzabstand nach Nachbarrecht</td><td><span class="amp mid"></span>teilweise</td><td>Beta-Test: Bayern, Niedersachsen, sonst Faustregel (halbe Endhöhe)</td></tr>
                 <tr><td></td><td>Pflegeaufwand, Zone</td><td><span class="amp ok"></span>berücksichtigt</td><td>Kalender, Permakultur-Zonen im Plan</td></tr>
+              </tbody>
+              <tbody>
                 <tr><td>Sicherheit und Naturschutz</td><td>Invasive Arten (EU-Unionsliste, VO (EU) 1143/2014)</td><td><span class="amp ok"></span>berücksichtigt</td><td>Beta-Test</td></tr>
                 <tr><td></td><td>Nationale Einstufung (BfN: Schwarze, Graue Liste, Beobachtungsliste)</td><td><span class="amp no"></span>fehlt</td><td>– (Quelle: Nehring et al. 2013, BfN-Skripten 352)</td></tr>
                 <tr><td></td><td>Heimisch</td><td><span class="amp mid"></span>teilweise</td><td>nur grob „Europa“ aus Edible Forest Gardens; kein Abgleich mit einer deutschen Florenliste</td></tr>
@@ -463,12 +469,16 @@ import Layout from '../layouts/Layout.astro';
                 <tr><td></td><td>Giftigkeit, Dornen</td><td><span class="amp mid"></span>teilweise</td><td>Daten aus Edible Forest Gardens, lückenhaft</td></tr>
                 <tr><td></td><td>Allergene (Pollen)</td><td><span class="amp no"></span>fehlt</td><td>–</td></tr>
                 <tr><td></td><td>Pflanzengesundheit (Feuerbrand-Wirte, Zwischenwirte wie Wacholder beim Birnengitterrost)</td><td><span class="amp no"></span>fehlt</td><td>–</td></tr>
+              </tbody>
+              <tbody>
                 <tr><td>Sortenwahl</td><td>Befruchtung, Befruchtersorte, Ploidie</td><td><span class="amp ok"></span>berücksichtigt</td><td>Beta-Test: Partner in Reichweite je nach Bestäubung (Insekten, Wind), mit gemeinsamer Blüte</td></tr>
                 <tr><td></td><td>Unterlage, Wuchsstärke, Erziehungsform</td><td><span class="amp ok"></span>berücksichtigt</td><td>Beta-Test</td></tr>
                 <tr><td></td><td>Reifezeit, Genussreife, Lagerfähigkeit, Verwendung</td><td><span class="amp ok"></span>berücksichtigt</td><td>Beta-Test, Reife gegen Wärmesumme</td></tr>
                 <tr><td></td><td>Krankheitsanfälligkeit (Schorf, Mehltau, Feuerbrand)</td><td><span class="amp mid"></span>teilweise</td><td>Beta-Test, als Text und grob in der Bewertung</td></tr>
                 <tr><td></td><td>Regionale Eignung, Lokal- und Regionalsorten</td><td><span class="amp no"></span>fehlt</td><td>Quellen nur als Text; keine Liste je Region</td></tr>
                 <tr><td></td><td>Alternanz, Selbstfruchtbarkeit als Wert</td><td><span class="amp no"></span>fehlt</td><td>nur Freitext</td></tr>
+              </tbody>
+              <tbody>
                 <tr><td>Recht und Förderung</td><td>Förderprogramme mit Pflanzauflagen</td><td><span class="amp mid"></span>teilweise</td><td>Beta-Test: Auflagen genannt (z. B. „50 % gebietseigenes Pflanzgut“), nicht am Plan geprüft</td></tr>
                 <tr><td></td><td>Ökopunkte</td><td><span class="amp ok"></span>berücksichtigt</td><td>Beta-Test</td></tr>
                 <tr><td></td><td>Kommunale Vorgaben (Baumschutzsatzung, Pflanzlisten im Bebauungsplan)</td><td><span class="amp no"></span>fehlt</td><td>–</td></tr>
@@ -498,7 +508,7 @@ import Layout from '../layouts/Layout.astro';
 
           <details class="sub" id="unvertraeglich"><summary>Unverträglichkeiten: was das Perma Design Kit prüft</summary><div class="sub-body">
             <p>Manche Pflanzen hemmen ihre Nachbarn über Stoffe aus Wurzeln, Laub oder Fruchtschalen (<b>Allelopathie</b>). Das Perma Design Kit kennt die folgenden Fälle und warnt dort, wo du Pflanzen zusammenstellst oder setzt.</p>
-            <div class="tablewrap"><table class="krit">
+            <div class="tablewrap"><table class="krit plain">
               <thead><tr><th>Verursacher</th><th>Stoff</th><th>Reichweite (ausgewachsen)</th><th>Betroffen</th></tr></thead>
               <tbody>
                 <tr><td>Schwarznuss (<i>Juglans nigra</i>)</td><td>Juglon, stark</td><td>16 m</td><td rowspan="5">Juglon-empfindliche Pflanzen (Liste unten)</td></tr>
@@ -1111,18 +1121,24 @@ import Layout from '../layouts/Layout.astro';
                 <tr><td></td><td>Water in the terrain (runoff, hollows)</td><td><span class="amp mid"></span>partly</td><td>water layer in the plan; not yet linked to plant choice</td></tr>
                 <tr><td></td><td>Salt (road salt, coast), pollution, urban climate</td><td><span class="amp no"></span>missing</td><td>–</td></tr>
                 <tr><td></td><td>Irrigation possible or not</td><td><span class="amp no"></span>missing</td><td>–</td></tr>
+              </tbody>
+              <tbody>
                 <tr><td>Use and function</td><td>Use (edible, medicinal, wood, fodder, fibre …)</td><td><span class="amp ok"></span>covered</td><td>plant data and filters of the plant list</td></tr>
                 <tr><td></td><td>Ecological function (nitrogen fixer, dynamic accumulator, insects, pest control, ground cover)</td><td><span class="amp ok"></span>covered</td><td>plant data, roles in polycultures, analyses in the plan</td></tr>
                 <tr><td></td><td>Flowering and harvest months, forage gaps</td><td><span class="amp ok"></span>covered</td><td>calendar; forage gaps in the beta test</td></tr>
                 <tr><td></td><td>Yield, nutrients, economics</td><td><span class="amp ok"></span>covered</td><td>beta test</td></tr>
                 <tr><td></td><td>Wildlife (food for birds, shelter)</td><td><span class="amp mid"></span>partly</td><td>only the attribute “wildlife”</td></tr>
                 <tr><td></td><td>Specialists (caterpillar food plants, oligolectic wild bees)</td><td><span class="amp no"></span>missing</td><td>–</td></tr>
+              </tbody>
+              <tbody>
                 <tr><td>Plan and design</td><td>Layer, habit, final size, growth rate</td><td><span class="amp ok"></span>covered</td><td>plant data, years slider in the plan</td></tr>
                 <tr><td></td><td>Spacing and competition</td><td><span class="amp ok"></span>covered</td><td>hint “too close” in the plan</td></tr>
                 <tr><td></td><td>Neighbours (e.g. walnut juglone)</td><td><span class="amp ok"></span>covered</td><td>neighbour hints in the plan, polyculture editor (<a href="#en-unvertraeglich">details</a>)</td></tr>
                 <tr><td></td><td>Root pattern, runners</td><td><span class="amp ok"></span>covered</td><td>data from Edible Forest Gardens (beta test)</td></tr>
                 <tr><td></td><td>Boundary distance under neighbour law</td><td><span class="amp mid"></span>partly</td><td>beta test: Bavaria, Lower Saxony, otherwise rule of thumb (half the final height)</td></tr>
                 <tr><td></td><td>Care effort, zone</td><td><span class="amp ok"></span>covered</td><td>calendar, permaculture zones in the plan</td></tr>
+              </tbody>
+              <tbody>
                 <tr><td>Safety and nature conservation</td><td>Invasive species (EU Union list, Reg. (EU) 1143/2014)</td><td><span class="amp ok"></span>covered</td><td>beta test</td></tr>
                 <tr><td></td><td>National rating (BfN: black, grey and watch list)</td><td><span class="amp no"></span>missing</td><td>– (source: Nehring et al. 2013, BfN-Skripten 352)</td></tr>
                 <tr><td></td><td>Native</td><td><span class="amp mid"></span>partly</td><td>only roughly “Europe” from Edible Forest Gardens; no check against a German flora list</td></tr>
@@ -1130,12 +1146,16 @@ import Layout from '../layouts/Layout.astro';
                 <tr><td></td><td>Toxicity, thorns</td><td><span class="amp mid"></span>partly</td><td>data from Edible Forest Gardens, incomplete</td></tr>
                 <tr><td></td><td>Allergens (pollen)</td><td><span class="amp no"></span>missing</td><td>–</td></tr>
                 <tr><td></td><td>Plant health (fire blight hosts, alternate hosts such as juniper for pear rust)</td><td><span class="amp no"></span>missing</td><td>–</td></tr>
+              </tbody>
+              <tbody>
                 <tr><td>Choice of variety</td><td>Pollination, pollinator variety, ploidy</td><td><span class="amp ok"></span>covered</td><td>beta test: partner within reach by pollination type (insects, wind), with overlapping bloom</td></tr>
                 <tr><td></td><td>Rootstock, vigour, training form</td><td><span class="amp ok"></span>covered</td><td>beta test</td></tr>
                 <tr><td></td><td>Ripening, eating ripeness, storage, use</td><td><span class="amp ok"></span>covered</td><td>beta test, ripening against heat sum</td></tr>
                 <tr><td></td><td>Disease susceptibility (scab, mildew, fire blight)</td><td><span class="amp mid"></span>partly</td><td>beta test, as text and roughly in the rating</td></tr>
                 <tr><td></td><td>Regional suitability, local and regional varieties</td><td><span class="amp no"></span>missing</td><td>sources as text only; no list per region</td></tr>
                 <tr><td></td><td>Biennial bearing, self-fertility as a value</td><td><span class="amp no"></span>missing</td><td>free text only</td></tr>
+              </tbody>
+              <tbody>
                 <tr><td>Law and funding</td><td>Funding programmes with planting conditions</td><td><span class="amp mid"></span>partly</td><td>beta test: conditions named (e.g. “50 % regional planting stock”), not checked against the plan</td></tr>
                 <tr><td></td><td>Eco points (compensation)</td><td><span class="amp ok"></span>covered</td><td>beta test</td></tr>
                 <tr><td></td><td>Municipal rules (tree protection bylaw, plant lists in the development plan)</td><td><span class="amp no"></span>missing</td><td>–</td></tr>
@@ -1165,7 +1185,7 @@ import Layout from '../layouts/Layout.astro';
 
           <details class="sub" id="en-unvertraeglich"><summary>Incompatible neighbours: what the Perma Design Kit checks</summary><div class="sub-body">
             <p>Some plants inhibit their neighbours through substances from roots, leaves or husks (<b>allelopathy</b>). The Perma Design Kit knows the following cases and warns where you put plants together or place them.</p>
-            <div class="tablewrap"><table class="krit">
+            <div class="tablewrap"><table class="krit plain">
               <thead><tr><th>Source</th><th>Substance</th><th>Reach (mature)</th><th>Affected</th></tr></thead>
               <tbody>
                 <tr><td>Black walnut (<i>Juglans nigra</i>)</td><td>juglone, strong</td><td>16 m</td><td rowspan="5">juglone-sensitive plants (list below)</td></tr>
@@ -1776,18 +1796,24 @@ import Layout from '../layouts/Layout.astro';
                 <tr><td></td><td>Agua en el terreno (escorrentía, hondonadas)</td><td><span class="amp mid"></span>en parte</td><td>capa de agua en el plan; aún sin relación con la elección de plantas</td></tr>
                 <tr><td></td><td>Sal (sal de carretera, costa), contaminación, clima urbano</td><td><span class="amp no"></span>falta</td><td>–</td></tr>
                 <tr><td></td><td>Riego posible o no</td><td><span class="amp no"></span>falta</td><td>–</td></tr>
+              </tbody>
+              <tbody>
                 <tr><td>Uso y función</td><td>Uso (comestible, medicinal, madera, forraje, fibra …)</td><td><span class="amp ok"></span>considerado</td><td>datos de planta y filtros de la lista</td></tr>
                 <tr><td></td><td>Función ecológica (fijadora de N, acumuladora, insectos, control de plagas, cobertura)</td><td><span class="amp ok"></span>considerado</td><td>datos de planta, roles en policultivos, análisis en el plan</td></tr>
                 <tr><td></td><td>Meses de floración y cosecha, huecos de néctar</td><td><span class="amp ok"></span>considerado</td><td>calendario; huecos de néctar en la prueba beta</td></tr>
                 <tr><td></td><td>Rendimiento, nutrientes, rentabilidad</td><td><span class="amp ok"></span>considerado</td><td>prueba beta</td></tr>
                 <tr><td></td><td>Fauna (alimento para aves, refugio)</td><td><span class="amp mid"></span>en parte</td><td>solo el atributo «fauna»</td></tr>
                 <tr><td></td><td>Especialistas (plantas nutricias de orugas, abejas oligolécticas)</td><td><span class="amp no"></span>falta</td><td>–</td></tr>
+              </tbody>
+              <tbody>
                 <tr><td>Plan y diseño</td><td>Estrato, porte, tamaño final, velocidad de crecimiento</td><td><span class="amp ok"></span>considerado</td><td>datos de planta, control de años en el plan</td></tr>
                 <tr><td></td><td>Distancia y competencia</td><td><span class="amp ok"></span>considerado</td><td>aviso «demasiado cerca» en el plan</td></tr>
                 <tr><td></td><td>Vecindad (p. ej. juglona del nogal)</td><td><span class="amp ok"></span>considerado</td><td>avisos de vecindad en el plan, editor de policultivos (<a href="#es-unvertraeglich">detalles</a>)</td></tr>
                 <tr><td></td><td>Sistema radicular, estolones</td><td><span class="amp ok"></span>considerado</td><td>datos de Edible Forest Gardens (prueba beta)</td></tr>
                 <tr><td></td><td>Distancia al lindero según derecho vecinal</td><td><span class="amp mid"></span>en parte</td><td>prueba beta: Baviera, Baja Sajonia, si no regla práctica (mitad de la altura final)</td></tr>
                 <tr><td></td><td>Esfuerzo de cuidado, zona</td><td><span class="amp ok"></span>considerado</td><td>calendario, zonas de permacultura en el plan</td></tr>
+              </tbody>
+              <tbody>
                 <tr><td>Seguridad y conservación</td><td>Especies invasoras (lista de la Unión, Reg. (UE) 1143/2014)</td><td><span class="amp ok"></span>considerado</td><td>prueba beta</td></tr>
                 <tr><td></td><td>Clasificación nacional (BfN: lista negra, gris y de observación)</td><td><span class="amp no"></span>falta</td><td>– (fuente: Nehring et al. 2013, BfN-Skripten 352)</td></tr>
                 <tr><td></td><td>Autóctona</td><td><span class="amp mid"></span>en parte</td><td>solo «Europa» de forma aproximada (Edible Forest Gardens); sin cotejo con una flora alemana</td></tr>
@@ -1795,12 +1821,16 @@ import Layout from '../layouts/Layout.astro';
                 <tr><td></td><td>Toxicidad, espinas</td><td><span class="amp mid"></span>en parte</td><td>datos de Edible Forest Gardens, incompletos</td></tr>
                 <tr><td></td><td>Alérgenos (polen)</td><td><span class="amp no"></span>falta</td><td>–</td></tr>
                 <tr><td></td><td>Sanidad vegetal (huéspedes del fuego bacteriano, huéspedes alternos como el enebro en la roya del peral)</td><td><span class="amp no"></span>falta</td><td>–</td></tr>
+              </tbody>
+              <tbody>
                 <tr><td>Elección de variedad</td><td>Polinización, variedad polinizadora, ploidía</td><td><span class="amp ok"></span>considerado</td><td>prueba beta: pareja al alcance según polinización (insectos, viento), con floración común</td></tr>
                 <tr><td></td><td>Portainjerto, vigor, forma de conducción</td><td><span class="amp ok"></span>considerado</td><td>prueba beta</td></tr>
                 <tr><td></td><td>Maduración, madurez de consumo, conservación, uso</td><td><span class="amp ok"></span>considerado</td><td>prueba beta, maduración frente a suma térmica</td></tr>
                 <tr><td></td><td>Sensibilidad a enfermedades (moteado, oídio, fuego bacteriano)</td><td><span class="amp mid"></span>en parte</td><td>prueba beta, como texto y de forma aproximada en la valoración</td></tr>
                 <tr><td></td><td>Idoneidad regional, variedades locales</td><td><span class="amp no"></span>falta</td><td>fuentes solo como texto; sin lista por región</td></tr>
                 <tr><td></td><td>Vecería, autofertilidad como valor</td><td><span class="amp no"></span>falta</td><td>solo texto libre</td></tr>
+              </tbody>
+              <tbody>
                 <tr><td>Normativa y ayudas</td><td>Programas de ayudas con condiciones de plantación</td><td><span class="amp mid"></span>en parte</td><td>prueba beta: condiciones indicadas (p. ej. «50 % de planta de procedencia regional»), no comprobadas en el plan</td></tr>
                 <tr><td></td><td>Ecopuntos (compensación)</td><td><span class="amp ok"></span>considerado</td><td>prueba beta</td></tr>
                 <tr><td></td><td>Normas municipales (ordenanza de arbolado, listas en el plan urbanístico)</td><td><span class="amp no"></span>falta</td><td>–</td></tr>
@@ -1830,7 +1860,7 @@ import Layout from '../layouts/Layout.astro';
 
           <details class="sub" id="es-unvertraeglich"><summary>Vecinos incompatibles: qué comprueba el Perma Design Kit</summary><div class="sub-body">
             <p>Algunas plantas inhiben a sus vecinas con sustancias de las raíces, las hojas o la cáscara del fruto (<b>alelopatía</b>). El Perma Design Kit conoce los casos siguientes y avisa donde combinas o colocas plantas.</p>
-            <div class="tablewrap"><table class="krit">
+            <div class="tablewrap"><table class="krit plain">
               <thead><tr><th>Causante</th><th>Sustancia</th><th>Alcance (adulto)</th><th>Afectadas</th></tr></thead>
               <tbody>
                 <tr><td>Nogal negro (<i>Juglans nigra</i>)</td><td>juglona, fuerte</td><td>16 m</td><td rowspan="5">plantas sensibles a la juglona (lista abajo)</td></tr>
@@ -2104,6 +2134,12 @@ import Layout from '../layouts/Layout.astro';
   .hilfe .tablewrap { overflow-x: auto; }
   .hilfe table.krit { min-width: 640px; }
   .hilfe table.krit td:nth-child(3) { white-space: nowrap; }
+  /* one tbody per area: areas alternate their background, the area's first row stands out */
+  .hilfe table.krit:not(.plain) tbody:nth-of-type(even) { background: var(--h-soft); }
+  .hilfe table.krit:not(.plain) tbody tr:first-child td { border-top: 2px solid var(--h-line); padding-top: 8px; }
+  .hilfe table.krit:not(.plain) tbody tr:first-child td:first-child { font-weight: 600; font-family: var(--h-display); }
+  .hilfe table.krit td:first-child { padding-left: 8px; }
+  .hilfe table.krit th:first-child { padding-left: 8px; }
   .hilfe .amp { display: inline-block; width: .65em; height: .65em; border-radius: 50%; margin-right: .35em; vertical-align: .05em; }
   .hilfe .amp.ok { background: #3f7d2c; } .hilfe .amp.mid { background: #c08413; } .hilfe .amp.no { background: #b03a2e; }
   .hilfe table { border-collapse: collapse; width: 100%; }
