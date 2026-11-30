@@ -17,7 +17,8 @@ export interface TileSource {
   /** Region of an official aerial-photo service (for "service not answering"). */
   region?: Record<'de' | 'en', string>;
   /** WMS layers the service draws only between these scale denominators (e.g. parcels up to 1:5000): the 256-px tile is
-   *  requested with more (or fewer) pixels so the request's scale falls inside, and the browser fits it into the tile. */
+   *  requested with more (or fewer) pixels so the request's scale falls inside, and the browser fits it into the tile.
+   *  Also for ArcGIS exports (size=256,256). */
   wmsScale?: { min?: number; max?: number };
 }
 
@@ -46,16 +47,17 @@ export function tileUrl(src: TileSource, z: number, x: number, y: number): strin
     const url = src.url.replace('{bbox}', bbox.map(v => v.toFixed(2)).join(','));
     if (!src.wmsScale) return url;
     const px = wmsTilePx(s, src.wmsScale);
-    return px === 256 ? url : url.replace(/WIDTH(=|%3D)256(&|%26)HEIGHT(=|%3D)256/, `WIDTH$1${px}$2HEIGHT$3${px}`);
+    return px === 256 ? url : url.replace(/WIDTH(=|%3D)256(&|%26)HEIGHT(=|%3D)256/, `WIDTH$1${px}$2HEIGHT$3${px}`).replace(/size(=|%3D)256(,|%2C)256/, `size$1${px}$2${px}`);
   }
   return src.url.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y));
 }
 
 /** Pixels for a WMS tile `tileM` metres wide (EPSG:3857) so its scale (OGC: 0.28 mm per pixel) lies in `range`;
- *  256 when that is already so or nothing between 64 and 2048 px reaches it. */
+ *  256 when that is already so or nothing between 1 and 2048 px reaches it. Few pixels serve coarse maps that a
+ *  service draws only zoomed out (e.g. 1 : 1 000 000 rasters up to 1 : 100 000). */
 export function wmsTilePx(tileM: number, range: { min?: number; max?: number }): number {
   const fits = (px: number) => { const sc = tileM / px / 0.00028; return (!range.max || sc <= range.max) && (!range.min || sc >= range.min); };
-  return [256, 512, 1024, 2048, 128, 64].find(fits) ?? 256;
+  return [256, 512, 1024, 2048, 128, 64, 32, 16, 8, 4, 2, 1].find(fits) ?? 256;
 }
 
 /** Replacement for a tile of an aerial-photo service that failed to load
