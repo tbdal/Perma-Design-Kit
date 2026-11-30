@@ -124,6 +124,9 @@ export interface GardenPlanArea {
   kennung?: string;
   /** Where the outline came from, e.g. "ALKIS Sachsen-Anhalt, 29.11.2026" (#740). */
   quelle?: string;
+  /** Main agricultural use as the farm registers it (Hauptbodennutzung, #744): arable land, permanent grassland,
+   *  permanent crop, or not farmland; absent = not stated. Funding checks look at it. */
+  nutzung?: 'acker' | 'gruenland' | 'dauerkultur' | 'keine';
 }
 
 export interface GardenPlan {
