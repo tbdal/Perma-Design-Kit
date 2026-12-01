@@ -19,6 +19,10 @@ export interface MapDrawer {
   setPoints(p: LatLon[]): void;
   /** A click on the map goes to `fn` first; when it returns true no corner is set. null = corners again. */
   onMapClick(fn: ((p: LatLon) => boolean) | null): void;
+  /** A right click / long press on the map (null = none). */
+  onMapContextMenu(fn: ((p: LatLon) => void) | null): void;
+  /** A popup with `html` at `p` (null = close it). */
+  showInfo(p: LatLon, html: string | null): void;
   /** A see-through layer over the base map, asked again for the map centre after each move (null = none). */
   setOverlay(fn: ((center: LatLon) => TileSource | null) | null): void;
   /** Re-measure after the container became visible or changed size. */
@@ -72,6 +76,10 @@ export function createMapDrawer(el: HTMLElement, opts: MapDrawerOptions): MapDra
     pts.push(e.latlng); redraw();
   };
   m.on('click', onClick);
+  let ctxHook: ((p: LatLon) => void) | null = null;
+  const onCtx = (e: L.LeafletMouseEvent) => { if (ctxHook) { e.originalEvent?.preventDefault(); ctxHook({ lat: e.latlng.lat, lon: e.latlng.lng }); } };
+  m.on('contextmenu', onCtx);
+  const popup = L.popup({ maxWidth: 300, autoPanPadding: [20, 20] });
 
   if (!m.getPane('drawOverlay')) m.createPane('drawOverlay').style.zIndex = '405'; // above the base map, below buildings/forest
   let overlayFn: ((center: LatLon) => TileSource | null) | null = null;
@@ -92,8 +100,10 @@ export function createMapDrawer(el: HTMLElement, opts: MapDrawerOptions): MapDra
     clear() { pts = []; redraw(); },
     setPoints(p) { pts = p.map(q => L.latLng(q.lat, q.lon)); redraw(); if (pts.length) m.fitBounds(L.latLngBounds(pts), { maxZoom: 19, padding: [30, 30] }); },
     onMapClick(fn) { clickHook = fn; },
+    onMapContextMenu(fn) { ctxHook = fn; },
+    showInfo(p, html) { if (html === null) m.closePopup(popup); else popup.setLatLng([p.lat, p.lon]).setContent(html).openOn(m); },
     setOverlay(fn) { overlayFn = fn; applyOverlay(); },
     refresh() { m.invalidateSize(); },
-    destroy() { m.off('click', onClick); m.off('moveend', applyOverlay); unwire(); unwireSurr(); m.remove(); },
+    destroy() { m.off('click', onClick); m.off('moveend', applyOverlay); m.off('contextmenu', onCtx); unwire(); unwireSurr(); m.remove(); },
   };
 }
