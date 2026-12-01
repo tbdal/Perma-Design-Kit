@@ -58,7 +58,7 @@ describe('Sachsen-Anhalt DGM1 (WMS GeoTIFF)', () => {
   it('asks a WMS GetMap in EPSG:25832 for float32 TIFF', () => {
     const d = DGM_SOURCES.find(x => x.id === 'st')!;
     const u = coverageUrl(d, { minX: 683000, minY: 5755000, maxX: 683100, maxY: 5755100 }, 100, 100);
-    expect(u).toContain('ST_LVermGeo_DGM1_WMS_OpenData');
+    expect(u).toMatch(/^\/geo\/ortho\/st\/.*ST_LVermGeo_DGM1_WMS_OpenData/); // own proxy: the service's CORS headers are broken (#772)
     expect(u).toContain('REQUEST=GetMap');
     expect(u).toContain('LAYERS=DGM1');
     expect(u).toContain('CRS=EPSG:25832');

@@ -41,7 +41,9 @@ const LVERMGEO_ST = A('https://www.lvermgeo.sachsen-anhalt.de', 'LVermGeo ST');
 const GEOBASIS_MV = A('https://www.laiv-mv.de/Geoinformation/Geobasisdaten/Gelaendemodelle/', 'GeoBasis-DE/M-V');
 
 export const DGM_SOURCES: DgmSource[] = [
-  { id: 'st', region: { de: 'Sachsen-Anhalt', en: 'Saxony-Anhalt' }, url: 'https://www.geodatenportal.sachsen-anhalt.de/wss/service/ST_LVermGeo_DGM1_WMS_OpenData/guest', coverageId: '', wmsLayer: 'DGM1', crs: 25832, axes: ['x', 'y'], scaling: true, resolutionM: 1,
+  // Through our ortho proxy (same host, map pdk_ortho_host): the service sends Access-Control-Allow-Origin twice,
+  // so browsers drop its answer and the plan fell back to the coarse terrain (#772).
+  { id: 'st', region: { de: 'Sachsen-Anhalt', en: 'Saxony-Anhalt' }, url: '/geo/ortho/st/wss/service/ST_LVermGeo_DGM1_WMS_OpenData/guest', coverageId: '', wmsLayer: 'DGM1', crs: 25832, axes: ['x', 'y'], scaling: true, resolutionM: 1,
     attributionHtml: `Gelände: © GeoBasis-DE/${LVERMGEO_ST}, ${DLBY}`, coverage: 'st' },
   { id: 'nw', region: { de: 'NRW', en: 'NRW' }, url: 'https://www.wcs.nrw.de/geobasis/wcs_nw_dgm', coverageId: 'nw_dgm', crs: 25832, axes: ['x', 'y'], scaling: true, resolutionM: 1,
     attributionHtml: `Gelände: © ${A('https://www.bezreg-koeln.nrw.de/geobasis-nrw', 'Geobasis NRW')}, ${DLZERO}`, coverage: 'nw' },
