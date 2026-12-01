@@ -179,6 +179,8 @@ export interface GartenplanApi {
   addNewPlanExtra(featureId: string, render: (box: HTMLElement) => void): void;
   /** The map the new plan's outline is clicked on, while it is open (map mode); starts it when `start` and the form allows. */
   newPlanDrawer(start?: boolean): Promise<import('./gartenplan-mapdraw').MapDrawer | null>;
+  /** A see-through layer on the new plan's outline map (asked for the map centre after each move); null = none. */
+  setNewPlanOverlay(fn: ((center: { lat: number; lon: number }) => import('./gartenplan-background').TileSource | null) | null): void;
   /** True when there is an agroforestry row the row tool can lay out without a chosen plant. */
   hasRowPatterns(): boolean;
 }

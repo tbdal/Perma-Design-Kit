@@ -1661,6 +1661,7 @@ import Layout from '../layouts/Layout.astro';
   // the width/depth fields are hidden. Grid mode keeps the old unlocated flow.
   const MAP_MARGIN_M = 1;
   let mapDrawer: MapDrawer | null = null;
+  let newPlanOverlay: Parameters<MapDrawer['setOverlay']>[0] = null;
 
   function drawMode(): 'map' | 'grid' {
     return [...drawModeRadios].find(r => r.checked)?.value === 'grid' ? 'grid' : 'map';
@@ -1725,6 +1726,7 @@ import Layout from '../layouts/Layout.astro';
       const { createMapDrawer } = await import('../lib/gartenplan-mapdraw');
       if (mapDrawer || drawMode() !== 'map' || !editing) return; // changed meanwhile
       mapDrawer = createMapDrawer(mapdrawMapEl, { center, lang, t, onChange: setVertexCount, onClose: finishBoundary });
+      mapDrawer.setOverlay(newPlanOverlay);
       requestAnimationFrame(() => mapDrawer?.refresh());
     } else {
       [fWidth, fHeight, fGridSpacing, ...drawModeRadios].forEach(el => { el.disabled = true; });
@@ -6194,6 +6196,7 @@ import Layout from '../layouts/Layout.astro';
       }
       return mapDrawer;
     },
+    setNewPlanOverlay(fn) { newPlanOverlay = fn; mapDrawer?.setOverlay(fn); },
     getPluginData: <T,>(featureId: string) => editing?.ext?.[featureId] as T | undefined,
     setPluginData(featureId, data) {
       if (!editing) return;

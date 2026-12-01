@@ -24,8 +24,8 @@ export interface BaseMap {
 }
 
 /** Tile layer for any TileSource — also WMS sources with a {bbox} template. */
-function sourceLayer(src: TileSource): L.TileLayer {
-  const layer = L.tileLayer('', { maxZoom: 21, maxNativeZoom: src.maxZoom, attribution: src.attributionHtml });
+export function sourceLayer(src: TileSource, opts: L.TileLayerOptions = {}): L.TileLayer {
+  const layer = L.tileLayer('', { maxZoom: 21, maxNativeZoom: src.maxZoom, attribution: src.attributionHtml, ...opts });
   layer.getTileUrl = (c: L.Coords) => tileUrl(src, c.z, c.x, c.y);
   // Aerial-photo service not answering → coarse satellite / OSM per tile.
   let credited = false;
@@ -182,6 +182,7 @@ export function attachSurroundings(map: L.Map, els: SurroundingsEls, t: (k: stri
 
   const wanted = (): Record<SurrKind, boolean> => ({ buildings: els.buildings.checked, forest: els.forest.checked });
   function setHint() {
+    if (gone) return; // a load finishing after map.remove(): getBounds() would throw (_leaflet_pos, #770)
     if (!wanted().buildings && !wanted().forest) { els.hint.textContent = ''; return; }
     if (map.getZoom() < MIN_ZOOM) els.hint.textContent = t('surrZoomIn');
     else if (!boxesFor(toBounds())) els.hint.textContent = t('surrZoomIn');

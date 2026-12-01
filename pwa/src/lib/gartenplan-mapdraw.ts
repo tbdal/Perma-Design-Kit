@@ -1,6 +1,7 @@
 import L from 'leaflet';
-import { createBaseMap, wireToolbar, attachSurroundings, handleIcon, DEFAULT_CENTER, type BaseMap } from './gartenplan-leaflet';
+import { createBaseMap, sourceLayer, wireToolbar, attachSurroundings, handleIcon, DEFAULT_CENTER, type BaseMap } from './gartenplan-leaflet';
 import type { Lang } from './i18n/core';
+import type { TileSource } from './gartenplan-background';
 
 // "Fläche auf der Karte zeichnen": the boundary is clicked directly onto a
 // Leaflet map, so the plan is located and north-up from the start —
@@ -18,6 +19,8 @@ export interface MapDrawer {
   setPoints(p: LatLon[]): void;
   /** A click on the map goes to `fn` first; when it returns true no corner is set. null = corners again. */
   onMapClick(fn: ((p: LatLon) => boolean) | null): void;
+  /** A see-through layer over the base map, asked again for the map centre after each move (null = none). */
+  setOverlay(fn: ((center: LatLon) => TileSource | null) | null): void;
   /** Re-measure after the container became visible or changed size. */
   refresh(): void;
   destroy(): void;
@@ -70,13 +73,27 @@ export function createMapDrawer(el: HTMLElement, opts: MapDrawerOptions): MapDra
   };
   m.on('click', onClick);
 
+  if (!m.getPane('drawOverlay')) m.createPane('drawOverlay').style.zIndex = '405'; // above the base map, below buildings/forest
+  let overlayFn: ((center: LatLon) => TileSource | null) | null = null;
+  let overlay: L.TileLayer | null = null, overlayUrl = '';
+  const applyOverlay = () => {
+    const c = m.getCenter();
+    const src = overlayFn?.({ lat: c.lat, lon: c.lng }) ?? null;
+    if ((src?.url ?? '') === overlayUrl) return;
+    if (overlay) m.removeLayer(overlay);
+    overlayUrl = src?.url ?? '';
+    overlay = src ? sourceLayer(src, { pane: 'drawOverlay', opacity: 0.9 }).addTo(m) : null;
+  };
+  m.on('moveend', applyOverlay);
+
   return {
     points: () => pts.map(p => ({ lat: p.lat, lon: p.lng })),
     undo() { pts.pop(); redraw(); },
     clear() { pts = []; redraw(); },
     setPoints(p) { pts = p.map(q => L.latLng(q.lat, q.lon)); redraw(); if (pts.length) m.fitBounds(L.latLngBounds(pts), { maxZoom: 19, padding: [30, 30] }); },
     onMapClick(fn) { clickHook = fn; },
+    setOverlay(fn) { overlayFn = fn; applyOverlay(); },
     refresh() { m.invalidateSize(); },
-    destroy() { m.off('click', onClick); unwire(); unwireSurr(); m.remove(); },
+    destroy() { m.off('click', onClick); m.off('moveend', applyOverlay); unwire(); unwireSurr(); m.remove(); },
   };
 }
