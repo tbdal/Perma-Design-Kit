@@ -47,7 +47,7 @@ describe('OSM buildings', () => {
   it('builds a bbox query around a plan rectangle', () => {
     const q = buildingsQuery(geo, { minX: -100, minY: -100, maxX: 100, maxY: 100 });
     expect(q).toContain('way["building"](49.99');
-    expect(q).toContain('out geom tags');
+    expect(q).toContain('out geom;');
   });
 
   it('widens the bbox to 4 decimals, the same for the same plan', () => {

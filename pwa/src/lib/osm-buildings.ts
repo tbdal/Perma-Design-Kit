@@ -139,7 +139,7 @@ interface OverpassElement {
   members?: { role: string; geometry?: { lat: number; lon: number }[] }[];
 }
 
-/** Overpass JSON (`out geom tags`) → footprints in plan meters. */
+/** Overpass JSON (`out geom`; "out geom tags" leaves out the members of relations) → footprints in plan meters. */
 export function parseBuildings(json: { elements?: OverpassElement[] }, geo: GardenPlanGeo): Building[] {
   const out: Building[] = [];
   const ring = (g: { lat: number; lon: number }[]) => {
@@ -186,7 +186,7 @@ export function buildingsBbox(geo: GardenPlanGeo, rect: PlanRect): string {
 /** Overpass query for all buildings in a bbox ("s,w,n,e"). The server cache
  *  (/geo/overpass, nginx) builds the very same query from the bbox. */
 export function buildingsQueryForBbox(bb: string): string {
-  return `[out:json][timeout:25];(way["building"](${bb});relation["building"]["type"="multipolygon"](${bb}););out geom tags;`;
+  return `[out:json][timeout:25];(way["building"](${bb});relation["building"]["type"="multipolygon"](${bb}););out geom;`;
 }
 
 /** Overpass query for all buildings in a plan rectangle. */

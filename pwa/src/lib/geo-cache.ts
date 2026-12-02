@@ -12,7 +12,7 @@ export const DAY_MS = 24 * 3600 * 1000;
 /** Which kind of data a cache key belongs to (info popups, storage overview in the settings). */
 export type GeoGroup = 'terrain' | 'dgm' | 'climate' | 'osm' | 'forest';
 export function geoGroup(key: string): GeoGroup {
-  if (key.startsWith('surr:') || key.startsWith('overpass:')) return 'osm';
+  if (key.startsWith('surr:') || key.startsWith('overpass')) return 'osm';
   if (key.startsWith('waldrand')) return 'forest';
   if (key.includes('/geo/terrain/')) return 'terrain';
   if (key.includes('/geo/climate')) return 'climate';
@@ -71,7 +71,8 @@ export async function cachedFetch(key: string, ttlMs: number, fetcher: () => Pro
 }
 
 /** Cache key of the raw /geo/overpass answer for a bbox "s,w,n,e": one entry serves the map surroundings and the plan's 3D buildings. */
-export const buildingsCacheKey = (bbox: string) => `overpass:${bbox}`;
+// v2: until 2026-12 the query left out the members of multipolygon relations (#774)
+export const buildingsCacheKey = (bbox: string) => `overpass2:${bbox}`;
 
 /** Short stable hash for long keys (Overpass queries). */
 export function hashKey(s: string): string {
