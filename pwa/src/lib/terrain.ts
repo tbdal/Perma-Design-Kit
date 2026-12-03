@@ -139,6 +139,38 @@ export function contourSegments(g: ElevationGrid, intervalM: number): { level: n
   return out;
 }
 
+/** Joins the cell segments of one level into polylines (#733): one `M` per line instead of per cell, so a large flat
+ *  terrain gives a few hundred paths' worth of points instead of tens of thousands of separate strokes. Ends are
+ *  matched to 1 mm (neighbouring cells compute their shared edge point in a different order). */
+export function joinSegments(segs: [number, number, number, number][]): [number, number][][] {
+  const key = (x: number, y: number) => `${Math.round(x * 1000)},${Math.round(y * 1000)}`;
+  const at = new Map<string, number[]>();
+  segs.forEach((s, i) => { for (const k of [key(s[0], s[1]), key(s[2], s[3])]) { const a = at.get(k); if (a) a.push(i); else at.set(k, [i]); } });
+  const used = new Uint8Array(segs.length);
+  const lines: [number, number][][] = [];
+  // follow from the free end of segment i over (x, y) as long as an unused segment continues there
+  const grow = (x: number, y: number, push: (p: [number, number]) => void) => {
+    for (;;) {
+      const next = at.get(key(x, y))?.find(j => !used[j]);
+      if (next === undefined) return;
+      used[next] = 1;
+      const s = segs[next];
+      [x, y] = key(s[0], s[1]) === key(x, y) ? [s[2], s[3]] : [s[0], s[1]];
+      push([x, y]);
+    }
+  };
+  for (let i = 0; i < segs.length; i++) {
+    if (used[i]) continue;
+    used[i] = 1;
+    const s = segs[i];
+    const tail: [number, number][] = [[s[0], s[1]], [s[2], s[3]]], head: [number, number][] = [];
+    grow(s[2], s[3], p => tail.push(p));
+    grow(s[0], s[1], p => head.push(p));
+    lines.push(head.reverse().concat(tail));
+  }
+  return lines;
+}
+
 /** "Nice" contour interval for a height range (≈ 4–12 lines). */
 export function contourInterval(rangeM: number): number {
   for (const s of [0.25, 0.5, 1, 2, 5, 10, 20, 50]) if (rangeM / s <= 12) return s;

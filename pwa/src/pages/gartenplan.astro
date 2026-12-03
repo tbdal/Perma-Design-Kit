@@ -694,7 +694,7 @@ import Layout from '../layouts/Layout.astro';
   import { orthoFor } from '../lib/ortho-sources';
   import { dgmFor, officialHeightsWanted, refineWithDgm } from '../lib/dgm';
   import { lastGeoOrigin, cachedFetch, DAY_MS, type GeoGroup } from '../lib/geo-cache';
-  import { fetchElevationGrid, gridToResponse, gridFromResponse, sampleGrid, gridRange, slopeInfo, contourSegments, contourInterval, TERRAIN_ATTRIBUTION, type ElevationGrid } from '../lib/terrain';
+  import { fetchElevationGrid, gridToResponse, gridFromResponse, sampleGrid, gridRange, slopeInfo, contourSegments, joinSegments, contourInterval, TERRAIN_ATTRIBUTION, type ElevationGrid } from '../lib/terrain';
   import { plantDetailHtml } from '../lib/plant-detail';
   import { compatScore } from '../lib/compat';
   import { newId } from '../lib/id';
@@ -4373,18 +4373,26 @@ import Layout from '../layouts/Layout.astro';
       let lo = Infinity, hi = -Infinity;
       for (const h of terrain.heights) { lo = Math.min(lo, h); hi = Math.max(hi, h); }
       const interval = chosen ? Math.max(chosen, (hi - lo) / 150) : contourInterval(hi - lo);
-      const byLevel = new Map<number, string[]>();
+      const byLevel = new Map<number, [number, number, number, number][]>();
       const segments: Contours3D['segments'] = [];
+      // 2D: only the plan and a margin, joined into lines (#733) – the terrain reaches 1 km beyond the plan for 3D,
+      // which made tens of thousands of single strokes that a phone repainted on every pan.
+      const w = editing?.areaWidthM ?? 0, hgt = editing?.areaHeightM ?? 0, m = Math.max(30, 0.25 * Math.max(w, hgt));
+      const near = (x: number, y: number) => x >= -m && y >= -m && x <= w + m && y <= hgt + m;
       for (const { level, seg } of contourSegments(terrain, interval)) {
         segments.push({ x1: seg[0], y1: seg[1], x2: seg[2], y2: seg[3], index: Math.abs(level / (interval * 5) - Math.round(level / (interval * 5))) < 1e-6 });
+        if (!near(seg[0], seg[1]) && !near(seg[2], seg[3])) continue;
         const arr = byLevel.get(level) ?? [];
-        arr.push(`M${seg[0] * U} ${seg[1] * U}L${seg[2] * U} ${seg[3] * U}`);
+        arr.push(seg);
         byLevel.set(level, arr);
       }
+      const r = (v: number) => Math.round(v * U * 100) / 100;
+      const pathOf = (segs: [number, number, number, number][]) =>
+        joinSegments(segs).map(l => `M${l.map(([x, y]) => `${r(x)} ${r(y)}`).join('L')}`).join('');
       // px strokes that ignore the zoom: the lines never need redrawing for it.
       contourCache = { grid: terrain, chosen, segments, html: [...byLevel.entries()].map(([level, d]) => {
         const index = Math.abs(level / (interval * 5) - Math.round(level / (interval * 5))) < 1e-6;
-        return `<path d="${d.join('')}" fill="none" stroke="#92400e" stroke-opacity="${index ? 0.7 : 0.45}" stroke-width="${index ? 1.8 : 1}" vector-effect="non-scaling-stroke"/>`;
+        return `<path d="${pathOf(d)}" fill="none" stroke="#92400e" stroke-opacity="${index ? 0.7 : 0.45}" stroke-width="${index ? 1.8 : 1}" vector-effect="non-scaling-stroke"/>`;
       }).join('') };
     }
     layer.innerHTML = contourCache.html;

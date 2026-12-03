@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { terrariumElevation, sampleGrid, slopeInfo, contourSegments, contourInterval, type ElevationGrid, gridRange, gridLayout, terrainTileRange } from '../src/lib/terrain';
+import { terrariumElevation, sampleGrid, slopeInfo, contourSegments, joinSegments, contourInterval, type ElevationGrid, gridRange, gridLayout, terrainTileRange } from '../src/lib/terrain';
 
 /** 21 × 21 grid, 1 m cells, a plane rising 0.1 m per metre towards +x (east). */
 function plane(ax: number, by: number, base = 500): ElevationGrid {
@@ -44,6 +44,14 @@ describe('terrain', () => {
     expect(levels).not.toContain(500); // exactly the minimum: no crossing
     // the 501 m line runs north–south at x = 10
     for (const s of segs.filter(s => s.level === 501)) { expect(s.seg[0]).toBeCloseTo(10, 5); expect(s.seg[2]).toBeCloseTo(10, 5); }
+  });
+
+  it('joins the cell segments of a level into one line', () => {
+    const segs = contourSegments(plane(0.1, 0), 0.5).filter(s => s.level === 501).map(s => s.seg);
+    const lines = joinSegments(segs);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toHaveLength(segs.length + 1);
+    expect(joinSegments([[0, 0, 1, 0], [2, 0, 1, 0], [5, 5, 6, 6]]).map(l => l.length).sort()).toEqual([2, 3]);
   });
 
   it('picks a readable contour interval', () => {
