@@ -192,6 +192,7 @@ export function normalizeGardenPlan(raw: unknown): GardenPlan | null {
     ...(raw.pinned === true ? { pinned: true } : {}),
     ...(finite(raw.gridRotationDeg) ? { gridRotationDeg: normalizeGridAngle(finite(raw.gridRotationDeg)!) } : {}),
     ...(sanitizeZones(raw.zones) ? { zones: sanitizeZones(raw.zones)! } : {}),
+    ...(isObject(raw.originShiftM) && finite(raw.originShiftM.xM) != null && finite(raw.originShiftM.yM) != null ? { originShiftM: { xM: finite(raw.originShiftM.xM)!, yM: finite(raw.originShiftM.yM)! } } : {}),
     ...(finite(raw.startYear) != null && finite(raw.startYear)! >= 1900 && finite(raw.startYear)! <= 2200 ? { startYear: Math.round(finite(raw.startYear)!) } : {}),
     ...(isObject(raw.plantPrices) ? { plantPrices: Object.fromEntries(Object.entries(raw.plantPrices)
       .filter(([, v]) => typeof v === 'number' && Number.isFinite(v) && v >= 0)

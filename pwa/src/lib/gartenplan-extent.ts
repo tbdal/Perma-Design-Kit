@@ -45,6 +45,7 @@ export function growPlanToFit(plan: GardenPlan, marginM = 1): { dx: number; dy: 
   (plan.areas ?? []).forEach(a => a.points.forEach(shift));
   plan.placements.forEach(shift);
   if (plan.zones) { plan.zones.centerXM += dx; plan.zones.centerYM += dy; }
+  if (dx || dy) plan.originShiftM = { xM: (plan.originShiftM?.xM ?? 0) + dx, yM: (plan.originShiftM?.yM ?? 0) + dy };
   plan.areaWidthM = newMaxX - newMinX;
   plan.areaHeightM = newMaxY - newMinY;
   return dx || dy || plan.areaWidthM !== w || plan.areaHeightM !== h ? { dx, dy } : null; // only held at the edge: not grown

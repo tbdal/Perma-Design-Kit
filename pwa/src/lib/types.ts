@@ -162,6 +162,9 @@ export interface GardenPlan {
   soil?: import('./soil').Soil;
   /** Climate outlook the plan's hints and suggestions use (#530); absent = DEFAULT_SCENARIO. */
   climateScenario?: import('./site-climate').ClimateScenario;
+  /** How far all coordinates moved since the plan was made, because it grew to the left or up
+   *  (gartenplan-extent.ts); lets a merge of two devices' copies line them up first. Absent = 0, 0. */
+  originShiftM?: GardenPlanPoint;
   /** Data of optional modules (expert-api.ts setPluginData), by feature id;
    *  plain JSON, travels with backups and share links. */
   ext?: Record<string, unknown>;

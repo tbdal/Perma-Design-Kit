@@ -40,10 +40,14 @@ describe('growPlanToFit', () => {
     expect(p.placements[0]).toMatchObject({ xM: 9, yM: 7 });
     expect(p.areaWidthM).toBe(14);
     expect(p.areaHeightM).toBe(12);
+    expect(p.originShiftM).toEqual({ xM: 4, yM: 2 });   // recorded and summed up, for merging two devices' copies
     // the plant stays on the same spot on Earth
     const after = planToLatLon({ xM: 9, yM: 7 }, p.geo!);
     expect(after.lat).toBeCloseTo(before.lat, 9);
     expect(after.lon).toBeCloseTo(before.lon, 9);
+    p.placements[0].xM = -0.5;
+    growPlanToFit(p);
+    expect(p.originShiftM).toEqual({ xM: 6, yM: 2 });
   });
 
   it('never grows past 5 km a side; what was dragged further is held at the edge', () => {
