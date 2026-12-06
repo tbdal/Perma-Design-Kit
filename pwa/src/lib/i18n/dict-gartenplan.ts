@@ -30,6 +30,8 @@ export const gartenplanDict: Dict = {
   confirmDeletePlan: { de: 'Plan „{name}" wirklich löschen?', en: 'Really delete plan "{name}"?' },
   toastPlanSaved: { de: 'Plan gespeichert', en: 'Plan saved' },
   toastAutosaveFailed: { de: 'Speichern fehlgeschlagen – die letzte Änderung ist noch nicht gesichert', en: 'Saving failed – the last change is not stored yet' },
+  staleOverwrite: { de: 'Dieser Plan wurde in einem anderen Tab geändert. Trotzdem mit der Fassung aus diesem Tab überschreiben? Die Änderungen aus dem anderen Tab gehen dann verloren.', en: 'This plan was changed in another tab. Overwrite it with the version from this tab anyway? The changes from the other tab are lost then.' },
+  staleBlocked: { de: 'Nicht gespeichert: Dieser Plan wurde in einem anderen Tab geändert. Neu laden zeigt die neuere Fassung – was du hier seitdem geändert hast, geht dabei verloren.', en: 'Not saved: this plan was changed in another tab. Reload shows the newer version – what you changed here since then is lost.' },
   planSortLabel: { de: 'Sortieren', en: 'Sort' },
   planSortCreated: { de: 'Neueste Planung', en: 'Newest plan' },
   planSortUpdated: { de: 'Zuletzt bearbeitet', en: 'Last edited' },

@@ -648,8 +648,8 @@ import Layout from '../layouts/Layout.astro';
 </style>
 
 <script>
-  import { getAllPlants, getAllPolycultures, getAllGardenPlans, saveGardenPlan, deleteGardenPlan, importPlants } from '../lib/db';
-  import { onForeignChange } from '../lib/data-channel';
+  import { getAllPlants, getAllPolycultures, getAllGardenPlans, getGardenPlan, saveGardenPlan, deleteGardenPlan, importPlants } from '../lib/db';
+  import { changedSinceLoad, onForeignChange } from '../lib/data-channel';
   import { normalizeGardenPlan } from '../lib/plant-normalize';
   import { displayName, displayCommonName, nameWithVariety } from '../lib/plant-name';
   import { LAST_PLAN_KEY, planViewKey, readPlanView, writePlanView, type PlanView } from '../lib/plan-view';
@@ -875,6 +875,9 @@ import Layout from '../layouts/Layout.astro';
     if (ro) return;
     const json = contentJson(plan);
     if (savedJson.get(plan) === json) return;
+    // Two tabs, one plan: when another tab saved this plan after this tab last loaded or saved it, writing would
+    // replace the newer version with this tab's old copy plus its edits. Not saved then, and said so in red.
+    if (await newerElsewhere(plan)) { staleBlocked(); return; }
     savedJson.set(plan, json);
     plan.updatedAt = new Date().toISOString();
     try {
@@ -886,6 +889,23 @@ import Layout from '../layouts/Layout.astro';
     }
     notifyPlanSaved(plan);
     if (plan === editing) renderPlantPicker(); // the "3×" per plant follows the plan
+  }
+  /** Whether another tab saved this plan after this tab last loaded or saved it (its stored copy is newer). */
+  async function newerElsewhere(plan: GardenPlan): Promise<boolean> {
+    if (!foreignWrite && !changedSinceLoad()) return false;
+    const stored = await getGardenPlan(plan.id).catch(() => undefined);
+    return !!(stored?.updatedAt && plan.updatedAt && stored.updatedAt > plan.updatedAt);
+  }
+  function staleBlocked() {
+    const banner = document.getElementById('stale-banner');
+    if (banner) {
+      const text = banner.querySelector('span');
+      if (text) text.textContent = t('staleBlocked');
+      banner.classList.remove('bg-amber-100', 'dark:bg-amber-900/40', 'text-amber-900', 'dark:text-amber-100');
+      banner.classList.add('bg-red-600', 'text-white', 'font-medium');
+      banner.hidden = false;
+    }
+    showToast(t('staleBlocked'));
   }
   function scheduleAutosave() {
     if (!editing) return;
@@ -1305,7 +1325,9 @@ import Layout from '../layouts/Layout.astro';
 
   // Another tab (or a restore) changed the data: with no plan open, the list must not keep — and later
   // write back — its old copy (#7). An open plan is left to Layout's stale banner.
+  let foreignWrite = false; // another tab wrote since this page loaded (writeAutosave checks the plan then)
   onForeignChange(async () => {
+    foreignWrite = true;
     if (editing) return;
     plans = await getAllGardenPlans();
     if (!editing) renderList();
@@ -2470,7 +2492,7 @@ import Layout from '../layouts/Layout.astro';
   async function openPlantEditor(p: PlantData, preview = false): Promise<boolean> {
     if (editFrame) return false;
     if (!preview && !plants.some(x => x.id === p.id)) { await importPlants([p]); plants = await getAllPlants(); rebuildPlantsById(); }
-    if (editing && !readOnly) { editing.updatedAt = new Date().toISOString(); await saveGardenPlan(editing); } // nothing of the plan gets lost on the way
+    if (editing && !readOnly) { if (await newerElsewhere(editing)) staleBlocked(); else { editing.updatedAt = new Date().toISOString(); await saveGardenPlan(editing); } } // nothing of the plan gets lost on the way
     const href = `/?edit=${encodeURIComponent(p.id)}&return=${encodeURIComponent(location.pathname + (editing ? `?plan=${editing.id}` : '') + location.hash)}`;
     const f = editFrame = document.createElement('iframe');
     f.name = 'pdk-edit';
@@ -6739,6 +6761,8 @@ import Layout from '../layouts/Layout.astro';
     }
     syncFormIntoEditing();
     if (!readOnly) {
+      // "Fertig" is a deliberate save: over a newer version from another tab only after asking
+      if (await newerElsewhere(editing) && !confirm(t('staleOverwrite'))) { staleBlocked(); return; }
       await saveGardenPlan(editing);
       notifyPlanSaved(editing);
     }
