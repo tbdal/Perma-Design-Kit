@@ -1,0 +1,232 @@
+---
+import Layout from '../layouts/Layout.astro';
+// Kompost How-to (Excalidraw board, revised and fact-checked 12/2026): graphic with clickable areas, A4 PDF,
+// changes against the original, sources. Each detail has a feedback link that names it (?spot=), see fehler-melden.astro.
+import data from '../data/kompost-bereiche.json';
+
+const fb = (spot: string) => `/fehler-melden/?from=${encodeURIComponent('/kompost/')}&spot=${encodeURIComponent(`Kompost › ${spot}`)}`;
+const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+
+const details: { id: string; title: string; text: string; changes: number[]; sources: number[] }[] = [
+  { id: 'lebensmittel', title: 'Lebensmittel-Reste', changes: [1, 4], sources: [12],
+    text: 'Schnippelreste und gekochte Überbleibsel aus der Küche gehen auf drei Wege: Wurmkompost, Hühner (nur bedingt, deshalb gestrichelt) und Schichtkompost. Was keiner der Wege nimmt – gekochte Reste, Brot –, kommt in die Biotonne, sofern die Gemeinde das erlaubt.' },
+  { id: 'huehner', title: 'Hühner', changes: [1], sources: [1, 2, 3, 13, 14],
+    text: 'Für Hühner gilt das EU-Verfütterungsverbot, auch in der Hobbyhaltung: nichts, was Fleisch, Fisch, Eier oder Milch enthält oder damit in Kontakt war, schon in kleinsten Mengen; Eierschalen zählen dazu. Rein pflanzliche Reste und reines Brot sind erlaubt, wenn sie getrennt gesammelt wurden. Giftig für Hühner sind u. a. Avocado, rohe Bohnen und Kartoffeln, unreife Tomaten. Verbindlich ist die Auskunft des örtlichen Veterinäramts.' },
+  { id: 'wurmkompost', title: 'Wurmkompost', changes: [2], sources: [4],
+    text: 'Würmer brauchen Fasern: unbeschichtete Pappe und Zeitung als etwa 20 % des Futters. Tee- und Kaffeesatz höchstens ein Drittel. Nicht in die Kiste: Gekochtes, Brot und Gebäck, Zitrusfrüchte, tierische Erzeugnisse, Salziges, Gewürze.' },
+  { id: 'schichtkompost', title: 'Schichtkompost', changes: [3], sources: [5, 6, 11, 16, 19],
+    text: 'Rohe pflanzliche Stoffe, Eierschalen und Kaffeesatz immer; unbehandelte Zitrusfrüchte, Holzstreu, Papier und frischer Rasenschnitt in Maßen. Gekochtes und Brot locken Nagetiere an. Holzasche gehört in den Restmüll, auch nicht unter Hecken: Sie ist überwiegend Branntkalk, hebt den pH-Wert stark und bringt Schwermetalle ein. Mischung: ca. 300 g „Braunes“ auf 1 kg „Grünes“ (C/N etwa 30:1).' },
+  { id: 'pflanzenreste', title: 'Pflanzenreste aus dem Garten', changes: [4], sources: [5, 7, 15],
+    text: 'Getrockneter Rasenschnitt, Laub und getrocknete Beikräuter gehen als Mulch zurück auf die Beete. Kranke Pflanzenteile und Neophyten mit Samen, Blüten oder Wurzeln dagegen nicht in den Gartenkompost: Sie überleben dort und werden mit dem Kompost verteilt.' },
+  { id: 'restmuell', title: 'Restmüll / Biotonne', changes: [4], sources: [5, 6, 7, 12, 15],
+    text: 'Neuer Endpunkt. In den Restmüll: kranke Pflanzenteile, Holzasche und Neophyten wie Ambrosia, Riesenbärenklau, Schmalblättriges Greiskraut, Erdmandelgras, Rhizome des Staudenknöterichs, Wurzeln von Götter- und Essigbaum. In die Biotonne: gekochte Reste und Brot, je nach Gemeinde. Blätter und Stängel von Neophyten ohne Samen und Wurzeln dürfen in den Gartenkompost.' },
+  { id: 'duenger', title: 'Dünger / Humus', changes: [5], sources: [8],
+    text: 'Hühnermist ist sehr stickstoffreich und kommt erst nach dem Kompostieren an die Pflanzen: „Mist, vorher kompostieren“ statt „??“ am Pfeil.' },
+  { id: 'toilette', title: 'Kompost-Toilette, Urin und Fäzes', changes: [6, 8], sources: [9, 17, 18],
+    text: 'Fäzes: Heißrotte (mind. 50 °C eine Woche lang) oder 1,5–2 Jahre lagern, nicht für roh gegessenes Gemüse und Obst verwenden. Urin aus dem eigenen Haushalt ist direkt nutzbar, letzte Gabe mindestens einen Monat vor der Ernte. Rechtlich sind Inhalte von Trockentoiletten bisher kein zugelassener Dünger; Finizio (Eberswalde) und Goldeimer arbeiten an Recyclingdünger nach DIN SPEC 91421.' },
+  { id: 'terra-preta', title: 'Pflanzenkohle und Terra Preta', changes: [7], sources: [10],
+    text: 'Pflanzenkohle aus Ästen (Pyrolyse) bindet zunächst Nährstoffe. Deshalb wird sie vor dem Einsatz „aufgeladen“, z. B. mit Wurmtee, Urin oder Kompost, mindestens 14 Tage lang.' },
+  { id: 'randinfos', title: 'Randinfos', changes: [9], sources: [...range(4, 9), ...range(11, 19)],
+    text: 'Hinweise je Weg (Wurmkompost, Schichtkompost, Hühner, Kompost-Toilette), dazu Holzasche, Neophyten und Recyclingdünger. Ausführlich auf Seite 2 und 3 der Druckfassung.' },
+  { id: 'legende', title: 'Legende', changes: [10], sources: [],
+    text: 'Grün: kann immer rein, gelb: in Maßen, lila: auf keinen Fall. Die Brüche 1/3 und 2/3 an den Pfeilen stehen vermutlich für den Anteil der Reste je Weg; diese Deutung ist noch nicht bestätigt.' },
+];
+const titleOf = Object.fromEntries(details.map(d => [d.id, d.title]));
+
+// Original = text on the board before, neu = revised version; HTML is our own text.
+const changes: { n: number; area: string; original: string; neu: string; why: string; sources: number[] }[] = [
+  { n: 1, area: 'Hühner', sources: [1, 2, 3, 13, 14],
+    original: '<em>kann immer rein:</em> „Gekochte + rohe pflanzliche Stoffe (z. B. Brot.., nichts verschimmeltes)“<br><em>in Maßen:</em> „Äpfel und Birnen“<br><em>auf keinen Fall:</em> u. a. „Eierschale“, „ungekochte Schattenpflanzen (Kartoffeln)“, „grüne Bohnenschoten“<br><em>Randinfo:</em> „Eierschale wenn, dann nur sehr zerkleinert“',
+    neu: '<b>kann immer rein:</b> Grünzeug und Beikräuter aus dem Garten<br><b>in Maßen:</b> Fallobst; rohe Obst- und Gemüsereste, reines Brot (nur getrennt gesammelt)<br><b>auf keinen Fall:</b> Speisereste mit Fleisch, Fisch, Ei, Milch; Eierschalen (EU-Verfütterungsverbot); rohe Bohnen und Kartoffeln, unreife Tomaten u. a.<br>Pfeil Lebensmittel-Reste → Hühner gestrichelt (nur bedingt)',
+    why: 'EU-Recht verbietet, Nutztiere mit Küchen- und Speiseabfällen zu füttern, auch in der Hobbyhaltung. Erfasst sind Reste, die Fleisch, Fisch, Eier, Milch oder Produkte daraus enthalten oder damit in Kontakt waren, schon in kleinsten Mengen; Eierschalen sind tierische Erzeugnisse. Rein pflanzliche Reste und reine Backwaren fallen nicht darunter, wenn sie getrennt gesammelt wurden. Grund: Tierseuchengefahr. „Schattenpflanzen“ war ein Schreibfehler für Nachtschattengewächse.' },
+  { n: 2, area: 'Wurmkompost', sources: [4],
+    original: '<em>kann immer rein:</em> „Gekochte + rohe pflanzliche Stoffe und Eierschalen (zerkleinert), Tee- &amp; Kaffeesatz (max 1/3)“<br><em>in Maßen:</em> „Zwiebeln, Knoblauch, Grünabfälle, Brot“<br><em>auf keinen Fall:</em> „starke Gewürze, tierische Erzeugnisse, Citrusfrüchte, Zucker, Öl, Essig, Gebäck“',
+    neu: '<b>kann immer rein:</b> rohe pflanzliche Reste, Eierschalen (zerkleinert), Pappe &amp; Zeitung (ca. 20 %)<br><b>in Maßen:</b> Tee- &amp; Kaffeesatz (max. 1/3), Zwiebeln, Knoblauch, Grünabfälle<br><b>auf keinen Fall:</b> Gekochtes, Brot, Gebäck, Zitrusfrüchte, tierische Erzeugnisse, Salziges, Gewürze, Zucker, Öl, Essig',
+    why: 'Die Wurmkisten-Anleitung schließt „Gekochtes, Mariniertes und Gesalzenes“ aus, nennt Kaffeesatz „maximal ein Drittel“ und Pappe/Zeitung als ca. 20 % des Futters („besonders wichtig“).' },
+  { n: 3, area: 'Schichtkompost', sources: [5, 6, 16, 19],
+    original: '<em>kann immer rein:</em> „Rohe pflanzliche Stoffe und Eierschale“<br><em>in Maßen:</em> „Citrusfrüchte, Holzstreu, Asche von unbehandeltem Holz (max. 3 %)“<br><em>auf keinen Fall:</em> „bis auf gekochtes und verarbeitetes (z.B. Brot)“',
+    neu: '<b>kann immer rein:</b> rohe pflanzliche Stoffe, Eierschalen, Kaffeesatz<br><b>in Maßen:</b> unbehandelte Zitrusfrüchte, Holzstreu, Papier, frischer Rasenschnitt<br><b>auf keinen Fall:</b> Gekochtes, Brot, Verarbeitetes, Holzasche (Restmüll)',
+    why: 'Ergänzungen nach der NABU-Tabelle. Holzasche: Der NABU erlaubt max. 3 %, das Bayerische Landesamt für Umwelt rät auch bei naturbelassenem Holz ab (Restmüll); übernommen ist die vorsichtigere Empfehlung. Auch nicht unter Hecken: Asche ist überwiegend Branntkalk, hebt den pH-Wert deutlich, kurbelt Mineralisierung und Nitrifikation an (Humus- und Stickstoffverlust), schadet bei starkem pH-Anstieg dem Bodenleben und bringt Schwermetalle ein; in der freien Landschaft ist Abladen unzulässige Abfallentsorgung. „bis auf …“ unter „auf keinen Fall“ war eine doppelte Verneinung.' },
+  { n: 4, area: 'Neuer Endpunkt Restmüll / Biotonne', sources: [5, 7, 12, 15],
+    original: '„kranke Pflanzenteile + Neophyten“ ohne Ziel; gekochte Reste nur über Hühner verwertet',
+    neu: 'Knoten „Restmüll / Biotonne“ mit Pfeil; Randinfo „Gekochte Reste, Brot: Biotonne (je nach Gemeinde)“',
+    why: 'Der NABU rät, erkrankte Pflanzenteile nicht zu kompostieren. Neophyten verbreiten sich über Samen und Wurzel- oder Rhizomstücke; ein Gartenkompost wird nicht überall heiß genug, diese Teile überleben und werden mit dem Kompost verteilt. Pflanzen mit Samen, Blüten, Früchten oder Wurzeln: Biotonne (Kompostwerk) oder Restmüll; Blätter und Stängel ohne diese Teile dürfen in den Gartenkompost. Immer Restmüll: Ambrosia, Riesenbärenklau, Schmalblättriges Greiskraut, Erdmandelgras (ganz), Rhizome des Staudenknöterichs, Wurzeln von Götter- und Essigbaum. Gekochte Reste und Brot passen in keinen der drei Wege; die Biotonne nimmt sie in vielen Gemeinden.' },
+  { n: 5, area: 'Pfeil Hühner → Dünger / Humus', sources: [8],
+    original: '„??“', neu: '„Mist, vorher kompostieren“', why: 'Das Umweltbundesamt empfiehlt, Mist vor dem Einsatz im Garten zu kompostieren.' },
+  { n: 6, area: 'Kompost-Toilette', sources: [9, 17, 18],
+    original: '„Hygienisierung bzw. Reinigung von Pipi &amp; Kaki“; keine Hygieneregeln',
+    neu: '„… von Urin &amp; Fäzes“; Randinfo: Fäzes Heißrotte (mind. 50 °C, 1 Woche) oder 1,5–2 Jahre lagern, nicht für roh gegessenes Gemüse/Obst; Urin aus eigenem Haushalt direkt nutzbar, letzte Gabe mind. 1 Monat vor der Ernte',
+    why: 'Einheitliche Begriffe (oben steht „Urin/Fäzes“). Hygieneregeln nach den WHO-basierten EcoSanRes-Leitlinien. Ergänzt: Inhalte von Trockentoiletten stehen nicht auf der Positivliste der Düngemittelverordnung. Finizio (Eberswalde) kompostiert sie thermophil (über 55 °C) zum Humusdünger H.I.T., bisher nur in Feldversuchen mit Ausnahmegenehmigung, nicht für Privatleute erhältlich. Goldeimer verkauft Trockentoiletten, betreibt Festival-Toiletten und erklärt die DIN SPEC 91421 (Qualitätsstandard für Recyclingdünger aus Trockentoiletten); beide fordern die Aufnahme in die Düngemittelverordnung.' },
+  { n: 7, area: 'Pfeil Wurmtee → Terra Preta', sources: [10],
+    original: '„Wurmtee“ ohne Erklärung', neu: '„Wurmtee (Kohle aufladen)“',
+    why: 'Pflanzenkohle muss vor dem Einsatz mit Nährstoffen aufgeladen und mit Mikroben beimpft werden (mind. 14 Tage), sonst bindet sie zunächst Nährstoffe.' },
+  { n: 8, area: 'Bild Urin/Fäzes', sources: [], original: 'Schachbrettmuster ins Bild eingebrannt', neu: 'Hintergrund freigestellt (echte Transparenz)', why: 'Darstellung.' },
+  { n: 9, area: 'Randinfos', sources: [...range(4, 9), ...range(11, 19)],
+    original: '„Zerkleinen“, „alls“, „Citrus“ neben „Zitrus“; Satz zu gekochten Stoffen doppelt; C/N ohne Zielwert',
+    neu: 'nach Wegen gegliedert (Wurmkompost, Schichtkompost, Hühner, Kompost-Toilette), Tippfehler korrigiert, Doppelung entfernt, „Ziel: C/N-Verhältnis ca. 30:1 (nach Gewicht)“, Holzasche, Neophyten, Verfütterungsverbot und Recyclingdünger ergänzt',
+    why: 'Inhalte aus den Änderungen 1–7 an einer Stelle; C/N-Zielwert nach Cornell.' },
+  { n: 10, area: 'Legende', sources: [], original: 'nur Farbpunkte', neu: 'zusätzlich „1/3, 2/3: Anteil der Reste je Weg“', why: 'Die Brüche an den Pfeilen waren unerklärt. Die Deutung ist noch offen (siehe offene Punkte).' },
+  { n: 11, area: 'Layout', sources: [], original: 'Text ragt aus den Listenboxen, Pfeile laufen durch Text, Farbpunkte nicht auf Zeilenhöhe', neu: 'Boxen vergrößert, Punkte auf die Zeilen gesetzt, Pfeil „1/3“ tiefer gelegt', why: 'Lesbarkeit.' },
+];
+
+const sources: { title: string; links: [string, string][] }[] = [
+  { title: 'Verordnung (EG) Nr. 1069/2009 über tierische Nebenprodukte, Art. 3 Nr. 6 und Art. 11 Abs. 1 b', links: [['EUR-Lex', 'https://eur-lex.europa.eu/eli/reg/2009/1069/oj']] },
+  { title: 'MELUND Schleswig-Holstein / Kreis Stormarn (2021): Verhaltensregeln für Kleinbetriebe und Hobbyhaltungen, Nr. 14', links: [['PDF', 'https://www.kreis-stormarn.de/files/kreis/fachbereiche/ordnung/veterinaerwesen/20211123VerhaltensregelnKleinbetriebeMELUND.pdf']] },
+  { title: 'MSD Veterinary Manual: Avocado Toxicosis in Animals', links: [['msdvetmanual.com', 'https://www.msdvetmanual.com/toxicology/food-hazards/avocado-toxicosis-in-animals']] },
+  { title: 'Deutsche Schreberjugend: Bau dein eigenes Wurm-Café (Handreichung Wurmkiste)', links: [['PDF', 'https://kleingarten-bund.de/wp-content/uploads/2025/03/schrj_handreichungen_wurmkiste_web.pdf']] },
+  { title: 'NABU: Das Gold des Gartens – so wird aus Bioabfall Kompost', links: [['nabu.de', 'https://www.nabu.de/aktiv-werden/naturnah-gaertnern/gartenboden/so-wird-aus-bioabfall-kompost']] },
+  { title: 'Bayerisches Landesamt für Umwelt: infoBlatt Holzaschen (Stand 4/2026)', links: [['PDF', 'https://www.abfallratgeber.bayern.de/publikationen/entsorgung_einzelner_abfallarten/doc/holzaschen.pdf']] },
+  { title: 'Bezirksamt Treptow-Köpenick, Berlin: Japanischer Staudenknöterich', links: [['berlin.de', 'https://www.berlin.de/ba-treptow-koepenick/politik-und-verwaltung/aemter/umwelt-und-naturschutzamt/naturschutz/artikel.1637966.php']] },
+  { title: 'Umweltbundesamt: Düngen mit Mist', links: [['umweltbundesamt.de', 'https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/garten/duengen-mist']] },
+  { title: 'EcoSanRes Fact Sheet 5: Guidelines for the Safe Use of Urine and Faeces in Ecological Sanitation Systems (nach WHO)', links: [['PDF', 'https://susana.org/_resources/documents/default/2-323-esr-factsheet-5-en.pdf']] },
+  { title: 'Schmidt, H.-P. (2011): Wege zu Terra Preta – Aktivierung von Pflanzenkohle. Ithaka Journal 1/2011, 28–32', links: [['PDF', 'https://www.ithaka-journal.net/media/c/123/doc/052011-bc-aktivierung.pdf']] },
+  { title: 'Cornell Waste Management Institute: Compost Chemistry', links: [['cornell.edu', 'https://www.css.cornell.edu/cwmi/compost/chemistry.html']] },
+  { title: 'Aktion „Wir für Bio“: Darf das in die Biotonne? (Übersichtsliste)', links: [['PDF', 'https://www.wirfuerbio.de/wp-content/uploads/2026/02/Uebersichtsliste-Was-darf-in-die-Biotonne-DIN-A4-zum-Download.pdf']] },
+  { title: 'Landkreis Oder-Spree, Veterinäramt: Verfütterung von Speiseabfällen (Tierseuchen-Merkblatt Nr. 33, 08/2020)', links: [['landkreis-oder-spree.de', 'https://www.landkreis-oder-spree.de/Wirtschaft-Ordnung/Veterin%C3%A4r-und-Lebensmittel%C3%BCberwachung/Tiergesundheit-Tierseuchenbek%C3%A4mpfung/index.php?object=tx%7C3410.5&ModID=7&FID=2689.5309.1&NavID=2426.245&La=1']] },
+  { title: 'EU-Kommission: Leitlinien für die Nutzung von Lebensmitteln, die nicht mehr für den menschlichen Verzehr bestimmt sind, als Futtermittel (2018/C 133/02), Abschn. 1.3 und 4.1', links: [['EUR-Lex', 'https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:52018XC0416(01)']] },
+  { title: 'Kanton Zürich, AWEL: Pflanzenhandel und Gartenbau – Pflanzenmaterial korrekt entsorgen', links: [['zh.ch', 'https://www.zh.ch/de/umwelt-tiere/umweltschutz/gebietsfremde-arten/pflanzenhandel-und-gartenbau.html']] },
+  { title: 'Leitgeb, E.; Mutsch, F. (2012): Möglichkeiten und Grenzen des Einsatzes von Holzasche in Wäldern. BFW-Praxisinformation 28', links: [['waldwissen.net', 'https://www.waldwissen.net/de/lebensraum-wald/waldboden/einsatz-von-holzasche']] },
+  { title: 'Finizio GmbH, Eberswalde: H.I.T. – Humusdünger aus Inhalten von Trockentoiletten; Labor- und Feldversuche', links: [['finizio.de', 'https://finizio.de/'], ['Feldversuche', 'https://finizio.de/labor-feldversuche/']] },
+  { title: 'Goldeimer: Sanitärwende; DIN SPEC 91421', links: [['Sanitärwende', 'https://goldeimer.de/pages/sanitaerwende'], ['DIN SPEC', 'https://goldeimer.de/blogs/blog/din-spec']] },
+  { title: 'Kreislaufwirtschaftsgesetz, § 28 Ordnung der Abfallbeseitigung', links: [['gesetze-im-internet.de', 'https://www.gesetze-im-internet.de/krwg/__28.html']] },
+];
+
+const pages = [
+  { n: 1, title: 'Was kommt wohin? Wurmkompost, Hühner, Schichtkompost und weitere Wege' },
+  { n: 2, title: 'Hintergrund: Wurmkompost, Schichtkompost, Holzasche, Verfütterungsverbot, Neophyten, Kompost-Toilette, Pflanzenkohle' },
+  { n: 3, title: 'Recyclingdünger (Finizio, Goldeimer) und Quellen' },
+];
+const licence = 'Kompost how-to © 2024 by Antonia Bock, Andreas Linder, Lia Mer';
+const link = 'text-green-700 dark:text-green-400 underline underline-offset-2 hover:no-underline';
+const fbLink = 'inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-amber-800 ring-1 ring-amber-300 hover:bg-amber-50 dark:text-amber-300 dark:ring-amber-700 dark:hover:bg-amber-900/30';
+const views = [['grafik', 'Grafik'], ['details', 'Details'], ['druck', 'Druckfassung A4'], ['aenderungen', 'Änderungen'], ['original', 'Original'], ['offen', 'Offene Punkte'], ['quellen', 'Quellen']];
+const up = 'mt-2 inline-block text-xs text-stone-500 dark:text-stone-400 underline underline-offset-2';
+---
+<Layout title="Kompost How-to — Was kommt wohin?" wide>
+  <article id="kp-top" class="kp space-y-10 text-stone-800 dark:text-stone-100">
+    <header class="max-w-4xl space-y-3">
+      <h1 class="text-2xl font-bold">Kompost: Was kommt wohin?</h1>
+      <p>Lebensmittel- und Gartenreste sinnvoll verwerten: Wurmkompost, Hühner, Schichtkompost, Kompost-Toilette und Pflanzenkohle in einem Kreislauf. Überarbeitete Fassung des Kompost-How-to, Stand 6. Dezember 2026: inhaltlich geprüft, mit Quellen belegt, jede Änderung gegenüber dem Original nummeriert.</p>
+      <p class="text-sm text-stone-600 dark:text-stone-300">Klick auf einen Bereich der Grafik zeigt Details und Quellen, die blauen Nummern führen zur jeweiligen Änderung. Mit „Feedback zu diesem Detail“ kommt deine Rückmeldung gleich mit der richtigen Stelle an; „Stelle markieren“ im Feedback-Knopf unten rechts geht genauso.</p>
+      <nav aria-label="Ansichten" class="flex flex-wrap gap-1.5 text-sm">
+        {views.map(([id, label]) => <a href={`#${id}`} class="rounded-full bg-stone-100 px-3 py-1 font-medium ring-1 ring-stone-200 hover:bg-stone-200 dark:bg-stone-800 dark:ring-stone-700 dark:hover:bg-stone-700">{label}</a>)}
+      </nav>
+      <p class="flex flex-wrap gap-2 text-sm">
+        <a href="/kompost/kompost-how-to_A4.pdf" download class="rounded-md bg-green-700 px-3 py-1.5 font-medium text-white hover:bg-green-800">PDF zum Ausdrucken (A4, 3 Seiten, 2,4 MB)</a>
+        <a href="/kompost/kompost-ueberarbeitet.jpg" class="rounded-md px-3 py-1.5 font-medium ring-1 ring-stone-300 hover:bg-stone-100 dark:ring-stone-600 dark:hover:bg-stone-800">Grafik in voller Größe</a>
+      </p>
+    </header>
+
+    <section id="grafik" class="kp-anchor space-y-2">
+      <h2 class="text-xl font-semibold">Grafik: überarbeitete Version</h2>
+      <div class="overflow-x-auto rounded-xl bg-white ring-1 ring-stone-200 dark:ring-stone-700">
+        <figure class="relative min-w-[760px]">
+          <img src="/kompost/kompost-ueberarbeitet.jpg" width="2599" height="1672" class="block h-auto w-full" alt="Kompost How-to, überarbeitete Version: Lebensmittel-Reste gehen auf drei Wege (Wurmkompost, Hühner, Schichtkompost), Äste über Pyrolyse zu Pflanzenkohle und Terra Preta, Urin und Fäzes über die Kompost-Toilette, alles endet als Dünger und Humus im Boden; kranke Pflanzenteile und Neophyten in Restmüll oder Biotonne. Blaue Nummern markieren die Änderungen.">
+          {data.bereiche.map((b, i) => <a href={`#detail-${b.id}`} id={`bild-${i + 1}-${b.id}`} class="kp-hs" style={`left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%`} title={titleOf[b.id]}><span class="sr-only">{titleOf[b.id]}</span></a>)}
+          {data.nummern.map(m => <a href={`#aenderung-${m.n}`} id={`bild-nr-${m.n}`} class="kp-nr" style={`left:${m.x}%;top:${m.y}%;width:${m.w}%;height:${m.h}%`} title={`Änderung ${m.n}`}><span class="sr-only">Änderung {m.n}</span></a>)}
+        </figure>
+      </div>
+      <p class="text-xs text-stone-500 dark:text-stone-400">{licence}, <a class={link} href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license">CC BY-NC-SA 4.0</a>, bearbeitet 12/2026 (Faktencheck, Quellen ergänzt). Gestrichelt umrandete Bereiche sind anklickbar.</p>
+    </section>
+
+    <section id="details" class="kp-anchor space-y-3">
+      <h2 class="text-xl font-semibold">Details</h2>
+      <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {details.map(d => (
+          <section id={`detail-${d.id}`} class="kp-anchor kp-card space-y-2 rounded-xl bg-white p-4 ring-1 ring-stone-200 dark:bg-stone-800 dark:ring-stone-700">
+            <h3 class="font-semibold">{d.title}</h3>
+            <p class="text-sm">{d.text}</p>
+            <p class="text-xs text-stone-600 dark:text-stone-300">
+              Änderung {d.changes.map((n, i) => <>{i > 0 && ', '}<a class={link} href={`#aenderung-${n}`}>Nr. {n}</a></>)}
+              {d.sources.length > 0 && <> · Quellen {d.sources.map(n => <> <a class={link} href={`#quelle-${n}`}>[{n}]</a></>)}</>}
+            </p>
+            <p class="flex flex-wrap gap-2"><a class={fbLink} href={fb(d.title)}>Feedback zu diesem Detail</a><a class="text-xs text-stone-500 underline underline-offset-2 dark:text-stone-400" href="#grafik">zur Grafik</a></p>
+          </section>
+        ))}
+      </div>
+    </section>
+
+    <section id="druck" class="kp-anchor space-y-3">
+      <h2 class="text-xl font-semibold">Druckfassung A4</h2>
+      <p class="max-w-4xl text-sm">Drei Seiten A4 hochkant, Grundschrift 9,6 pt, heller Hintergrund, auch in Graustufen lesbar. Die Quellen im PDF sind anklickbar. Gegenüber der Grafik neu gesetzt: Listen als Aufzählung, Kreislauf als Textzeile, die Anteile 1/3 und 2/3 fehlen, solange ihre Bedeutung offen ist.</p>
+      <p><a href="/kompost/kompost-how-to_A4.pdf" download class="inline-block rounded-md bg-green-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-800">PDF herunterladen (2,4 MB)</a></p>
+      <div class="grid max-w-5xl gap-4 sm:grid-cols-3">
+        {pages.map(p => (
+          <figure id={`seite-${p.n}`} class="kp-anchor space-y-2">
+            <a href={`/kompost/kompost-how-to_A4.pdf#page=${p.n}`} class="block rounded-lg bg-white ring-1 ring-stone-200 hover:ring-green-600 dark:ring-stone-700">
+              <img src={`/kompost/kompost-a4-seite-${p.n}.jpg`} width="827" height="1170" loading="lazy" class="block h-auto w-full rounded-lg" alt={`PDF Seite ${p.n}: ${p.title}`}>
+            </a>
+            <figcaption class="space-y-1 text-xs text-stone-600 dark:text-stone-300"><span class="block">Seite {p.n}: {p.title}</span><a class={fbLink} href={fb(`Druckfassung Seite ${p.n}`)}>Feedback zu Seite {p.n}</a></figcaption>
+          </figure>
+        ))}
+      </div>
+      <a class={up} href="#kp-top">↑ Ansichten</a>
+    </section>
+
+    <section id="aenderungen" class="kp-anchor space-y-3">
+      <h2 class="text-xl font-semibold">Änderungen gegenüber dem Original</h2>
+      <p class="max-w-4xl text-sm">Spalte „Original“ zitiert den Text aus dem Board, „Neu“ den Stand der überarbeiteten Version. Die Nummern entsprechen den blauen Nummern in der Grafik. 1–7 sind inhaltliche Korrekturen, 8–11 betreffen Form und Layout.</p>
+      <div class="overflow-x-auto rounded-xl bg-white ring-1 ring-stone-200 dark:bg-stone-800 dark:ring-stone-700">
+        <table class="w-full min-w-[900px] text-left text-sm">
+          <thead class="bg-stone-50 text-xs text-stone-500 dark:bg-stone-900/40 dark:text-stone-400">
+            <tr><th class="px-3 py-2">Nr.</th><th class="px-3 py-2">Bereich</th><th class="px-3 py-2">Original</th><th class="px-3 py-2">Neu</th><th class="px-3 py-2">Warum</th><th class="px-3 py-2">Quellen</th></tr>
+          </thead>
+          <tbody>
+            {changes.map(c => (
+              <tr id={`aenderung-${c.n}`} class="kp-anchor kp-row border-t border-stone-100 align-top dark:border-stone-700">
+                <td class="px-3 py-2"><span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-700 text-xs font-bold text-white">{c.n}</span></td>
+                <td class="px-3 py-2 font-medium">{c.area}</td>
+                <td class="px-3 py-2 text-stone-600 dark:text-stone-300" set:html={c.original} />
+                <td class="px-3 py-2" set:html={c.neu} />
+                <td class="px-3 py-2">{c.why}<span class="mt-2 block"><a class={fbLink} href={fb(`Änderung ${c.n} (${c.area})`)}>Feedback zu Änderung {c.n}</a></span></td>
+                <td class="px-3 py-2 whitespace-nowrap">{c.sources.length ? c.sources.map(n => <> <a class={link} href={`#quelle-${n}`}>[{n}]</a></>) : '–'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <a class={up} href="#kp-top">↑ Ansichten</a>
+    </section>
+
+    <section id="original" class="kp-anchor space-y-2">
+      <h2 class="text-xl font-semibold">Original</h2>
+      <p class="max-w-4xl text-sm">Die Fassung vor der Überarbeitung („aktuelle Version“ im Board), zum Vergleich.</p>
+      <div class="overflow-x-auto rounded-xl bg-white ring-1 ring-stone-200 dark:ring-stone-700">
+        <img src="/kompost/kompost-original.jpg" width="2583" height="1672" loading="lazy" class="block h-auto w-full min-w-[760px]" alt="Kompost How-to, Original vor der Überarbeitung">
+      </div>
+      <p class="text-xs text-stone-500 dark:text-stone-400">{licence}, CC BY-NC-SA 4.0. <a class={link} href="/kompost/kompost-original.jpg">In voller Größe</a></p>
+      <a class={up} href="#kp-top">↑ Ansichten</a>
+    </section>
+
+    <section id="offen" class="kp-anchor max-w-4xl space-y-2">
+      <h2 class="text-xl font-semibold">Offene Punkte</h2>
+      <ul class="list-disc space-y-1.5 pl-5 text-sm">
+        <li><b>Hühner und rohe Küchenreste:</b> Nach Landkreis Oder-Spree und den EU-Leitlinien fallen rein pflanzliche, getrennt gesammelte Reste ohne Kontakt zu tierischen Produkten nicht unter das Verfütterungsverbot. Andere Ämter (z. B. Stormarn) formulieren das Verbot pauschal; verbindlich ist die Auskunft des örtlichen Veterinäramts.</li>
+        <li><b>Bedeutung von 1/3 und 2/3:</b> als „Anteil der Reste je Weg“ gedeutet, noch nicht bestätigt.</li>
+        <li><b>Holzasche:</b> NABU (max. 3 %) und Landesamt für Umwelt Bayern (abgeraten) widersprechen sich; gewählt ist die vorsichtigere Variante.</li>
+        <li><b>Biotonne:</b> Ob gekochte Reste und Brot in die Biotonne dürfen, regelt jede Gemeinde selbst.</li>
+      </ul>
+      <p><a class={fbLink} href={fb('Offene Punkte')}>Feedback zu den offenen Punkten</a></p>
+      <a class={up} href="#kp-top">↑ Ansichten</a>
+    </section>
+
+    <section id="quellen" class="kp-anchor max-w-4xl space-y-2">
+      <h2 class="text-xl font-semibold">Quellen</h2>
+      <ol class="space-y-1.5 text-sm">
+        {sources.map((s, i) => (
+          <li id={`quelle-${i + 1}`} class="kp-anchor kp-src flex gap-2 rounded-md px-1"><span class="w-8 shrink-0 font-semibold">[{i + 1}]</span><span>{s.title} – {s.links.map(([label, href], j) => <>{j > 0 && ', '}<a class={link} href={href} target="_blank" rel="noopener">{label}</a></>)}</span></li>
+        ))}
+      </ol>
+      <a class={up} href="#kp-top">↑ Ansichten</a>
+    </section>
+  </article>
+  <style>
+    .kp-anchor { scroll-margin-top: 5rem; }
+    .kp-hs { position: absolute; border: 2px dashed rgb(217 119 6 / 0.5); border-radius: 6px; }
+    .kp-hs:hover, .kp-hs:focus-visible { border-style: solid; border-color: rgb(217 119 6); background: rgb(217 119 6 / 0.12); outline: none; }
+    .kp-nr { position: absolute; border-radius: 9999px; }
+    .kp-nr:hover, .kp-nr:focus-visible { box-shadow: 0 0 0 3px rgb(29 78 216); outline: none; }
+    .kp-card:target, .kp-row:target, .kp-src:target { box-shadow: 0 0 0 3px rgb(217 119 6); background: rgb(255 251 235); }
+    :global(html.dark) .kp-card:target, :global(html.dark) .kp-row:target, :global(html.dark) .kp-src:target { background: rgb(69 26 3 / 0.5); }
+  </style>
+</Layout>

@@ -40,6 +40,8 @@ export default defineConfig({
   output: 'static',
   site: 'https://permaculture-guild-designer.netlify.app',
   devToolbar: { enabled: false },
+  // Short link as written on the Kompost board (/Kompost); the page itself is src/pages/kompost.astro.
+  redirects: { '/Kompost': '/kompost/' },
 
   vite: {
     plugins: [tailwindcss()],

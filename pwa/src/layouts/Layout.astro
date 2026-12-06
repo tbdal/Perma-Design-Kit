@@ -799,7 +799,7 @@ const fbItem = 'block w-full rounded-lg px-2 py-2 text-left hover:bg-stone-100 d
         document.addEventListener('pdk:welcome', open);
         let seen = false;
         try { seen = !!localStorage.getItem(WELCOME_KEY); } catch {}
-        const legal = /^\/(impressum|datenschutz|hilfe|anmelden|admin|beta)\/?$/.test(location.pathname) || document.documentElement.hasAttribute('data-bare');
+        const legal = /^\/(impressum|datenschutz|hilfe|anmelden|admin|beta|kompost)\/?$/.test(location.pathname) || document.documentElement.hasAttribute('data-bare');
         let pending = false;
         try { pending = !!sessionStorage.getItem(TOUR_KEY); sessionStorage.removeItem(TOUR_KEY); } catch { /* ignore */ }
         if (pending && document.getElementById('plant-search')) { if (document.readyState === 'complete') runTour(); else addEventListener('load', () => runTour(), { once: true }); }

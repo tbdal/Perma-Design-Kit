@@ -4,8 +4,8 @@
 //   the whole app on install and it opens offline (see public/sw.js);
 // - LARGE gets the files over 1 MB (the Baumscheibe template): stored once
 //   and kept across deploys instead of being downloaded with every new build.
-// In neither list: sw.js itself and the private expert chunks (/x/, served
-// only after login).
+// In neither list: sw.js itself, the private expert chunks (/x/, served
+// only after login) and the files of the /kompost/ page.
 
 import { readFile, writeFile, readdir, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -34,7 +34,8 @@ async function walk(dir) {
     hash.update(entry);
     hash.update(await readFile(full));
     const url = urlOf(full);
-    if (entry.startsWith('.') || url.startsWith('/x/')) continue;
+    // /kompost/ images and PDF: fetched only when someone opens that page, not stored on every device.
+    if (entry.startsWith('.') || url.startsWith('/x/') || (url.startsWith('/kompost/') && url !== '/kompost/')) continue;
     (st.size > MAX_PRECACHE_BYTES ? large : precache).push(url);
   }
 }
