@@ -49,16 +49,35 @@ export function cleanName(raw) {
   return (chars.length + ext.length > 120 ? chars.slice(0, 120 - ext.length).join('') + ext : n) || 'datei';
 }
 
-/** POST /api/datei (body = file, ?name=) → { url }; GET /api/datei/<token>/<name> → the file. True when handled. */
-export function createDateiHandler({ store = createDateiStore(), isAllowedOrigin, clientIp, linkBase = '' }) {
+/** The files the app builds, by extension; the type served comes from here, never from the upload. */
+export const FILE_TYPES = {
+  pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml',
+  json: 'application/json', geojson: 'application/geo+json', csv: 'text/csv', ics: 'text/calendar', txt: 'text/plain', md: 'text/markdown',
+  html: 'text/html', gpkg: 'application/geopackage+sqlite3', zip: 'application/zip', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  mp4: 'video/mp4', webm: 'video/webm',
+};
+/** The type to serve a file with, or null when it is none of the app's (the extension decides; a declared type must not contradict it). */
+export function fileType(name, declared = '') {
+  const t = FILE_TYPES[/\.(\w{1,8})$/.exec(name)?.[1]?.toLowerCase() ?? ''];
+  if (!t) return null;
+  const d = String(declared).split(';')[0].trim().toLowerCase();
+  const fits = !d || d === 'application/octet-stream' || d === t || (t.endsWith('json') && /json$/.test(d)) || (t.startsWith('text/') && d.startsWith('text/'));
+  return fits ? t : null;
+}
+
+/** POST /api/datei (body = file, ?name=) → { url }; GET /api/datei/<token>/<name> → the file. True when handled.
+ *  Uploads only with a login (`loggedIn(req)`) and only of the app's file types. */
+export function createDateiHandler({ store = createDateiStore(), isAllowedOrigin, clientIp, loggedIn = () => false, linkBase = '' }) {
   const json = (res, status, body) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)); };
   return async function handle(req, res, url) {
     if (url.pathname === '/api/datei' && req.method === 'POST') {
       if (!isAllowedOrigin(req.headers.origin || null)) return json(res, 403, { error: 'origin' }), true;
+      if (!loggedIn(req)) return json(res, 401, { error: 'login' }), true;
+      const name = cleanName(url.searchParams.get('name'));
+      const type = fileType(name, req.headers['content-type']);
+      if (!type) return json(res, 415, { error: 'type' }), true;
       const chunks = []; let size = 0;
       for await (const c of req) { size += c.length; if (size > MAX_BYTES) return json(res, 413, { error: 'too-big' }), true; chunks.push(c); }
-      const name = cleanName(url.searchParams.get('name'));
-      const type = /^[\w.+-]+\/[\w.+-]+$/.test(req.headers['content-type'] ?? '') ? req.headers['content-type'] : 'application/octet-stream';
       const token = store.put(clientIp(req), name, type, Buffer.concat(chunks));
       if (!token) return json(res, 429, { error: 'limit' }), true;
       return json(res, 200, { url: `${linkBase}/api/datei/${token}/${encodeURIComponent(name)}` }), true;
@@ -69,6 +88,7 @@ export function createDateiHandler({ store = createDateiStore(), isAllowedOrigin
       if (!f) return json(res, 404, { error: 'gone' }), true;
       res.writeHead(200, {
         'Content-Type': f.type, 'Content-Length': f.body.length, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': 'sandbox', // an SVG or HTML opened from here runs nothing
         'Content-Disposition': `attachment; filename="${f.name.replace(/[^\x20-\x7e]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(f.name)}`,
       });
       return res.end(req.method === 'HEAD' ? undefined : f.body), true;

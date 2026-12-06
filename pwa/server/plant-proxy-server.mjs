@@ -339,7 +339,8 @@ async function handleTokenApi(req, res, url) {
 }
 
 // Short-lived https links for files the app built (Firefox on Android as an installed app, #739).
-const handleDatei = createDateiHandler({ isAllowedOrigin, clientIp, linkBase: process.env.PDK_DATEI_BASE ?? '' });
+// Uploads only with a login: an open relay would hand out any file under the PDK's name.
+const handleDatei = createDateiHandler({ isAllowedOrigin, clientIp, loggedIn: req => !!handleAuth.session(req), linkBase: process.env.PDK_DATEI_BASE ?? '' });
 
 async function handleRequest(req, res) {
   const url = new URL(req.url, `http://${req.headers.host}`);
