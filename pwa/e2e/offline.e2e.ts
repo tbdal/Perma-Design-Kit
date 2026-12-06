@@ -54,26 +54,38 @@ test('the manifest offers PNG icons and the page an Apple touch icon', async ({ 
   expect(errors).toEqual([]);
 });
 
-test('a new build waits, announces itself and takes over on "reload"', async ({ page, request, errors }) => {
+test('a page load is always the current build; an open page of an older one offers "reload" (#854)', async ({ page, request, errors }) => {
   await stubNetwork(page);
   await page.goto('/');
   await shellReady(page);
   const before = await page.evaluate(() => caches.keys());
   await expect(page.locator('#update-banner')).toBeHidden();
 
-  // The next deploy: same files, another build name in sw.js (scripts/serve-dist.mjs).
-  await request.get('/__test/next-build?on=1');
+  // The next deploy (scripts/serve-dist.mjs), its pages first: the worker of the old build is still in
+  // charge, yet a page load comes from the network, so it is the new build at once.
+  await request.get('/__test/next-build?on=pages');
   try {
     await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-next-build', '');
+    expect(await page.evaluate(() => caches.keys())).not.toContain('pgd-nextbuild000');
+
+    // Then its worker (another build name in sw.js): it takes over without waiting. An open page that
+    // loaded a file this build no longer has offers the reload.
+    await request.get('/__test/next-build?on=1');
+    await page.evaluate(() => document.head.append(Object.assign(document.createElement('script'), { type: 'text/plain', src: '/_astro/frueherer-build.js' })));
+    await page.evaluate(async () => {
+      const switched = new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }));
+      await (await navigator.serviceWorker.getRegistration())!.update();
+      await switched;
+    });
     await expect(page.locator('#update-banner')).toBeVisible();
-    // Until the user agrees, the tab keeps the shell it was loaded with.
-    expect(await page.evaluate(() => caches.keys())).toEqual(expect.arrayContaining(before));
+    const after = await page.evaluate(() => caches.keys());
+    expect(after).toContain('pgd-nextbuild000');
+    expect(after.filter(k => /^pgd-[0-9a-f]{12}$/.test(k))).toEqual([]);   // the old shell is gone
 
     await Promise.all([page.waitForEvent('load'), page.click('#update-reload')]);
     await expect(page.locator('#update-banner')).toBeHidden();
-    const after = await page.evaluate(() => caches.keys());
-    expect(after).toContain('pgd-nextbuild000');
-    expect(after.filter(k => /^pgd-[0-9a-f]{12}$/.test(k))).toEqual([]);
+    await expect(page.locator('html')).toHaveAttribute('data-next-build', '');
   } finally {
     await request.get('/__test/next-build?on=0');
   }

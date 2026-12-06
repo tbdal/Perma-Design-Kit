@@ -70,7 +70,7 @@ const fbItem = 'block w-full rounded-lg px-2 py-2 text-left hover:bg-stone-100 d
       </div>
     </div>
 
-    <!-- Neue Version: der Service Worker hat einen neuen Build geladen und wartet (public/sw.js) -->
+    <!-- Neue Version: ein neuer Build hat übernommen, diese Seite läuft noch mit altem Code (public/sw.js, lib/build-check.ts) -->
     <div id="update-banner" hidden role="status" class="flex items-center justify-between gap-3 bg-green-700 px-4 py-2 text-sm text-white sm:px-6">
       <span data-i18n="updateBannerText">Eine neue Version von Perma Design Kit ist da.</span>
       <button id="update-reload" type="button" data-i18n="updateBannerReload" class="shrink-0 rounded-md bg-white px-3 py-1 text-xs font-semibold text-green-800 transition hover:bg-stone-100">Neu laden</button>
@@ -908,7 +908,10 @@ const fbItem = 'block w-full rounded-lg px-2 py-2 text-left hover:bg-stone-100 d
     </script>
     <script>
       import { getLang, getUiLang, setLang, createT, applyStaticI18n, type UiLang } from '../lib/i18n/core';
-      import { onForeignChange, staleAction } from '../lib/data-channel';
+      import { changedSinceLoad, holdsData, onForeignChange, staleAction } from '../lib/data-channel';
+      import { freshReload, noteBrowserReload, reloadFor } from '../lib/reload-log';
+      import { pageOutdated } from '../lib/build-check';
+      import { currentMode as currentModeForReload } from '../lib/ui-mode';
       import { getContrast, setContrast, applyContrast, getFontSize, setFontSize, applyFontSize, getTheme, setTheme, applyTheme, type ContrastPref, type FontSizePref, type ThemePref } from '../lib/settings';
       import { layoutDict } from '../lib/i18n/dict-layout';
       import { installBrokenImageCleanup, installAnchoredPopovers } from '../lib/html';
@@ -962,7 +965,7 @@ const fbItem = 'block w-full rounded-lg px-2 py-2 text-left hover:bg-stone-100 d
           const lang = btn.dataset.lang as UiLang;
           if (lang && lang !== getUiLang()) {
             setLang(lang);
-            location.reload();
+            reloadFor('Sprache gewechselt');
           }
         });
       });
@@ -975,41 +978,44 @@ const fbItem = 'block w-full rounded-lg px-2 py-2 text-left hover:bg-stone-100 d
         onForeignChange(() => {
           // The page's own editor frame (Steckbriefe: the plant form over the page) saved; the page reloads its data itself.
           if (document.querySelector('iframe[name="pdk-edit"]')) return;
+          // Text pages and the Werkstatt keep no data that could overwrite the change (#754).
+          if (!holdsData(location.pathname, location.hash)) return;
           if (staleAction(document.hidden, !!document.querySelector('dialog[open]')) === 'reload-on-return') reloadOnReturn = true;
           else if (banner) banner.hidden = false;
         });
-        document.addEventListener('visibilitychange', () => { if (!document.hidden && reloadOnReturn) location.reload(); });
-        document.getElementById('stale-reload')?.addEventListener('click', () => location.reload());
-        // back/forward cache: a frozen page missed every change message and would save its old copy (#7)
-        window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && reloadOnReturn) reloadFor('Daten in einem anderen Tab geändert'); });
+        document.getElementById('stale-reload')?.addEventListener('click', () => reloadFor('Neu laden geklickt (Daten in anderem Tab geändert)'));
+        // back/forward cache: a frozen page missed every change message and would save its old copy (#7) — only if there was one (#854)
+        window.addEventListener('pageshow', e => { if (e.persisted && holdsData(location.pathname, location.hash) && changedSinceLoad()) reloadFor('Zurück-Taste, Daten inzwischen in einem anderen Tab geändert'); });
+        // Team mode: say why the page just reloaded by itself (#754).
+        noteBrowserReload();
+        const fresh = freshReload();
+        if (fresh && currentModeForReload() === 'team') {
+          const note = document.createElement('div');
+          note.setAttribute('role', 'status');
+          note.className = 'fixed bottom-3 left-1/2 z-[90] -translate-x-1/2 rounded-lg bg-stone-800 px-3 py-2 text-xs text-white shadow-lg dark:bg-stone-200 dark:text-stone-900';
+          note.textContent = `↻ Neu geladen: ${fresh.reason}`;
+          document.body.appendChild(note);
+          setTimeout(() => note.remove(), 6000);
+        }
       })();
 
-      // Service worker (public/sw.js): keeps the whole build for offline use.
-      // A new build installs in the background and waits; the banner lets the
-      // user switch when it suits them — otherwise it takes over once every
-      // tab is closed. Not in `astro dev`: a cached shell would hide edits.
+      // Service worker (public/sw.js): keeps the whole build for offline use,
+      // but every page load is the current build (network first, #854). A new
+      // build takes over at once; a page opened before keeps its code and
+      // offers "reload" if that code is not part of the new build.
+      // Not in `astro dev`: a cached shell would hide edits.
       if ('serviceWorker' in navigator) {
         if (import.meta.env.DEV) {
           navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
         } else {
           const updateBanner = document.getElementById('update-banner');
-          let reloading = false;
-          const offerUpdate = (reg: ServiceWorkerRegistration) => {
-            // Without a controller this is the very first install — nothing to update from.
-            if (!reg.waiting || !navigator.serviceWorker.controller || !updateBanner) return;
+          navigator.serviceWorker.addEventListener('controllerchange', async () => {
+            if (!updateBanner || !(await pageOutdated())) return;
             updateBanner.hidden = false;
-            document.getElementById('update-reload')!.onclick = () => {
-              reloading = true;
-              reg.waiting?.postMessage('SKIP_WAITING');
-            };
-          };
-          navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) location.reload(); });
+            document.getElementById('update-reload')!.onclick = () => reloadFor('Neue Version (Neu laden geklickt)');
+          });
           navigator.serviceWorker.register('/sw.js').then(reg => {
-            offerUpdate(reg);
-            reg.addEventListener('updatefound', () => {
-              const next = reg.installing;
-              next?.addEventListener('statechange', () => { if (next.state === 'installed') offerUpdate(reg); });
-            });
             // An installed app can stay open for days: look for a new build when it comes back to the front.
             document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
           }).catch(() => {});
@@ -1172,7 +1178,7 @@ const fbItem = 'block w-full rounded-lg px-2 py-2 text-left hover:bg-stone-100 d
         const url = new URL(link.href, location.href);
         const norm = (p: string) => p.replace(/\/$/, '') || '/';
         if (norm(url.pathname) !== norm(location.pathname) || (url.hash && location.hash !== url.hash)) location.href = url.pathname + url.search + url.hash;
-        else if (!url.hash && location.hash === '#neu') { history.replaceState(null, '', location.pathname + location.search); location.reload(); }   // from a module's layout to the plain page
+        else if (!url.hash && location.hash === '#neu') { history.replaceState(null, '', location.pathname + location.search); reloadFor('Planer (alt) gewählt'); }   // from a module's layout to the plain page
         else navSame();
       });
       // Nav to the page you are on: a page can take that as "back to its own
@@ -1271,6 +1277,8 @@ const fbItem = 'block w-full rounded-lg px-2 py-2 text-left hover:bg-stone-100 d
       import { modeAllowed } from '../lib/features';
       import { applyFeatures, currentMode, featureOn, getAuth, isLoginMode, logout, onFeaturesChange, refreshAuth, refreshFeatureConfig, registerFeatures, setMode } from '../lib/ui-mode';
       import { hasExpertCode, loadExpertModule } from '../lib/expert-loader';
+      import { reloadFor } from '../lib/reload-log';
+      import { pageOutdated } from '../lib/build-check';
       import { pageApi, providePageApi } from '../lib/expert-api';
 
       const t = createT(layoutDict);
@@ -1400,26 +1408,16 @@ const fbItem = 'block w-full rounded-lg px-2 py-2 text-left hover:bg-stone-100 d
       // Only for people who logged in on this device (no extra request for everyone else).
       if (getAuth()) void refreshAuth();
 
-      /** The expert module did not load although logged in: most likely this
-       *  tab runs an older build whose /x/ chunks are gone. Take the waiting
-       *  new build (or look for one) and reload — once per session. */
+      /** The expert module did not load although logged in: if this tab runs an older build (its /x/
+       *  chunks may be gone), reload into the current one — once per session. A current page stays:
+       *  then the network failed, and a reload would only lose what is open. */
       function switchToNewBuild() {
         if (!('serviceWorker' in navigator)) return;
         try { if (sessionStorage.getItem('pdk-x-update')) return; sessionStorage.setItem('pdk-x-update', '1'); } catch { return; }
-        navigator.serviceWorker.getRegistration().then(reg => {
-          if (!reg) return;
-          const take = (w: ServiceWorker | null) => {
-            if (!w) return;
-            navigator.serviceWorker.addEventListener('controllerchange', () => location.reload());
-            w.postMessage('SKIP_WAITING');
-          };
-          if (reg.waiting) { take(reg.waiting); return; }
-          reg.addEventListener('updatefound', () => {
-            const next = reg.installing;
-            next?.addEventListener('statechange', () => { if (next.state === 'installed') take(reg.waiting); });
-          });
-          reg.update().catch(() => {});
-        }).catch(() => {});
+        const ifOutdated = async () => { if (await pageOutdated()) reloadFor('Neue Version geladen (Expert-Modul fehlte)'); };
+        navigator.serviceWorker.addEventListener('controllerchange', ifOutdated, { once: true });
+        void ifOutdated();
+        navigator.serviceWorker.getRegistration().then(reg => reg?.update()).catch(() => {});
       }
 
       // Module nav links of this page view, for header-boot.js on the next one. Links it painted that the module
@@ -1442,9 +1440,11 @@ const fbItem = 'block w-full rounded-lg px-2 py-2 text-left hover:bg-stone-100 d
 
       // Expert mode: load the private module (only in builds that contain
       // src/expert/; its chunks come from /x/, which needs the login cookie).
+      // Without the module nothing builds the planner's new layout: show the page (public/boot.js hid it).
+      const unhide = () => document.documentElement.classList.remove('pdk-layout-pending');
       if (hasExpertCode && isLoginMode(currentMode())) {
         loadExpertModule().then(async mod => {
-          if (!mod) { settleNav(); if (getAuth()) switchToNewBuild(); return; }
+          if (!mod) { unhide(); settleNav(); if (getAuth()) switchToNewBuild(); return; }
           registerFeatures(mod.features);
           await mod.mount({
             page: location.pathname.replace(/\/$/, '') || '/',
@@ -1454,8 +1454,8 @@ const fbItem = 'block w-full rounded-lg px-2 py-2 text-left hover:bg-stone-100 d
             pageApi,
           });
           setTimeout(settleNav, 5000);
-        }).catch(err => { settleNav(); console.warn('expert module failed', err); });
-      } else settleNav();
+        }).catch(err => { unhide(); settleNav(); console.warn('expert module failed', err); });
+      } else { unhide(); settleNav(); }
     </script>
   </body>
 </html>

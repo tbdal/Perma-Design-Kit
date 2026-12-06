@@ -132,7 +132,8 @@ try { performance.setResourceTimingBufferSize(3000); } catch (_) {}
 // /gartenplan/#neu (team and expert mode): the new layout is built by a module that loads
 // after the page, so the regular layout used to show first and then jump. Keep
 // the planner hidden until the module has set up its layout (it removes
-// `pdk-layout-pending`); a timeout lifts it if the module never comes.
+// `pdk-layout-pending`, Layout.astro does when the module fails); a timeout
+// lifts it if neither happens.
 (function () {
   try {
     // No fragment: the module makes the new layout the default unless "Planer (alt)" was chosen in this tab.
@@ -145,9 +146,11 @@ try { performance.setResourceTimingBufferSize(3000); } catch (_) {}
     var sheet = new CSSStyleSheet();
     // The menu item too (#623): the module's own one came after the first paint, so the old one flashed.
     // The header itself looks as on every other page, so it does not jump when switching pages.
+    // The plant search above the plan (#854): the module moves it into a box, shown before it took up the sky.
     var p = 'html.pdk-layout-pending ';
-    sheet.replaceSync(p + '#plan-list-view,' + p + '#plan-editor-view,' + p + 'a[data-nav="/gartenplan"]{visibility:hidden}');
+    sheet.replaceSync(p + '#plan-list-view,' + p + '#plan-editor-view,' + p + 'a[data-nav="/gartenplan"]{visibility:hidden}' + p + '#plan-search-hero{display:none}');
     document.adoptedStyleSheets = document.adoptedStyleSheets.concat([sheet]);
-    setTimeout(function () { root.classList.remove('pdk-layout-pending'); }, 4000);
+    // Only a safety net: a phone on a slow line needs longer than 4 s for the module (#854).
+    setTimeout(function () { root.classList.remove('pdk-layout-pending'); }, 15000);
   } catch (_) {}
 })();

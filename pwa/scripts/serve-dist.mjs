@@ -26,13 +26,14 @@ async function resolve(pathname) {
 }
 
 // For the update test (e2e/offline.e2e.ts): /__test/next-build?on=1 makes
-// /sw.js look like the one of a later deploy (another cache name) until ?on=0.
-let nextBuild = false;
+// /sw.js look like the one of a later deploy (another cache name) and marks
+// the pages (<html data-next-build>) until ?on=0; ?on=pages marks the pages only.
+let nextBuild = '';
 
 createServer(async (req, res) => {
   const { pathname, searchParams } = new URL(req.url ?? '/', 'http://localhost');
   if (pathname === '/__test/next-build') {
-    nextBuild = searchParams.get('on') === '1';
+    nextBuild = { 1: 'all', pages: 'pages' }[searchParams.get('on')] ?? '';
     res.writeHead(204); res.end();
     return;
   }
@@ -46,5 +47,7 @@ createServer(async (req, res) => {
   }
   res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-cache' });
   const body = await readFile(file);
-  res.end(nextBuild && pathname === '/sw.js' ? body.toString().replace(/pgd-[0-9a-f]{12}/, 'pgd-nextbuild000') : body);
+  if (nextBuild === 'all' && pathname === '/sw.js') res.end(body.toString().replace(/pgd-[0-9a-f]{12}/, 'pgd-nextbuild000'));
+  else if (nextBuild && file.endsWith('.html')) res.end(body.toString().replace('<html', '<html data-next-build'));
+  else res.end(body);
 }).listen(port, '127.0.0.1', () => console.log(`serving dist/ on http://127.0.0.1:${port}`));

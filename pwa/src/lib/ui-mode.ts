@@ -8,6 +8,7 @@ import {
   type FeatureConfig, type FeatureDef, type Role, type UiMode,
 } from './features';
 import { setGrowthByForm } from './growth-model';
+import { reloadFor } from './reload-log';
 
 export interface AuthInfo { name: string; role: Role }
 
@@ -96,7 +97,7 @@ export function setMode(mode: UiMode): void {
   const before = currentMode();
   try { localStorage.setItem(MODE_KEY, mode); } catch { /* ignore */ }
   const after = currentMode();
-  if (isLoginMode(before) || isLoginMode(after)) location.reload();
+  if (isLoginMode(before) || isLoginMode(after)) reloadFor('Modus gewechselt');
   else applyFeatures();
 }
 
@@ -118,7 +119,7 @@ function setAuth(next: AuthInfo | null): void {
   if (changed) {
     // Logged out elsewhere, session expired or role changed while in a login mode: reload into what is allowed.
     const was = effectiveMode(chosenMode(), before?.role ?? null);
-    if (isLoginMode(was) !== isLoginMode(currentMode())) location.reload();
+    if (isLoginMode(was) !== isLoginMode(currentMode())) reloadFor('Anmeldung geändert');
     else applyFeatures();
   }
 }
@@ -177,7 +178,7 @@ export async function logout(): Promise<void> {
   writeJson(AUTH_KEY, null);
   await dropPrivateCache();
   if (isLoginMode(chosenMode())) { try { localStorage.setItem(MODE_KEY, 'classic'); } catch { /* ignore */ } }
-  location.reload();
+  reloadFor('Abgemeldet');
 }
 
 /** Removes /x/ (private chunks) from the service worker caches. */

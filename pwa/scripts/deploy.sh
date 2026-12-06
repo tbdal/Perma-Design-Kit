@@ -152,20 +152,22 @@ else
 fi
 flock -u 9
 
-# /x/ (private chunks) keeps the files of earlier builds: a tab still running
-# the previous build (the service worker holds it until "Neu laden") would
-# otherwise get a 404 for its chunks and lose the whole expert module. Its
-# public chunks are in the worker's cache; /x/ never is. Old ones go after 30 days.
+# /x/ (private chunks) and /_astro/ (public ones) keep the files of earlier
+# builds: a tab still running the previous build (the new service worker takes
+# over at once and drops the old shell, #854) would otherwise get a 404 for
+# the chunks it loads lazily (3D, dialogs, the whole expert module). Old ones
+# go after 30 days.
 # Dev: the tab icon in the fuchsia of the dev band, so dev and live tabs are told apart at a glance.
 if [[ $TARGET == dev ]]; then
   sed -i 's/fill="#166534"/fill="#a21caf"/' dist/favicon.svg
 fi
 mkdir -p "$WEBROOT"
-rsync -a --delete --exclude '/x/' dist/ "$WEBROOT/"
-if [[ -d dist/x ]]; then
-  rsync -a dist/x/ "$WEBROOT/x/"
-  find "$WEBROOT/x" -type f -mtime +30 -delete
-fi
+rsync -a --delete --exclude '/x/' --exclude '/_astro/' dist/ "$WEBROOT/"
+for d in x _astro; do
+  [[ -d dist/$d ]] || continue
+  rsync -a "dist/$d/" "$WEBROOT/$d/"
+  find "$WEBROOT/$d" -type f -mtime +30 -delete
+done
 chown -R www-data:www-data "$WEBROOT"
 
 # The plant proxy also serves the expert login and the private /api/x/ routes

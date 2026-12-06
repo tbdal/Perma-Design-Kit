@@ -1,6 +1,8 @@
 // App shell: the whole build (pages, scripts, styles, fonts, data files) is
-// stored when the service worker installs and served from there afterwards,
-// so the app opens offline and on a bad connection exactly as it was built.
+// stored when the service worker installs, so the app opens offline. Online a
+// page always comes from the network (the current build, never an old copy);
+// only hashed files (/_astro/), which never change under their name, are served
+// from the store first.
 // scripts/version-sw.mjs fills in both constants after `astro build`: a cache
 // name derived from the build, the list of its files (without /x/) and the
 // files over 1 MB. In `astro dev` the worker is not registered at all.
@@ -48,12 +50,13 @@ async function storeLarge() {
 
 self.addEventListener('install', (event) => {
   event.waitUntil(Promise.all([storeShell(), storeLarge()]));
-  // No skipWaiting(): open tabs keep the shell they were loaded with (their
-  // lazy-loaded chunks no longer exist on the server after a deploy). The
-  // page offers "reload" and then sends SKIP_WAITING; without that the new
-  // version takes over once every tab is closed.
+  // Takes over at once, so the next page load is the new build. Open tabs keep
+  // running the code they loaded and show "reload" (Layout.astro); the chunks
+  // they may still load lazily stay on the server for 30 days (deploy.sh).
+  self.skipWaiting();
 });
 
+// Pages of earlier builds still ask for it.
 self.addEventListener('message', (event) => {
   if (event.data === 'SKIP_WAITING') self.skipWaiting();
 });
@@ -78,22 +81,40 @@ async function fromShell(request) {
     || (url.pathname.endsWith('/') ? undefined : await cache.match(url.pathname + '/'));
 }
 
+/** How long a page waits for the network before the stored copy is taken instead. */
+const NETWORK_WAIT_MS = 4000;
+
+async function stored(request) {
+  return (await fromShell(request)) || (await caches.match(request));
+}
+
 async function respond(request) {
-  const cached = await fromShell(request);
-  if (cached) return cached;
-  // Not part of the shell: network first, last good copy as offline fallback.
-  // Only successful same-origin responses are kept — an error page must never
-  // replace a good copy.
-  try {
-    const response = await fetch(request);
-    if (response.ok && response.type === 'basic') {
+  // Hashed build files never change under their name: the stored one is the right one.
+  if (new URL(request.url).pathname.startsWith('/_astro/')) {
+    const cached = await stored(request);
+    if (cached) return cached;
+  }
+  // Everything else (pages, boot scripts, data files): network first, so a page
+  // is always the current build; the stored copy only offline, on a server
+  // error or when the network takes too long. Only successful same-origin
+  // responses outside the shell are kept — an error page must never replace a
+  // good copy, and a newer build's file must not mix into this shell.
+  const network = fetch(request).then(async (response) => {
+    if (response.ok && response.type === 'basic' && !(await fromShell(request))) {
       const clone = response.clone();
       caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, clone)).catch(() => {});
     }
     return response;
-  } catch {
-    return (await caches.match(request)) || Response.error();
-  }
+  });
+  const first = await Promise.race([
+    network.catch(() => null),
+    new Promise((resolve) => setTimeout(resolve, NETWORK_WAIT_MS, null)),
+  ]);
+  if (first && first.status < 500) return first;
+  const cached = await stored(request);
+  if (cached) return cached;
+  // Nothing stored: the network's answer after all, however late or bad.
+  return first || network.catch(() => Response.error());
 }
 
 async function plantImage(request) {

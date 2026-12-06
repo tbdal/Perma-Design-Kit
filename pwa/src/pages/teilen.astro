@@ -54,6 +54,7 @@ import Layout from '../layouts/Layout.astro';
     // Receiving end of "Projekt als Link teilen" (src/lib/share.ts): decode the
     // #fragment, show what's inside, import on request. The fragment is
     // removed after importing so a reload can't import twice.
+    import { reloadFor } from '../lib/reload-log';
     import { applyStaticI18n, createT } from '../lib/i18n/core';
     import { teilenDict } from '../lib/i18n/dict-teilen';
     import { decodeShare, mergeShared, shareDataFromHash } from '../lib/share';
@@ -215,7 +216,7 @@ import Layout from '../layouts/Layout.astro';
 
     // A second link pasted into this tab only changes the #fragment, which
     // doesn't reload the page — do it explicitly so the new project shows.
-    window.addEventListener('hashchange', () => { if (shareDataFromHash(location.hash)) location.reload(); });
+    window.addEventListener('hashchange', () => { if (shareDataFromHash(location.hash)) reloadFor('Neuer Teilen-Link'); });
 
     main();
   </script>
