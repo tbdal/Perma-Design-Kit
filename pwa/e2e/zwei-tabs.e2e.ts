@@ -16,7 +16,12 @@ test('two tabs: the older one does not overwrite the newer save and says so in r
   await openPlan(page, 'zwei');
   const other = await context.newPage();
   await stubNetwork(other);
-  await openPlan(other, 'zwei');
+  // the second tab may reopen the last plan by itself (same localStorage)
+  await other.goto('/gartenplan');
+  const card = other.locator('[data-plan-id="zwei"]');
+  await other.waitForFunction(() => !document.getElementById('phase-b')!.classList.contains('hidden') || !!document.querySelector<HTMLElement>('[data-plan-id="zwei"]')?.checkVisibility());
+  if (await card.isVisible()) await card.click();
+  await expect(other.locator('#phase-b')).not.toHaveClass(/hidden/);
   await years(other, 12);
   await expect.poll(() => stored(page)).toBe(12);
   await years(page, 30);
