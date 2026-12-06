@@ -332,6 +332,7 @@ export const gartenplanDict: Dict = {
   measureArea: { de: 'Fläche {area} m² · Umfang {perim}', en: 'Area {area} m² · perimeter {perim}' },
   mapBuildings: { de: 'Gebäude', en: 'Buildings' },
   mapBuildingsTitle: { de: 'Gebäude aus OpenStreetMap: in 3D und als Schattenwerfer für Besonnung und Hinweise', en: 'Buildings from OpenStreetMap: in 3D and casting shade for the sunlight map and hints' },
+  view3dFailed: { de: '3D-Ansicht nicht möglich: Der Browser stellt gerade keine 3D-Grafik (WebGL) bereit. Neu laden oder einen anderen Browser versuchen.', en: '3D view not possible: the browser currently offers no 3D graphics (WebGL). Reload or try another browser.' },
   buildingsUnavailable: { de: 'Gebäude (OpenStreetMap) gerade nicht abrufbar', en: 'Buildings (OpenStreetMap) currently unavailable' },
   snapshotBtn: { de: '📷 Bild', en: '📷 Image' },
   wait3d: { de: '3D wird aufgebaut …', en: 'Building the 3D view …' },

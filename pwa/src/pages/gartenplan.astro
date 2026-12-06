@@ -1314,7 +1314,7 @@ import Layout from '../layouts/Layout.astro';
   // Strg+O: every plan opens (an open one is closed first, as with "back").
   const tLayout = createT(layoutDict);
   registerCommands(() => plans.map(p => ({
-    label: p.name || p.id, group: tLayout('cmdkGPlan'), run: () => { if (editing?.id === p.id) return; if (editing) closeEditor(); openEditor(p.id); },
+    label: p.name || p.id, group: tLayout('cmdkGPlan'), run: () => { if (editing?.id === p.id) return; if (editing) { keepNewPlan(); closeEditor(); } openEditor(p.id); },
   })));
 
   function closeEditor() {
@@ -1323,6 +1323,7 @@ import Layout from '../layouts/Layout.astro';
     finishPick(null);
     saveViewState();
     stopSunPlay();
+    if (gpsWatch != null) stopGps(); // else the GPS kept running (battery) and placed the next plan's position from this one's box
     destroyMapDrawer();
     endAreaDraw();
     setBoundaryEdit(false);
@@ -1336,10 +1337,14 @@ import Layout from '../layouts/Layout.astro';
     notifyPlanChange();
   }
 
-  /** Back to the list by button or key: a plan made just now is only in the database so far, and the tiles show old names and counts. */
-  function leaveEditor() {
+  /** A plan made just now is only in the database so far: into the list before it is closed (back, Strg+O, a module opening another). */
+  function keepNewPlan() {
     const plan = editing;
     if (plan && !readOnly && plan.boundary.length && !plans.some(p => p.id === plan.id)) plans.push(plan);
+  }
+  /** Back to the list by button or key: a plan made just now is only in the database so far, and the tiles show old names and counts. */
+  function leaveEditor() {
+    keepNewPlan();
     closeEditor();
     renderList();
     window.scrollTo({ top: 0 });
@@ -1901,11 +1906,18 @@ import Layout from '../layouts/Layout.astro';
     wait3d.hidden = false;
     build3dPending = true;
     let createGardenPlan3DView: typeof import('../lib/gartenplan-3d').createGardenPlan3DView;
+    // No 3D (no WebGL, chunk not loadable): back to 2D with a word, instead of an empty canvas under the wait sign.
+    const fail3d = (err: unknown) => {
+      console.warn('3D view failed', err);
+      view3d?.dispose(); view3d = null;
+      btnView2d.click();
+      showToast(t('view3dFailed'));
+    };
     try {
       ({ createGardenPlan3DView } = await import('../lib/gartenplan-3d'));
       // Let the wait animation paint before the (on phones several seconds long) build of the scene.
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    } finally { build3dPending = false; }
+    } catch (err) { fail3d(err); return; } finally { build3dPending = false; }
     if (!editing || plan3dContainer.hidden) { wait3d.hidden = true; return; } // left the plan or back to 2D meanwhile
     // Perspective carries over: rebuilds keep the live camera; coming from 2D
     // we restore the last 3D camera if 2D wasn't moved, else look straight
@@ -1921,7 +1933,9 @@ import Layout from '../layouts/Layout.astro';
     const from2d = !view3d; // not a rebuild of an open 3D view
     if (from2d) view2dAtEnter3d = { ...planView };
     view3d?.dispose();
+    view3d = null;
     const geo = editing.geo;
+    try {
     view3d = createGardenPlan3DView(plan3dContainer, editing, plantsById, {
       onGroundTap(xM, yM) {
         if (!editing || !armedPlantId) return;
@@ -1974,6 +1988,7 @@ import Layout from '../layouts/Layout.astro';
       treeOpacity,
       selectedAreaId,
     });
+    } catch (err) { fail3d(err); return; }
     const built = view3d;
     void built.firstFrame.then(() => { if (view3d === built) wait3d.hidden = true; });
     if (from2d) camera3dAtEnter = view3d.getCameraState();
@@ -3811,7 +3826,8 @@ import Layout from '../layouts/Layout.astro';
   // Esc twice in quick succession: out of the plan, back to the project list (like Alt + the menu number).
   let lastEscAt = 0;
   document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape' || e.repeat) return;
+    // only keys pressed by a person: modules end their picks with a synthetic Esc, which must not count as the second one
+    if (e.key !== 'Escape' || e.repeat || !e.isTrusted) return;
     const typing = !!(e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable]');
     const now = Date.now();
     const twice = !typing && editing && !phaseB.classList.contains('hidden') && now - lastEscAt < 450 && !document.querySelector('dialog[open]');
@@ -4318,6 +4334,7 @@ import Layout from '../layouts/Layout.astro';
     } catch {
       if (terrainKey !== key) return;
       doneLoading();
+      terrainKey = ''; // opening the plan or a layer switch tries again (a network hiccup must not last the session)
       terrain = null;
       terrainInfo.textContent = t('terrainUnavailable');
       terrainInfo.dataset.failed = '1';
@@ -6308,7 +6325,7 @@ import Layout from '../layouts/Layout.astro';
     },
     openPlan(id) {
       if (!plans.some(p => p.id === id)) return false;
-      if (editing) closeEditor();
+      if (editing) { keepNewPlan(); closeEditor(); }
       openEditor(id);
       return true;
     },

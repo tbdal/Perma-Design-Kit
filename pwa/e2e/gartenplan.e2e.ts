@@ -107,6 +107,24 @@ test('3D einfach: light 3D view, remembered per device, 3D switches back', async
   void errors;
 });
 
+test('no WebGL: 3D goes back to 2D with a word instead of an empty canvas', async ({ page, errors }) => {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      return /webgl/.test(type) ? null : (get as (...a: unknown[]) => unknown).call(this, type, ...rest);
+    } as typeof get;
+  });
+  await stubNetwork(page);
+  await seedNeighbourPlan(page);
+  await openPlan(page, 'np');
+  await page.click('#btn-view-3d');
+  await expect(page.locator('#plan-3d-wait')).toBeHidden();
+  await expect(page.locator('#plan-svg')).toBeVisible();
+  await expect(page.locator('#btn-view-2d')).toHaveClass(/shadow-sm/);
+  await expect(page.getByText('3D-Ansicht nicht möglich')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('care calendar downloads as iCal', async ({ page, errors }) => {
   await stubNetwork(page);
   await seedNeighbourPlan(page);

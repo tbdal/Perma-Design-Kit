@@ -58,7 +58,6 @@ test('a page load is always the current build; an open page of an older one offe
   await stubNetwork(page);
   await page.goto('/');
   await shellReady(page);
-  const before = await page.evaluate(() => caches.keys());
   await expect(page.locator('#update-banner')).toBeHidden();
 
   // The next deploy (scripts/serve-dist.mjs), its pages first: the worker of the old build is still in
