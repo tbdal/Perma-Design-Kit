@@ -351,6 +351,22 @@ describe('auto-sync (registered target)', () => {
     } finally { AUTO_SYNC_RETRY_MS.splice(0, 2, ...waits); }
   });
 
+  it('retries an aborted request (short offline while the tab hides)', async () => {
+    const waits = AUTO_SYNC_RETRY_MS.splice(0, AUTO_SYNC_RETRY_MS.length, 0, 0);
+    try {
+      const t = target();
+      let fails = 1;
+      registerSyncTarget({
+        id: 'extra', label: 'Extra-Speicher', enabled: () => true,
+        remoteExportedAt: async () => t.remote?.exportedAt ?? null,
+        push: async (b) => { if (fails-- > 0) throw new DOMException('The operation was aborted', 'AbortError'); t.pushes++; t.remote = b; },
+      });
+      expect(await autoSyncIfConfigured()).toEqual({ ok: true, provider: 'extra' });
+      expect(t.pushes).toBe(1);
+      expect(getSyncProblem()).toBeNull();
+    } finally { AUTO_SYNC_RETRY_MS.splice(0, 2, ...waits); }
+  });
+
   it('a foreign stamp with the same content is no conflict (#607)', async () => {
     const t = target();
     const same = vi.fn(async () => true);

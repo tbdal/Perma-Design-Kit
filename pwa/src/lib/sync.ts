@@ -416,8 +416,8 @@ export function syncProviderLabel(provider: string | null): string {
   return targets.find(t => t.id === provider)?.label ?? '';
 }
 
-/** Server busy or restarting (500, 502–504, 429) or the connection dropped: worth another try before warning. */
-const isTransient = (e: unknown) => e instanceof TypeError || /^HTTP (50[0234]|429)\b/.test((e as Error)?.message ?? '');
+/** Server busy or restarting (500, 502–504, 429), the connection dropped or the request was aborted: worth another try before warning. */
+const isTransient = (e: unknown) => e instanceof TypeError || (e as Error)?.name === 'AbortError' || /^HTTP (50[0234]|429)\b/.test((e as Error)?.message ?? '');
 /** Waits before the 2nd and 3rd try; exported for the tests. */
 export const AUTO_SYNC_RETRY_MS = [2000, 6000];
 
