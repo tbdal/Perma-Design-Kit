@@ -333,11 +333,13 @@ function worldPerPx(renderer: THREE.WebGLRenderer, camera: THREE.Camera, obj: TH
 function buildAreaObject(area: GardenPlanArea, index: number, selected: boolean, labelH: number, ground: GroundFn = FLAT, cellM = 1e9, extraLift = 0): THREE.Group {
   const group = new THREE.Group();
   group.userData.areaId = area.id;
-  const y = 0.07 + index * 0.02 + extraLift;
+  // only four height steps: with dozens of areas the last one floated over a metre high (Werkstatt #951); polygonOffset keeps them apart
+  const step = index % 4;
+  const y = 0.05 + step * 0.01 + extraLift;
   const geom = drapedPolygon(area.points, ground, y, cellM);
   const fill = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({
     color: area.color, transparent: true, opacity: selected ? 0.65 : 0.5, side: THREE.DoubleSide, depthWrite: false, roughness: 1,
-    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 * (index + 2),
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 * (step + 2),
   }));
   fill.receiveShadow = true;
   fill.userData.areaId = area.id;
