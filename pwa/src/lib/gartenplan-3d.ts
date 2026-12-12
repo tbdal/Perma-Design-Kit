@@ -8,6 +8,7 @@ import { pointInPolygon } from './gartenplan-geometry';
 import { polygonCentroid } from './gartenplan-render';
 import { enuToPlan, tilesForRect, lodTilesForRect, metersPerPixel, planToLatLon, type PlanTile } from './gartenplan-geo';
 import { OSM_TILES, sourceForGeo, tileUrl, fallbackTileUrl } from './gartenplan-background';
+import { isBlankTile, refreshBlankTile } from './blank-tile';
 import { browserTimeZone, wallClock, zonedDate } from './plan-time';
 import { sunPosition, sunDirectionEnu } from './sun-position';
 import { sampleGrid, gridRange, terrainTiles, type ElevationGrid } from './terrain';
@@ -796,7 +797,12 @@ export function createGardenPlan3DView(
       // A tile that fails once is tried again (twice, a little later) before the coarse picture takes its place — a busy
       // moment of the service or of our cache must not leave a blurry patch on the ground — and the sharp one is fetched
       // once more later and swapped in if it works by then.
-      const attempt = (left: number) => loadTile(entry, url, tex => onTex(tex, 'sharp'), () => {
+      // A blank aerial tile (#957): fetched once more past the caches, the new picture replaces it.
+      const sharp = (tex: THREE.Texture) => {
+        onTex(tex, 'sharp');
+        if (isBlankTile(tex.image as CanvasImageSource)) void refreshBlankTile(url).then(u => { if (u && entry.alive) loadTile(entry, u, t => onTex(t, 'sharp'), () => {}); });
+      };
+      const attempt = (left: number) => loadTile(entry, url, sharp, () => {
         if (left > 0 && entry.alive) { setTimeout(() => attempt(left - 1), left === 2 ? 600 : 1800); return; }
         if (!fb) { fail(); return; }
         opts.onTileFallback?.();

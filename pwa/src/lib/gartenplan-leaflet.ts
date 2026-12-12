@@ -1,6 +1,7 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { OSM_TILES, S2_TILES, orthoTiles, tileUrl, fallbackTileUrl, FALLBACK_ATTRIBUTION, type TileSource } from './gartenplan-background';
+import { OSM_TILES, S2_TILES, orthoTiles, tileUrl, fallbackTileUrl, FALLBACK_ATTRIBUTION, type TileSource } from './gartenplan-background'
+import { isBlankTile, refreshBlankTile } from './blank-tile';
 import { orthoFor } from './ortho-sources';
 import type { Lang } from './i18n/core';
 import { boxesFor, endpoint, isUsable, parseRings, MIN_ZOOM, type SurrKind } from './map-surroundings';
@@ -36,6 +37,11 @@ export function sourceLayer(src: TileSource, opts: L.TileLayerOptions = {}): L.T
     img.dataset.fallback = '1';
     img.src = fb;
     if (!credited) { credited = true; (layer as any)._map?.attributionControl?.addAttribution(FALLBACK_ATTRIBUTION); }
+  });
+  // A blank aerial tile (#957): fetched once more past the caches, swapped in when the new one has a picture.
+  layer.on('tileload', (e: L.TileEvent) => {
+    const img = e.tile as HTMLImageElement, src = img.src;
+    if (!img.dataset.fallback && new URL(src, location.href).pathname.startsWith('/geo/ortho/') && isBlankTile(img)) void refreshBlankTile(src).then(u => { if (u && img.src === src) img.src = u; });
   });
   return layer;
 }

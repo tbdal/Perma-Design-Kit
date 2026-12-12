@@ -677,6 +677,7 @@ import Layout from '../layouts/Layout.astro';
   import { planFromLatLngPolygon, planToLatLon, planToEnu } from '../lib/gartenplan-geo';
   import type { MapDrawer } from '../lib/gartenplan-mapdraw';
   import { basemapSvg, basemapAttribution, sourceForGeo, FALLBACK_ATTRIBUTION, basemapSvgInline, setExtraTiles } from '../lib/gartenplan-background';
+  import { isBlankTile, refreshBlankTile } from '../lib/blank-tile';
   import { growPlanToFit, MAX_PLAN_M } from '../lib/gartenplan-extent';
   import type { PlanRect } from '../lib/gartenplan-geo';
   import { compassLabel, sunPosition } from '../lib/sun-position';
@@ -1435,6 +1436,9 @@ import Layout from '../layouts/Layout.astro';
     if (img?.tagName !== 'image') return;
     img.dataset.tile = 'ok';
     showTileProgress();
+    // A blank aerial tile (#957) is fetched once more past the caches and swapped in when the new one has a picture.
+    const href = img.getAttribute('href') ?? '';
+    if (href.startsWith('/geo/ortho/') && isBlankTile(img)) void refreshBlankTile(href).then(u => { if (u && img.isConnected && img.getAttribute('href') === href) img.setAttribute('href', u); });
   }, true);
   planSvg.addEventListener('error', e => {
     const img = e.target as SVGImageElement;
