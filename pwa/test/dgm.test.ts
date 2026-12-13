@@ -48,6 +48,9 @@ describe('DGM sources', () => {
     expect(u).toContain('SCALESIZE=E(100),N(100)');
     const bw = DGM_SOURCES.find(d => d.id === 'bw')!;
     expect(coverageUrl(bw, { minX: 0, minY: 0, maxX: 1, maxY: 1 }, 1, 1)).not.toContain('SCALESIZE');
+    // BW only scales by a factor (#994): 2 km at 640 px, a small box unscaled
+    expect(coverageUrl(bw, { minX: 0, minY: 0, maxX: 2000, maxY: 1000 }, 640, 320)).toContain('&SCALEFACTOR=0.3200');
+    expect(coverageUrl(bw, { minX: 0, minY: 0, maxX: 100, maxY: 100 }, 100, 100)).not.toContain('SCALEFACTOR');
     const nl = DGM_SOURCES.find(d => d.id === 'nl')!;
     expect(toNative(nl, 52.36, 4.9)).toEqual({ x: 4.9, y: 52.36 });
     expect(coverageUrl(nl, { minX: 4.9, minY: 52.36, maxX: 4.91, maxY: 52.37 }, 10, 10)).toContain('OUTPUTCRS=');

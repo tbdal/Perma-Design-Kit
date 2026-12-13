@@ -26,7 +26,7 @@ export interface DgmSource {
   wmsLayer?: string;             // a WMS GetMap (float32 GeoTIFF) instead of a WCS GetCoverage
   crs: 25832 | 25833 | 4326;
   axes: [string, string];        // subset axis names (x/E/Long, y/N/Lat)
-  scaling: boolean;              // supports SCALESIZE
+  scaling: boolean | 'factor';   // supports SCALESIZE ('factor': only SCALEFACTOR, one factor for both axes)
   resolutionM: number;
   attributionHtml: string;       // {YEAR} = year of retrieval
   coverage: string;              // id in ORTHO_SOURCES whose outline is used
@@ -49,7 +49,7 @@ export const DGM_SOURCES: DgmSource[] = [
     attributionHtml: `Gelände: © ${A('https://www.bezreg-koeln.nrw.de/geobasis-nrw', 'Geobasis NRW')}, ${DLZERO}`, coverage: 'nw' },
   { id: 'bb', region: { de: 'Brandenburg/Berlin', en: 'Brandenburg/Berlin' }, url: 'https://isk.geobasis-bb.de/ows/dgm_wcs', coverageId: 'bb_dgm', crs: 25833, axes: ['x', 'y'], scaling: true, resolutionM: 1,
     attributionHtml: `Gelände: © GeoBasis-DE/LGB, ${DLBY}`, coverage: 'bb' },
-  { id: 'bw', region: { de: 'Baden-Württemberg', en: 'Baden-Württemberg' }, url: 'https://owsproxy.lgl-bw.de/owsproxy/wcs/WCS_INSP_BW_Hoehe_Coverage_DGM1', coverageId: 'EL.ElevationGridCoverage', crs: 25832, axes: ['E', 'N'], scaling: false, resolutionM: 1,
+  { id: 'bw', region: { de: 'Baden-Württemberg', en: 'Baden-Württemberg' }, url: 'https://owsproxy.lgl-bw.de/owsproxy/wcs/WCS_INSP_BW_Hoehe_Coverage_DGM1', coverageId: 'EL.ElevationGridCoverage', crs: 25832, axes: ['E', 'N'], scaling: 'factor', resolutionM: 1,
     attributionHtml: `Gelände: © ${A('https://www.lgl-bw.de', 'LGL-BW')} ({YEAR}), ${DLBY}`, coverage: 'bw' },
   { id: 'he', region: { de: 'Hessen', en: 'Hesse' }, url: 'https://inspire-hessen.de/raster/dgm1/ows', coverageId: 'he_dgm1', crs: 25832, axes: ['E', 'N'], scaling: true, resolutionM: 1,
     attributionHtml: `Gelände: © ${A('https://hvbg.hessen.de', 'HVBG')}, ${DLZERO}`, coverage: 'he' },
@@ -102,7 +102,12 @@ export function coverageUrl(d: DgmSource, b: { minX: number; minY: number; maxX:
     + `&SUBSET=${d.axes[0]}(${f(b.minX)},${f(b.maxX)})&SUBSET=${d.axes[1]}(${f(b.minY)},${f(b.maxY)})`
     + `&SUBSETTINGCRS=http://www.opengis.net/def/crs/EPSG/0/${d.crs}`;
   if (d.crs === 4326) u += `&OUTPUTCRS=http://www.opengis.net/def/crs/EPSG/0/4326`;
-  if (d.scaling) u += `&SCALESIZE=${d.axes[0]}(${w}),${d.axes[1]}(${h})`;
+  if (d.scaling === 'factor') {
+    // without SCALESIZE (BW): one factor that brings the longer side down to its pixels; unscaled 1 m data was refused
+    // above 700 m, i.e. for nearly every plan with its surroundings (#994)
+    const k = Math.min(1, Math.max(w, h) / (Math.max(b.maxX - b.minX, b.maxY - b.minY) / d.resolutionM));
+    if (k < 1) u += `&SCALEFACTOR=${k.toFixed(4)}`;
+  } else if (d.scaling) u += `&SCALESIZE=${d.axes[0]}(${w}),${d.axes[1]}(${h})`;
   return u;
 }
 
