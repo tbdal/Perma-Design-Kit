@@ -600,6 +600,16 @@ export function createGardenPlan3DView(
     return ground(x, z) * w + coarse * (1 - w);
   }
   let lowestY = groundMin;
+  /** Whether a map tile (east/south frame of the tile group) covers part of the plan, where the lawn lies under it. */
+  function overPlan(q: { eM: number; sM: number; sizeM: number }): boolean {
+    const th = (geo?.rotationDeg ?? 0) * Math.PI / 180, ct = Math.cos(th), st = Math.sin(th);
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const [lx, lz] of [[q.eM, q.sM], [q.eM + q.sizeM, q.sM], [q.eM, q.sM + q.sizeM], [q.eM + q.sizeM, q.sM + q.sizeM]]) {
+      const px = lx * ct + lz * st, pz = -lx * st + lz * ct;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); z0 = Math.min(z0, pz); z1 = Math.max(z1, pz);
+    }
+    return x1 > 0 && x0 < plan.areaWidthM && z1 > 0 && z0 < plan.areaHeightM;
+  }
 
   // One entry per ground tile, so a refresh keeps the tiles that are still
   // wanted (already loaded, no flicker) and only fetches the new ones.
@@ -724,8 +734,11 @@ export function createGardenPlan3DView(
       // On terrain a ring of extra vertices hangs from the edge as a skirt: where a fine tile meets a coarser one
       // their edges follow the ground differently, and the gap would show the sky.
       // See-through map: no skirt and no overlap, both would show through the tiles as edges and lines (Werkstatt #496).
-      const ring = terrain && !seeThrough ? 1 : 0, n = seg + 2 * ring;
-      const side = seeThrough ? q.sizeM : q.sizeM * 1.002;
+      // See-through only where the lawn lies under the map (the plan): elsewhere there is nothing but the flat meadow, on
+      // slopes far above or below it, or the sky – the ground looked smeared, with houses floating on a pale haze (#993, #996).
+      const thru = seeThrough && overPlan(q);
+      const ring = terrain && !thru ? 1 : 0, n = seg + 2 * ring;
+      const side = thru ? q.sizeM : q.sizeM * 1.002;
       const g = new THREE.PlaneGeometry(side, side, n, n);
       g.rotateX(-Math.PI / 2);
       const mx = q.eM + q.sizeM / 2, mz = q.sM + q.sizeM / 2;
@@ -746,6 +759,8 @@ export function createGardenPlan3DView(
           return planToLatLon({ xM: lx * ct + lz * st, yM: -lx * st + lz * ct }, geo);
         }));
         const lerp = (k: 'lat' | 'lon', fx: number, fz: number) => (ll[0][k] * (1 - fx) + ll[1][k] * fx) * (1 - fz) + (ll[2][k] * (1 - fx) + ll[3][k] * fx) * fz;
+        // see-through tile: only over the plan (the lawn), opaque around it – per vertex, a tile half over the plan stays whole
+        const rgba = thru ? new Float32Array(pos.count * 4).fill(1) : null;
         for (let i = 0; i < pos.count; i++) {
           const lx = pos.getX(i) + mx, lz = pos.getZ(i) + mz;
           const px = lx * ct + lz * st, pz = -lx * st + lz * ct;
@@ -753,7 +768,9 @@ export function createGardenPlan3DView(
           const y = tz >= 0 ? groundWide(px, pz, tz, { lat: lerp('lat', fx, fz), lon: lerp('lon', fx, fz) }) : ground(px, pz);
           pos.setY(i, y);
           if (y < lowestY) lowestY = y;
+          if (rgba && px >= 0 && px <= plan.areaWidthM && pz >= 0 && pz <= plan.areaHeightM) rgba[i * 4 + 3] = mapOpacity;
         }
+        if (rgba) g.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
         // Normals while the skirt still lies flat at the edge (its faces have no area then), then let it hang.
         g.computeVertexNormals();
         const nrm = g.attributes.normal as THREE.BufferAttribute, skirt = 1 + step / 2;
@@ -765,7 +782,7 @@ export function createGardenPlan3DView(
         }
       }
       const mat = new THREE.MeshStandardMaterial({ roughness: 1, color: tileSrc ? 0xffffff : 0xb5c98f });
-      if (tileSrc && seeThrough) { mat.transparent = true; mat.opacity = mapOpacity; }
+      if (tileSrc && thru) { mat.transparent = true; if (g.getAttribute('color')) mat.vertexColors = true; else mat.opacity = mapOpacity; }
       const mesh = new THREE.Mesh(g, mat);
       mesh.position.set(mx, 0, mz);
       mesh.receiveShadow = true;
