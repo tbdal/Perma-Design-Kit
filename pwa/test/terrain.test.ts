@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { terrariumElevation, sampleGrid, slopeInfo, contourSegments, joinSegments, contourInterval, type ElevationGrid, gridRange, gridLayout, terrainTileRange } from '../src/lib/terrain';
+import { terrariumElevation, sampleGrid, slopeInfo, contourSegments, joinSegments, contourInterval, type ElevationGrid, gridRange, gridLayout, cropGrid, terrainTileRange } from '../src/lib/terrain';
 
 /** 21 × 21 grid, 1 m cells, a plane rising 0.1 m per metre towards +x (east). */
 function plane(ax: number, by: number, base = 500): ElevationGrid {
@@ -83,5 +83,23 @@ describe('gridLayout', () => {
     expect(small.z).toBe(15);
     expect(big.z).toBeLessThan(15);
     for (const r of [small, big]) expect((r.tx1 - r.tx0 + 1) * (r.ty1 - r.ty0 + 1)).toBeLessThanOrEqual(16);
+  });
+});
+
+describe('cropGrid (#1010)', () => {
+  // 101 × 101 cells of 10 m from (-500, -500): a slope of 1 m per 10 m eastwards, 100 m across the whole grid
+  const nx = 101, heights = new Float32Array(nx * nx).map((_, k) => (k % nx));
+  const g: ElevationGrid = { minX: -500, minY: -500, cellM: 10, nx, ny: nx, heights, sources: [] };
+  it('keeps only the cells around a box, with their positions', () => {
+    const c = cropGrid(g, -25, -25, 25, 25);
+    expect([c.minX, c.minY, c.nx, c.ny]).toEqual([-30, -30, 7, 7]);
+    expect(c.heights[0]).toBe(47); // column of x = -30
+    expect(gridRange(c)).toEqual({ min: 47, max: 53 });
+  });
+  it('lets a fine spacing fit near the plan that the whole terrain would refuse', () => {
+    expect(Math.max(0.5, (gridRange(g).max - gridRange(g).min) / 150)).toBeGreaterThan(0.5);
+    const near = cropGrid(g, -25, -25, 25, 25), r = gridRange(near);
+    expect(Math.max(0.5, (r.max - r.min) / 150)).toBe(0.5);
+    expect(new Set(contourSegments(near, 0.5).map(s => s.level)).has(50.5)).toBe(true);
   });
 });

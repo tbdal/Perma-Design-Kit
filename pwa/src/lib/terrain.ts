@@ -58,6 +58,16 @@ export function gridRange(g: Pick<ElevationGrid, 'heights'>): { min: number; max
   return { min, max };
 }
 
+/** The part of a grid inside a plan-metre box (plus the cells around its edge): finer contours near the plan
+ *  than the whole terrain allows (#1010). */
+export function cropGrid(g: ElevationGrid, x0: number, y0: number, x1: number, y1: number): ElevationGrid {
+  const i0 = Math.max(0, Math.floor((x0 - g.minX) / g.cellM)), i1 = Math.min(g.nx - 1, Math.ceil((x1 - g.minX) / g.cellM));
+  const j0 = Math.max(0, Math.floor((y0 - g.minY) / g.cellM)), j1 = Math.min(g.ny - 1, Math.ceil((y1 - g.minY) / g.cellM));
+  const nx = Math.max(0, i1 - i0 + 1), ny = Math.max(0, j1 - j0 + 1), heights = new Float32Array(nx * ny);
+  for (let j = 0; j < ny; j++) heights.set(g.heights.subarray((j0 + j) * g.nx + i0, (j0 + j) * g.nx + i0 + nx), j * nx);
+  return { ...g, minX: g.minX + i0 * g.cellM, minY: g.minY + j0 * g.cellM, nx, ny, heights };
+}
+
 /** Bilinear height at a plan point; clamped at the grid edge. */
 export function sampleGrid(g: ElevationGrid, xM: number, yM: number): number {
   const fx = Math.min(g.nx - 1, Math.max(0, (xM - g.minX) / g.cellM));
