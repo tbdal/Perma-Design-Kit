@@ -76,6 +76,17 @@ describe('GeoJSON import', () => {
     expect(r.sourcePlanId).toBeNull();
   });
 
+  it('gives all nameless points one shared unknown plant, also an existing one (#1016)', () => {
+    const pt = (lon: number) => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [lon, 48.137] } });
+    const fc = { type: 'FeatureCollection', features: [pt(11.575), pt(11.5751), pt(11.5752)] };
+    const r = planFromGeoJson(fc, []);
+    expect(r.newPlants.map(p => p.latinName)).toEqual(['Unbekannte Pflanze']);
+    expect(new Set(r.plan.placements.map(p => p.plantId)).size).toBe(1);
+    const again = planFromGeoJson(fc, r.newPlants);
+    expect(again.newPlants).toHaveLength(0);
+    expect(again.plan.placements[0].plantId).toBe(r.newPlants[0].id);
+  });
+
   it('gives features copied in QGIS (same pdk_id) their own ids', () => {
     const pt = (lon: number) => ({ type: 'Feature', properties: { pdk_id: 'tree-1', name: 'Malus' }, geometry: { type: 'Point', coordinates: [lon, 48.137] } });
     const r = planFromGeoJson({ type: 'FeatureCollection', features: [pt(11.575), pt(11.5751), pt(11.5752)] }, []);

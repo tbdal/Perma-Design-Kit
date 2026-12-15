@@ -133,12 +133,14 @@ export function planFromGeoJson(fc: unknown, existingPlants: PlantData[], spacin
   for (const pt of points) {
     const pid = str(pt.props.plant_id);
     const latin = (str(pt.props.latin_name) || str(pt.props.name) || str(pt.props.Name)).trim();
-    let plant = (pid && byId.get(pid)) || (latin && byLatin.get(tidyName(latin))) || undefined;
+    // points without a name share one "Unbekannte Pflanze" (#1016: 807 nameless points had made 807 plants)
+    const key = tidyName(latin || 'Unbekannte Pflanze');
+    let plant = (pid && byId.get(pid)) || byLatin.get(key);
     if (plant) matched++;
     else {
       plant = { ...createEmptyPlant(), latinName: latin || 'Unbekannte Pflanze', commonName: str(pt.props.common_name) };
       newPlants.push(plant);
-      if (latin) byLatin.set(tidyName(latin), plant);
+      byLatin.set(key, plant);
     }
     const q = toPlan(pt.pos);
     plan.placements.push({ id: uniqueId(pt.props.pdk_id), plantId: plant.id, xM: q.xM, yM: q.yM, notes: str(pt.props.notes) });
