@@ -171,8 +171,10 @@ export function basemapSvg(plan: GardenPlan, view: PlanRect, screenMPerPx: numbe
     // A hair of overlap hides the anti-aliasing seams between rotated tiles.
     const images = tiles.map(t => {
       const size = t.sizeM * u * 1.003;
-      const fb = fallbackTileUrl(src, t.z, t.x, t.y);
-      const url = tileUrl(src, t.z, t.x, t.y);
+      // & escaped: the PDF reads this markup as XML, where a WMS address with bare & breaks the whole drawing (#1088)
+      const esc = (s: string) => s.replace(/&(?!amp;)/g, '&amp;');
+      const fb = esc(fallbackTileUrl(src, t.z, t.x, t.y) ?? '');
+      const url = esc(tileUrl(src, t.z, t.x, t.y));
       // data-k: identifies the tile (source, z/x/y), so a redraw can keep the element that already has the picture.
       // crossorigin like the 3D ground's texture loader: one browser-cache entry serves both (Firefox keeps them apart otherwise).
       return `<image href="${url}"${fb ? ` data-fallback="${fb}"` : ''} x="${t.eM * u}" y="${t.sM * u}" width="${size}" height="${size}" preserveAspectRatio="none" data-k="${url}" crossorigin="anonymous"/>`;

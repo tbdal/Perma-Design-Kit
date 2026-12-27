@@ -125,3 +125,10 @@ describe('credits in PDFs and pictures (#636)', () => {
     expect(wrapWords('aa bb cc dddddddd e', l => l.length <= 5)).toEqual(['aa bb', 'cc', 'dddddddd', 'e']);
   });
 });
+
+it('the background is valid XML with WMS tiles too: no bare & (plan PDF, #1088)', () => {
+  const plan = { areaWidthM: 30, areaHeightM: 20, geo: { lat: 53.55, lon: 10, rotationDeg: 0, basemap: 'ortho', opacity: 1 } } as unknown as Parameters<typeof basemapSvg>[0];
+  const svg = basemapSvg(plan, { minX: 0, minY: 0, maxX: 30, maxY: 20 }, 0.02);
+  expect(svg).toContain('&amp;REQUEST=GetMap');
+  expect(svg).not.toMatch(/&(?!amp;)/);
+});
