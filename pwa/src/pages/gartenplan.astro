@@ -673,7 +673,7 @@ import Layout from '../layouts/Layout.astro';
   import { blobPathD } from '../lib/blob-shape';
   import { pointInPolygon, formatMeters, polygonAreaM2, polygonPerimeterM, pointsAlongPolyline, patternAlongPolyline, nearestGridPoint, gridAngleAlongOutline, normalizeGridAngle } from '../lib/gartenplan-geometry';
   import { recordAerialUsage } from '../lib/aerial-usage';
-  import { areasSvg, AREA_PALETTE, uiScale, polygonCentroid } from '../lib/gartenplan-render';
+  import { areasSvg, areaNamesSvg, AREA_PALETTE, uiScale, polygonCentroid } from '../lib/gartenplan-render';
   import { planFromLatLngPolygon, planToLatLon, planToEnu } from '../lib/gartenplan-geo';
   import type { MapDrawer } from '../lib/gartenplan-mapdraw';
   import { basemapSvg, basemapAttribution, sourceForGeo, FALLBACK_ATTRIBUTION, basemapSvgInline, setExtraTiles } from '../lib/gartenplan-background';
@@ -2920,7 +2920,8 @@ import Layout from '../layouts/Layout.astro';
       <g id="lasso-layer" pointer-events="none"></g>
       <g id="measure-layer" pointer-events="none"></g>
       <g id="gps-layer" pointer-events="none"></g>
-      <g id="plugin-layer" pointer-events="none"></g>`;
+      <g id="plugin-layer" pointer-events="none"></g>
+      <g id="plan-area-names-layer" pointer-events="none">${areaNamesSvg(editing.areas, k)}</g>`;
     if (oldBasemap) planSvg.querySelector('.basemap-layer')!.replaceWith(oldBasemap);
     renderBasemap(planSvg);
     renderContours();
@@ -3132,6 +3133,9 @@ import Layout from '../layouts/Layout.astro';
   function renderAreasLayer() {
     const layer = planSvg.querySelector('#plan-areas-layer');
     if (layer && editing) layer.innerHTML = areasSvg(editing.areas, selectedAreaId, viewK(), true);
+    // the names on top of everything, also above plants and module drawings (#1050)
+    const names = planSvg.querySelector('#plan-area-names-layer');
+    if (names && editing) names.innerHTML = areaNamesSvg(editing.areas, viewK());
     const boundaryEl = planSvg.querySelector('#plan-boundary');
     if (boundaryEl && editing) boundaryEl.setAttribute('points', editing.boundary.map(p => `${p.xM * SVG_UNITS_PER_METER},${p.yM * SVG_UNITS_PER_METER}`).join(' '));
     renderAreaHandles();
@@ -3226,9 +3230,9 @@ import Layout from '../layouts/Layout.astro';
     const attr = pts.map(p => `${p.xM * U},${p.yM * U}`).join(' ');
     if (d.area.id === '__boundary') planSvg.querySelector('#plan-boundary')?.setAttribute('points', attr);
     else {
-      const g = planSvg.querySelector(`#plan-areas-layer [data-area="${CSS.escape(d.area.id)}"]`);
-      g?.querySelector('polygon')?.setAttribute('points', attr);
-      const label = g?.querySelector('text'), c = polygonCentroid(pts);
+      const id = CSS.escape(d.area.id);
+      planSvg.querySelector(`#plan-areas-layer [data-area="${id}"] polygon`)?.setAttribute('points', attr);
+      const label = planSvg.querySelector(`#plan-area-names-layer [data-area-name="${id}"]`), c = polygonCentroid(pts);
       label?.setAttribute('x', String(c.xM * U));
       label?.setAttribute('y', String(c.yM * U));
     }
@@ -6026,7 +6030,7 @@ import Layout from '../layouts/Layout.astro';
   function updateHiddenStyle() {
     const ids = [...new Set([...pluginHidden].filter(([f]) => featureOn(f)).flatMap(([, s]) => [...s]))];
     hiddenStyle.textContent = ids.length
-      ? `${ids.map(id => `#plan-markers [data-placement-id="${CSS.escape(id)}"],#plan-areas-layer [data-area="${CSS.escape(id)}"]`).join(',')}{display:none}`
+      ? `${ids.map(id => `#plan-markers [data-placement-id="${CSS.escape(id)}"],#plan-areas-layer [data-area="${CSS.escape(id)}"],#plan-area-names-layer [data-area-name="${CSS.escape(id)}"]`).join(',')}{display:none}`
       : '';
   }
   onFeaturesChange(updateHiddenStyle);

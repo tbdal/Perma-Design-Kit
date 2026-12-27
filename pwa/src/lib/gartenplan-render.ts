@@ -73,7 +73,8 @@ export function renderGardenPlanInnerSvg(plan: GardenPlan, plantsById: Map<strin
     ${gridDefsAndBackground(plan.areaWidthM, plan.areaHeightM, plan.gridSpacingM, 'export-grid', k, plan.gridRotationDeg ?? 0, plan.boundary)}
     <polygon points="${pointsAttr}" fill="#15803d" fill-opacity="0.08" stroke="#15803d" stroke-width="${2 * k}"/>
     ${areasSvg(plan.areas ?? [], null, k)}
-    <g>${markers}</g>`;
+    <g>${markers}</g>
+    ${areaNamesSvg(plan.areas ?? [], k)}`;
 }
 
 /** Colors offered for new areas, cycled in order. */
@@ -102,12 +103,20 @@ export function areasSvg(areas: GardenPlanArea[], selectedId: string | null, k =
   const u = SVG_UNITS_PER_METER;
   return `<g class="plan-areas"${interactive ? '' : ' pointer-events="none"'}>${areas.map(a => {
     const pts = a.points.map(p => `${p.xM * u},${p.yM * u}`).join(' ');
-    const c = polygonCentroid(a.points);
     const sel = a.id === selectedId;
     return `<g data-area="${escapeHtml(a.id)}">
-      <polygon${interactive ? ` data-area-id="${escapeHtml(a.id)}" style="cursor:pointer"` : ''} points="${pts}" fill="${a.color}" fill-opacity="0.3" stroke="${a.color}" stroke-width="${(sel ? 5 : 2.5) * k}"${sel ? ` stroke-dasharray="${10 * k} ${6 * k}"` : ''}/>
-      ${a.name ? `<text pointer-events="none" x="${c.xM * u}" y="${c.yM * u}" text-anchor="middle" dominant-baseline="middle" font-size="${11 * k}" font-weight="600" fill="#1c1917" fill-opacity="0.7" stroke="#ffffff" stroke-opacity="0.6" stroke-width="${2.5 * k}" paint-order="stroke">${escapeHtml(a.name)}</text>` : ''}</g>`;
+      <polygon${interactive ? ` data-area-id="${escapeHtml(a.id)}" style="cursor:pointer"` : ''} points="${pts}" fill="${a.color}" fill-opacity="0.3" stroke="${a.color}" stroke-width="${(sel ? 5 : 2.5) * k}"${sel ? ` stroke-dasharray="${10 * k} ${6 * k}"` : ''}/></g>`;
   }).join('')}</g>`;
+}
+
+/** The area names in a layer of their own, drawn after everything else: no fill, plant or module drawing covers them (#1040, #1050). */
+export function areaNamesSvg(areas: GardenPlanArea[], k = 1): string {
+  const u = SVG_UNITS_PER_METER;
+  const names = areas.filter(a => a.name).map(a => {
+    const c = polygonCentroid(a.points);
+    return `<text data-area-name="${escapeHtml(a.id)}" x="${c.xM * u}" y="${c.yM * u}" text-anchor="middle" dominant-baseline="middle" font-size="${11 * k}" font-weight="600" fill="#1c1917" fill-opacity="0.7" stroke="#ffffff" stroke-opacity="0.6" stroke-width="${2.5 * k}" paint-order="stroke">${escapeHtml(a.name)}</text>`;
+  }).join('');
+  return names ? `<g class="plan-area-names" pointer-events="none">${names}</g>` : '';
 }
 
 /** Full standalone SVG document string for a garden plan — inner markup
