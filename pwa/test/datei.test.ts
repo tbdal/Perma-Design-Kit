@@ -41,5 +41,16 @@ describe('file relay (#739)', () => {
   it('cleans names for the header', () => {
     expect(cleanName('../a"b\n.pdf')).toBe('.._a_b_.pdf');
     expect(cleanName('')).toBe('datei');
+    // a long name keeps its extension and is never cut inside an emoji (encodeURIComponent threw on half of one)
+    const long = cleanName(`${'a'.repeat(119)}🌳 Plan.pdf`);
+    expect(long.endsWith('.pdf')).toBe(true);
+    expect(Array.from(long)).toHaveLength(120);
+    expect(() => encodeURIComponent(cleanName(`${'a'.repeat(119)}🌳`))).not.toThrow();
+  });
+  it('counts an IPv6 /64 as one address', () => {
+    const store = createDateiStore();
+    for (let i = 0; i < 20; i++) expect(store.put(`2001:db8:1:2::${i + 1}`, 'a', 'text/plain', Buffer.from('a'))).not.toBeNull();
+    expect(store.put('2001:db8:1:2::ffff', 'a', 'text/plain', Buffer.from('a'))).toBeNull();
+    expect(store.put('2001:db8:1:3::1', 'a', 'text/plain', Buffer.from('a'))).not.toBeNull();
   });
 });

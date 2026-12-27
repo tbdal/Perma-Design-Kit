@@ -14,13 +14,18 @@ const PER_IP = 20;                           // uploads per address and TTL wind
 
 export function createDateiStore({ now = () => Date.now() } = {}) {
   const files = new Map();   // token → { name, type, body, until }
-  const uploads = new Map(); // ip → upload times
-  const sweep = () => { const t = now(); for (const [k, f] of files) if (f.until <= t) files.delete(k); };
+  const uploads = new Map(); // ip key → upload times
+  const sweep = () => {
+    const t = now();
+    for (const [k, f] of files) if (f.until <= t) files.delete(k);
+    for (const [k, ts] of uploads) if (!ts.some(x => t - x < TTL_MS)) uploads.delete(k);
+  };
   return {
     /** null when this address uploaded too much or the store is full. */
     put(ip, name, type, body) {
       sweep();
       const t = now();
+      ip = String(ip ?? '').includes(':') ? String(ip).split(':').slice(0, 4).join(':') : String(ip ?? ''); // an IPv6 /64 counts as one
       const recent = (uploads.get(ip) ?? []).filter(x => t - x < TTL_MS);
       if (recent.length >= PER_IP) return null;
       let total = body.length;
@@ -37,8 +42,11 @@ export function createDateiStore({ now = () => Date.now() } = {}) {
 
 /** Safe file name for the header and URL: no path, no quotes or control characters. */
 export function cleanName(raw) {
-  const n = String(raw ?? '').normalize('NFC').replace(/[\\/:*?"<>|\x00-\x1f]+/g, '_').trim().slice(0, 120);
-  return n || 'datei';
+  const n = String(raw ?? '').normalize('NFC').replace(/[\\/:*?"<>|\x00-\x1f]+/g, '_').trim();
+  // cut by characters, not UTF-16 units (half an emoji made encodeURIComponent throw), keeping the extension
+  const ext = /\.\w{1,8}$/.exec(n)?.[0] ?? '';
+  const chars = Array.from(ext ? n.slice(0, -ext.length) : n);
+  return (chars.length + ext.length > 120 ? chars.slice(0, 120 - ext.length).join('') + ext : n) || 'datei';
 }
 
 /** POST /api/datei (body = file, ?name=) → { url }; GET /api/datei/<token>/<name> → the file. True when handled. */
