@@ -785,6 +785,10 @@ export function createGardenPlan3DView(
       if (tileSrc && thru) { mat.transparent = true; if (g.getAttribute('color')) mat.vertexColors = true; else mat.opacity = mapOpacity; }
       const mesh = new THREE.Mesh(g, mat);
       mesh.position.set(mx, 0, mz);
+      // See-through map: drawn before everything else see-through. three.js sorts those by the distance of each object's
+      // origin – a tile centre against the sheets' origin at the plan corner – so the tiles nearer than that corner were
+      // laid over areas, colouring and water: they looked sunk under the map up to a straight tile edge (#1003, #1004).
+      if (thru) mesh.renderOrder = -1;
       mesh.receiveShadow = true;
       mesh.userData.tileKey = tileKeyQ;
       const entry: GroundTile = { mesh, mat, state: tileSrc ? 'loading' : 'sharp', alive: true, settle: settled };
