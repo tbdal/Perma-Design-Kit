@@ -244,17 +244,17 @@ export const SOURCE_COLOR: Record<DataSource, string> = {
 };
 
 /** True if any field on this plant was populated from the given source — used to
- *  decide whether a card needs that source's attribution (e.g. PFAF's CC BY 4.0). */
+ *  decide whether a card needs that source's attribution. */
 export function hasSource(plant: { _sources?: Partial<Record<string, DataSource>> }, source: DataSource): boolean {
   return !!plant._sources && Object.values(plant._sources).includes(source);
 }
 
 /** Credit for each published source a plant's data comes from — printed on
- *  cards and discs (PFAF's CC BY 4.0 requires it; the Edible Forest Gardens
- *  book is credited the same way). `short` for very narrow spaces. */
+ *  cards and discs. No licence behind PFAF: pfaf.org states none (its texts are
+ *  "copyrighted", #636). `short` for very narrow spaces. */
 export function dataCredits(plant: { _sources?: Partial<Record<string, DataSource>> }, short = false): string[] {
   const credits: string[] = [];
-  if (hasSource(plant, 'pfaf')) credits.push(short ? 'PFAF.org CC BY 4.0' : 'PFAF.org (CC BY 4.0)');
+  if (hasSource(plant, 'pfaf')) credits.push('PFAF.org');
   if (hasSource(plant, 'efg')) credits.push(short ? 'Jacke & Toensmeier' : 'Jacke & Toensmeier, Edible Forest Gardens');
   return credits;
 }

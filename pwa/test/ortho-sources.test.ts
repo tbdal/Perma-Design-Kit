@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { orthoFor, ORTHO_SOURCES } from '../src/lib/ortho-sources';
-import { tileUrl, sourceForGeo, S2_TILES, OSM_TILES, orthoProxyUrl, setExtraTiles, basemapSvg, basemapAttribution } from '../src/lib/gartenplan-background';
+import { tileUrl, sourceForGeo, S2_TILES, OSM_TILES, orthoProxyUrl, setExtraTiles, basemapSvg, basemapAttribution, creditText, wrapWords } from '../src/lib/gartenplan-background';
 
 describe('orthophoto sources', () => {
   it('picks the service of the state / country a garden lies in', () => {
@@ -112,5 +112,16 @@ describe('nginx cache knows every aerial photo service', () => {
       const host = new URL(o.url.replace(/\{[a-z]+\}/g, '0')).host;
       expect(conf).toContain(`upstream pdk_ortho_${o.id} { zone pdk_ortho_${o.id} 64k; resolver 127.0.0.53 valid=300s; server ${host}:443 resolve; keepalive 8; }`);
     }
+  });
+});
+
+describe('credits in PDFs and pictures (#636)', () => {
+  it('writes the licence addresses out, once each, and drops other links', () => {
+    expect(creditText(OSM_TILES.attributionHtml)).toBe('© OpenStreetMap (openstreetmap.org/copyright)');
+    const by = '<a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a>';
+    expect(creditText(`© <a href="https://x.de">Amt A&amp;B</a>, ${by} · © C, ${by}`)).toBe('© Amt A&B, dl-de/by-2-0 (govdata.de/dl-de/by-2-0) · © C, dl-de/by-2-0');
+  });
+  it('wraps words without losing any', () => {
+    expect(wrapWords('aa bb cc dddddddd e', l => l.length <= 5)).toEqual(['aa bb', 'cc', 'dddddddd', 'e']);
   });
 });

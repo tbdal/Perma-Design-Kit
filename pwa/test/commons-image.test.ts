@@ -1,6 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { imageSrc } from '../src/lib/commons-image';
+import { commonsPage, imageSrc } from '../src/lib/commons-image';
+
+describe('commonsPage (credit link)', () => {
+  it('gives the file page of Commons pictures only', () => {
+    expect(commonsPage('https://commons.wikimedia.org/wiki/Special:FilePath/Malus_%28Golden%29.jpg?width=400')).toBe('https://commons.wikimedia.org/wiki/File:Malus_%28Golden%29.jpg');
+    expect(commonsPage('https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/A.jpg/500px-A.jpg')).toBe('https://commons.wikimedia.org/wiki/File:A.jpg');
+    expect(commonsPage('https://upload.wikimedia.org/wikipedia/commons/2/26/A.jpg')).toBe('https://commons.wikimedia.org/wiki/File:A.jpg');
+    expect(commonsPage('https://upload.wikimedia.org/wikipedia/de/a/ab/B.jpg')).toBe('');
+    expect(commonsPage('https://example.org/x.jpg')).toBe('');
+  });
+});
 
 describe('imageSrc (Wikimedia pictures through /geo/commons/)', () => {
   it('rewrites Special:FilePath URLs, keeping the encoded name and the width', () => {

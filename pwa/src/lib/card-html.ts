@@ -4,8 +4,7 @@ import { escapeHtml, imageCreditOverlayHtml } from './html';
 import { imageSrc } from './commons-image';
 import { displayCommonName, displayName } from './plant-name';
 
-// Source credits (PFAF's CC BY 4.0 requires attribution wherever its data is
-// republished, printed cards included) — only for sources the plant uses.
+// Source credits, on printed cards too — only for sources the plant uses.
 
 // Colour palette matching the original SVG templates
 const C = {
@@ -152,7 +151,7 @@ export function renderPolyCardHtml(plant: PlantData, imgSrc?: string): string {
     `<div style="height:128px;background:#e8e8e8;flex-shrink:0;overflow:hidden;position:relative;">` +
       (img
         ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(displayName(plant))}" style="width:100%;height:100%;object-fit:cover;" />` +
-          imageCreditOverlayHtml(plant.imageCredit)
+          imageCreditOverlayHtml(plant.imageCredit, plant.imageUrl)
         : `<div style="height:100%;display:flex;align-items:center;justify-content:center;` +
                `color:#aaa;font-size:11px;">Kein Bild</div>`) +
     `</div>` +

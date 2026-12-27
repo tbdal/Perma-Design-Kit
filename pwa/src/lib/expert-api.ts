@@ -123,6 +123,10 @@ export interface GartenplanApi {
   /** Tile layers for the open plan while the feature is on: `base` = the background 'extra' (2D and 3D; null = OSM), `overlays` = drawn
    *  over the background in 2D and its PDF, each with its opacity. Replaces the earlier ones; call again with null/[] on plan change. */
   setExtraTiles(featureId: string, base: TileSource | null, overlays: (TileSource & { opacity: number })[]): void;
+  /** Source credit (HTML) for data a module draws on the plan, added to the credit line of 2D, 3D and the 3D picture; '' takes it away. */
+  setExtraCredit(featureId: string, html: string): void;
+  /** The credit line now shown, as text with the licence addresses written out – for pictures and PDFs. */
+  viewCredits(): string;
   /** Placements and areas (by id) not drawn in 2D and 3D while the feature is on; replaces the feature's earlier set. */
   setHidden(featureId: string, ids: Iterable<string>): void;
   /** What is selected on the plan: placements (single or multi-selection) and the selected area. */

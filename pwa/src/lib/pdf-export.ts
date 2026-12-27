@@ -6,6 +6,7 @@ import { renderGardenPlanInnerSvg, SVG_UNITS_PER_METER } from './gartenplan-rend
 import { dataCredits, type GardenPlan, type PlantData } from './types';
 import { escapeHtml } from './html';
 import { imageSrc } from './commons-image';
+import { wrapWords } from './gartenplan-background';
 import { saveFile } from './save-file';
 import { discAndRing, packCircles } from './circle-pack';
 
@@ -113,7 +114,7 @@ const PDK_FOOTER = 'Perma Design Kit · permadesignkit.org · Software: FSL-1.1-
 
 export interface PdfFinishOptions {
   title: string;
-  /** Plants whose data ends up in the PDF — their source licences (PFAF CC BY …) are named. */
+  /** Plants whose data ends up in the PDF — their sources (PFAF …) are named. */
   plants?: PlantData[];
   /** Footer baseline from the page bottom in mm; omit = metadata only. */
   footerMm?: number;
@@ -717,7 +718,9 @@ export async function exportGardenPlanPDF(plan: GardenPlan, plantsById: Map<stri
   }
   if (opts.backgroundCredit) {
     // directly under the drawing, so it never meets the legend or the footer
-    page.drawText(pdfSafe(`Kartenhintergrund: ${opts.backgroundCredit}`).slice(0, 220), { x: pt(drawXmm), y: drawYpt - pt(3.5), size: 5.5, font, color: rgb(0.4, 0.4, 0.4) });
+    // (two lines at most: the legend begins 5 mm further down)
+    wrapWords(pdfSafe(`Kartenhintergrund: ${opts.backgroundCredit}`), s => font.widthOfTextAtSize(s, 5) <= pt(pageWmm - 2 * GARDENPLAN_MARGIN_MM.side)).slice(0, 2)
+      .forEach((l, i) => page.drawText(l, { x: pt(GARDENPLAN_MARGIN_MM.side), y: drawYpt - pt(2.4 + i * 1.9), size: 5, font, color: rgb(0.4, 0.4, 0.4) }));
   }
 
   const filename = `${(plan.name || 'gartenplan').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.pdf`;

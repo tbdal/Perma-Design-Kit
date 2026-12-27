@@ -8,6 +8,8 @@ raleway-500-*.woff2    Raleway Medium
   Copyright 2010 The Raleway Project Authors (impallari@gmail.com), with Reserved Font Name "Raleway".
 source-sans-3-var-*.woff2  Source Sans 3 (variable)
   Copyright 2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name "Source".
+fraunces-600-*.woff2   Fraunces SemiBold
+  Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
 
 These Font Software are licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

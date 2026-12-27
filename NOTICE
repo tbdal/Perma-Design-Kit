@@ -73,9 +73,11 @@ LICENSING
    the app (Impressum, data credits on cards and maps).
 
    Fonts: Archivo (Copyright 2020 The Archivo Project Authors), Archivo
-   Black (Copyright 2017 The Archivo Black Project Authors) and Raleway
+   Black (Copyright 2017 The Archivo Black Project Authors), Raleway
    (Copyright 2010 The Raleway Project Authors, Reserved Font Name
-   "Raleway") are self-hosted in pwa/public/fonts/ under the SIL Open Font
+   "Raleway"), Source Sans 3 (Copyright 2010-2020 Adobe, Reserved Font
+   Name "Source") and Fraunces (Copyright 2018 The Fraunces Project
+   Authors) are self-hosted in pwa/public/fonts/ under the SIL Open Font
    License 1.1; the full license text is in pwa/public/fonts/OFL.txt and is
    served with the app at /fonts/OFL.txt.
 
@@ -84,4 +86,4 @@ LICENSING
    Plant cards, PDFs, garden plans and other files you create with the
    app are yours to use, including commercially. The license of the code
    places no restrictions on them. Data sources may require attribution
-   (e.g. PFAF, CC BY 4.0); the app prints those credits on the output.
+   (e.g. PFAF.org); the app prints those credits on the output.

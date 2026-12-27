@@ -12,7 +12,15 @@ import { cachedFetch, DAY_MS } from './geo-cache';
 // land — slope and exposure — not individual bumps.
 
 export const TERRAIN_URL = '/geo/terrain/{z}/{x}/{y}.png';
-export const TERRAIN_ATTRIBUTION = 'Höhen: Terrain Tiles (Mapzen/AWS)';
+/** Credit of the Terrain Tiles; the wording for SRTM and EU-DEM is the one Tilezen asks for. `sources` = names from the tile headers. */
+export function terrainCredit(sources: string[]): string {
+  const say: Record<string, string> = {
+    srtm: 'SRTM data courtesy of the U.S. Geological Survey',
+    eudem: 'Produced using Copernicus data and information funded by the European Union - EU-DEM layers',
+  };
+  const names = sources.map(s => say[s] ?? s.replace(/[^\w .-]/g, ''));
+  return `Höhen: Terrain Tiles (Mapzen/AWS)${names.length ? ` (${names.join(', ')})` : ''}`;
+}
 const TERRAIN_MAX_ZOOM = 15;
 
 /** Terrarium encoding → meters above sea level. */

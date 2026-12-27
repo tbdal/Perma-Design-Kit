@@ -44,22 +44,22 @@ export const DGM_SOURCES: DgmSource[] = [
   // Through our ortho proxy (same host, map pdk_ortho_host): the service sends Access-Control-Allow-Origin twice,
   // so browsers drop its answer and the plan fell back to the coarse terrain (#772).
   { id: 'st', region: { de: 'Sachsen-Anhalt', en: 'Saxony-Anhalt' }, url: '/geo/ortho/st/wss/service/ST_LVermGeo_DGM1_WMS_OpenData/guest', coverageId: '', wmsLayer: 'DGM1', crs: 25832, axes: ['x', 'y'], scaling: true, resolutionM: 1,
-    attributionHtml: `Gelände: © GeoBasis-DE/${LVERMGEO_ST}, ${DLBY}`, coverage: 'st' },
+    attributionHtml: `Gelände (bearbeitet): © GeoBasis-DE/${LVERMGEO_ST}, ${DLBY}`, coverage: 'st' },
   { id: 'nw', region: { de: 'NRW', en: 'NRW' }, url: 'https://www.wcs.nrw.de/geobasis/wcs_nw_dgm', coverageId: 'nw_dgm', crs: 25832, axes: ['x', 'y'], scaling: true, resolutionM: 1,
-    attributionHtml: `Gelände: © ${A('https://www.bezreg-koeln.nrw.de/geobasis-nrw', 'Geobasis NRW')}, ${DLZERO}`, coverage: 'nw' },
+    attributionHtml: `Gelände (bearbeitet): © ${A('https://www.bezreg-koeln.nrw.de/geobasis-nrw', 'Geobasis NRW')}, ${DLZERO}`, coverage: 'nw' },
   { id: 'bb', region: { de: 'Brandenburg/Berlin', en: 'Brandenburg/Berlin' }, url: 'https://isk.geobasis-bb.de/ows/dgm_wcs', coverageId: 'bb_dgm', crs: 25833, axes: ['x', 'y'], scaling: true, resolutionM: 1,
-    attributionHtml: `Gelände: © GeoBasis-DE/LGB, ${DLBY}`, coverage: 'bb' },
+    attributionHtml: `Gelände (bearbeitet): © GeoBasis-DE/LGB, ${DLBY}`, coverage: 'bb' },
   { id: 'bw', region: { de: 'Baden-Württemberg', en: 'Baden-Württemberg' }, url: 'https://owsproxy.lgl-bw.de/owsproxy/wcs/WCS_INSP_BW_Hoehe_Coverage_DGM1', coverageId: 'EL.ElevationGridCoverage', crs: 25832, axes: ['E', 'N'], scaling: 'factor', resolutionM: 1,
-    attributionHtml: `Gelände: © ${A('https://www.lgl-bw.de', 'LGL-BW')} ({YEAR}), ${DLBY}`, coverage: 'bw' },
+    attributionHtml: `Gelände (bearbeitet): © ${A('https://www.lgl-bw.de', 'LGL-BW')} ({YEAR}), ${DLBY}`, coverage: 'bw' },
   { id: 'he', region: { de: 'Hessen', en: 'Hesse' }, url: 'https://inspire-hessen.de/raster/dgm1/ows', coverageId: 'he_dgm1', crs: 25832, axes: ['E', 'N'], scaling: true, resolutionM: 1,
-    attributionHtml: `Gelände: © ${A('https://hvbg.hessen.de', 'HVBG')}, ${DLZERO}`, coverage: 'he' },
+    attributionHtml: `Gelände (bearbeitet): © ${A('https://hvbg.hessen.de', 'HVBG')}, ${DLZERO}`, coverage: 'he' },
   { id: 'ni', region: { de: 'Niedersachsen', en: 'Lower Saxony' }, url: 'https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs', coverageId: 'ni_dgm1', crs: 25832, axes: ['x', 'y'], scaling: true, resolutionM: 1,
-    attributionHtml: `Gelände: © ${A('https://www.lgln.niedersachsen.de', 'LGLN')} ({YEAR}), ${CCBY}`, coverage: 'ni' },
+    attributionHtml: `Gelände (bearbeitet): © ${A('https://www.lgln.niedersachsen.de', 'LGLN')} ({YEAR}), ${CCBY}`, coverage: 'ni' },
   // MapServer WCS (float32 GeoTIFF, CORS *); the service asks for "© GeoBasis-DE/M-V <year of the last delivery>".
   { id: 'mv', region: { de: 'Mecklenburg-Vorpommern', en: 'Mecklenburg-Western Pomerania' }, url: 'https://www.geodaten-mv.de/dienste/dgm_wcs', coverageId: 'mv_dgm', crs: 25833, axes: ['x', 'y'], scaling: true, resolutionM: 1,
-    attributionHtml: `Gelände: © ${GEOBASIS_MV} {YEAR}`, coverage: 'mv' },
+    attributionHtml: `Gelände (bearbeitet): © ${GEOBASIS_MV} {YEAR}, ${CCBY}`, coverage: 'mv' },
   { id: 'nl', region: { de: 'Niederlande (AHN)', en: 'Netherlands (AHN)' }, url: 'https://service.pdok.nl/rws/ahn/wcs/v1_0', coverageId: 'dtm_05m', crs: 4326, axes: ['Long', 'Lat'], scaling: true, resolutionM: 0.5,
-    attributionHtml: `Gelände: AHN, ${A('https://www.pdok.nl', 'Rijkswaterstaat/PDOK')}, CC0`, coverage: 'nl' },
+    attributionHtml: `Gelände (bearbeitet): AHN, ${A('https://www.pdok.nl', 'Rijkswaterstaat/PDOK')}, CC0`, coverage: 'nl' },
 ];
 
 function inRing(lon: number, lat: number, ring: [number, number][]): boolean {

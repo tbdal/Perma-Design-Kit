@@ -24,18 +24,12 @@ const UPSTREAM_TIMEOUT_MS = 15_000;
 // time (confirmed by alternating the two back to back, same IP, same
 // moment — see ROADMAP.md "Lizenz & Datenquellen" for the full writeup).
 //
-// This is a deliberate, discussed choice, not an oversight: PFAF's CC BY 4.0
-// license explicitly permits reuse of their data, but UA filtering signals
-// they don't want *automated* access, which is a separate question from
-// whether reusing the data itself is allowed. Weighed masking as a browser
-// against leaving PFAF enrichment broken (as chosen for NaturaDB, which
-// grants no reuse license at all — a materially different situation) or
-// asking PFAF first. Decided to proceed with a browser UA: the data use
-// itself is within license, and PFAF is a small non-profit whose own
-// licensing text is unusually welcoming to reuse ("we ask that you let us
-// know if you ... do anything groovy with this information"). Revisit if
-// that balance ever seems off — e.g. if PFAF's ToS explicitly addresses
-// automated access, or if request volume grows enough to matter to them.
+// This is a deliberate, discussed choice, not an oversight — but its earlier
+// reason was wrong: pfaf.org names no free licence for its database (the texts
+// are "copyrighted", only the site's pictures carry CC BY-NC-ND), so reuse is
+// not covered by a licence (#636). Only single values are taken (yes/no,
+// ratings, pH, light, water), no texts and no pictures. Asking PFAF about the
+// values and about the browser UA is still open; change this if they object.
 // The result cache below keeps repeat lookups of the same plant off PFAF.
 const OUTBOUND_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0';
 

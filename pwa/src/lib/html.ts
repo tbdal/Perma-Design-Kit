@@ -1,3 +1,5 @@
+import { commonsPage } from './commons-image';
+
 /** Removes the image box (the nearest [data-img-wrapper]) of any image that
  *  fails to load. One capturing listener replaces per-image onerror="…"
  *  attributes, which the Content-Security-Policy doesn't allow. Call once per page. */
@@ -95,11 +97,14 @@ export function loadingPlaceholderHtml(label: string): string {
 /** Small attribution strip laid over the bottom edge of a photo. The photo's
  *  container must be position:relative. Empty string when there's no credit.
  *  Needed for Wikimedia Commons images (CC BY / CC BY-SA require author +
- *  license wherever the image is shown). */
-export function imageCreditOverlayHtml(credit: string | undefined): string {
+ *  license wherever the image is shown). `imageUrl`: a Commons picture links to
+ *  its file page (author, licence text) and says that it is cropped here. */
+export function imageCreditOverlayHtml(credit: string | undefined, imageUrl = ''): string {
   if (!credit) return '';
-  const c = escapeHtml(credit);
-  return `<div title="${c}" style="position:absolute;left:0;right:0;bottom:0;padding:1px 4px;background:rgba(0,0,0,.55);color:#fff;font-size:8px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:Arial,sans-serif;">${c}</div>`;
+  const page = commonsPage(imageUrl);
+  const c = escapeHtml(page ? `${credit} · Ausschnitt` : credit);
+  const [open, close] = page ? [`<a href="${escapeHtml(page)}" target="_blank" rel="noopener"`, '</a>'] : ['<div', '</div>'];
+  return `${open} title="${c}" style="display:block;position:absolute;left:0;right:0;bottom:0;padding:1px 4px;background:rgba(0,0,0,.55);color:#fff;font-size:8px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:Arial,sans-serif;">${c}${close}`;
 }
 
 /** Speaks `text` to screen readers via the polite live region in

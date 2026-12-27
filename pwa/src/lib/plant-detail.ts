@@ -108,7 +108,7 @@ export function plantDetailHtml(p: PlantData, t: Translate): string {
   return `
     ${p.imageUrl ? `<div data-img-wrapper class="relative mb-2 h-24 overflow-hidden rounded-lg bg-stone-100 dark:bg-stone-800">
       <img src="${escapeHtml(imageSrc(p.imageUrl))}" alt="${escapeHtml(displayName(p))}" class="h-full w-full object-cover" loading="lazy" />
-      ${imageCreditOverlayHtml(p.imageCredit)}
+      ${imageCreditOverlayHtml(p.imageCredit, p.imageUrl)}
     </div>` : ''}
     <p class="text-sm font-bold text-stone-800 dark:text-stone-100">${escapeHtml(nameWithVariety(p))}</p>
     ${displayCommonName(p) ? '<div class="mb-1.5"></div>' : `<p class="mb-1.5 text-xs italic text-stone-500 dark:text-stone-400">${escapeHtml(p.latinName)}</p>`}

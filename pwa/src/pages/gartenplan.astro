@@ -676,7 +676,7 @@ import Layout from '../layouts/Layout.astro';
   import { areasSvg, areaNamesSvg, AREA_PALETTE, uiScale, polygonCentroid } from '../lib/gartenplan-render';
   import { planFromLatLngPolygon, planToLatLon, planToEnu } from '../lib/gartenplan-geo';
   import type { MapDrawer } from '../lib/gartenplan-mapdraw';
-  import { basemapSvg, basemapAttribution, sourceForGeo, FALLBACK_ATTRIBUTION, basemapSvgInline, setExtraTiles } from '../lib/gartenplan-background';
+  import { basemapSvg, basemapAttribution, creditText, drawCreditStrip, OSM_TILES, sourceForGeo, FALLBACK_ATTRIBUTION, basemapSvgInline, setExtraTiles } from '../lib/gartenplan-background';
   import { isBlankTile, refreshBlankTile } from '../lib/blank-tile';
   import { growPlanToFit, MAX_PLAN_M } from '../lib/gartenplan-extent';
   import type { PlanRect } from '../lib/gartenplan-geo';
@@ -694,7 +694,7 @@ import Layout from '../layouts/Layout.astro';
   import { orthoFor } from '../lib/ortho-sources';
   import { dgmFor, officialHeightsWanted, refineWithDgm } from '../lib/dgm';
   import { lastGeoOrigin, cachedFetch, DAY_MS, type GeoGroup } from '../lib/geo-cache';
-  import { fetchElevationGrid, gridToResponse, gridFromResponse, sampleGrid, gridRange, slopeInfo, contourSegments, joinSegments, contourInterval, cropGrid, TERRAIN_ATTRIBUTION, type ElevationGrid } from '../lib/terrain';
+  import { fetchElevationGrid, gridToResponse, gridFromResponse, sampleGrid, gridRange, slopeInfo, contourSegments, joinSegments, contourInterval, cropGrid, terrainCredit, type ElevationGrid } from '../lib/terrain';
   import { plantDetailHtml } from '../lib/plant-detail';
   import { compatScore } from '../lib/compat';
   import { newId } from '../lib/id';
@@ -1525,12 +1525,12 @@ import Layout from '../layouts/Layout.astro';
     if (!editing) return;
     const isPlan = svg === planSvg;
     const attrib = svg.parentElement!.querySelector<HTMLElement>('.basemap-attrib')!;
-    const tilesAttr = terrain ? `${TERRAIN_ATTRIBUTION}${terrain.sources.length ? ` (${escapeHtml(terrain.sources.join(', '))})` : ''}` : '';
+    const tilesAttr = terrain ? terrainCredit(terrain.sources) : '';
     const terrainAttr = isPlan && terrain ? [terrain.dgm?.attributionHtml, tilesAttr].filter(Boolean).join(' · ') : '';
     const bAttr = isPlan && showBuildings() && !basemapAttribution(editing).includes('OpenStreetMap') ? BUILDINGS_ATTRIBUTION : '';
     const fbAttr = orthoFallbackUsed ? FALLBACK_ATTRIBUTION : '';
     const climAttr = isPlan && siteClimate && siteClimateKey === climateKeyOf(editing) ? CLIMATE_ATTRIBUTION : '';
-    attrib.innerHTML = [basemapAttribution(editing), fbAttr, bAttr, terrainAttr, climAttr].filter(Boolean).join(' · ');
+    attrib.innerHTML = [basemapAttribution(editing), fbAttr, bAttr, terrainAttr, climAttr, ...(isPlan ? extraCredits.values() : [])].filter(Boolean).join(' · ');
     attrib.classList.toggle('hidden', !attrib.innerHTML);
     // The credit line sits at the bottom: loading status, scale bar and tile status stay above it (see --attrib-h in the CSS).
     svg.parentElement!.style.setProperty('--attrib-h', attrib.innerHTML ? `${attrib.offsetHeight}px` : '0px');
@@ -2164,9 +2164,9 @@ import Layout from '../layouts/Layout.astro';
         const mPerPx = scale ? scale / 1000 / 6 : plan.areaWidthM / 2000;
         const bg = await basemapSvgInline(plan, mPerPx);
         backgroundSvg = bg.svg;
-        backgroundCredit = !bg.svg ? '' : bg.mapboxReplaced ? '© OpenStreetMap' : basemapAttribution(plan).replace(/ · Übersicht:.*$/, '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+        backgroundCredit = !bg.svg ? '' : creditText(bg.mapboxReplaced ? OSM_TILES.attributionHtml : basemapAttribution(plan).replace(/ · Übersicht:.*$/, ''));
         // OSM tiles that replaced an aerial photo that was missing (data-fallback) need their own credit in the PDF.
-        if (bg.osm && !/OpenStreetMap/.test(backgroundCredit)) backgroundCredit += `${backgroundCredit ? ' · ' : ''}Ersatz: © OpenStreetMap`;
+        if (bg.osm && !/OpenStreetMap/.test(backgroundCredit)) backgroundCredit += `${backgroundCredit ? ' · ' : ''}${creditText(FALLBACK_ATTRIBUTION)}`;
         if (bg.mapboxReplaced) showToast(t('pdfMapboxReplaced'));
         if (bg.failed) showToast(t('pdfTilesFailed', { n: bg.failed, total: bg.total }));
       }
@@ -6013,6 +6013,8 @@ import Layout from '../layouts/Layout.astro';
   const pluginHidden = new Map<string, Set<string>>();
   // Name labels plugins change (setLabelStyle): asked per placement in updateMarkerShape().
   const pluginLabelStyle = new Map<string, (placementId: string) => { hidden?: boolean; scale?: number; maxPx?: number } | null | undefined>();
+  // Source credits of module data drawn on the plan (setExtraCredit).
+  const extraCredits = new Map<string, string>();
   function labelStyleFor(id: string): { hidden?: boolean; scale?: number; maxPx?: number } | null {
     for (const [featureId, fn] of pluginLabelStyle) {
       if (!featureOn(featureId)) continue;
@@ -6271,6 +6273,11 @@ import Layout from '../layouts/Layout.astro';
       if (fn) pluginLabelStyle.set(featureId, fn); else pluginLabelStyle.delete(featureId);
       for (const pl of editing?.placements ?? []) { const g = markerMap.get(pl.id); if (g) updateMarkerShape(g, pl, plantsById.get(pl.plantId)); }
     },
+    setExtraCredit(featureId, html) {
+      if (html) extraCredits.set(featureId, html); else extraCredits.delete(featureId);
+      updateAttribution(planSvg);
+    },
+    viewCredits: () => viewCredits(),
     setExtraTiles(featureId, base, overlays) {
       const on = featureOn(featureId);
       const baseChanged = JSON.stringify(sourceForGeo(editing?.geo));
@@ -6507,12 +6514,12 @@ import Layout from '../layouts/Layout.astro';
   // ── 3D-Bild ────────────────────────────────────────────────────────────
   // PNG of the current 3D view with plan name, date and the source credits
   // burnt in (the licenses of map, aerial photo and elevation data ask for it).
+  const viewCredits = () => creditText(document.querySelector('#plan-wrap .basemap-attrib')?.innerHTML ?? '');
   async function saveSnapshot() {
     if (!view3d || !editing) return;
     const c = view3d.snapshot();
     const ctx = c.getContext('2d')!;
     const dpr = Math.max(1, c.width / Math.max(1, plan3dContainer.clientWidth));
-    const credits = (document.querySelector('#plan-wrap .basemap-attrib')?.textContent ?? '').trim();
     const font = (px: number, w = 400) => `${w} ${Math.round(px * dpr)}px system-ui, sans-serif`;
     // title
     const title = `${editing.name || t('planUnnamed')} · ${new Intl.DateTimeFormat(lang, { dateStyle: 'medium' }).format(new Date())}`;
@@ -6523,23 +6530,7 @@ import Layout from '../layouts/Layout.astro';
     ctx.fillStyle = '#1c1917';
     ctx.textBaseline = 'middle';
     ctx.fillText(title, 16 * dpr, 21 * dpr);
-    // credits, wrapped to the width
-    if (credits) {
-      ctx.font = font(10);
-      const maxW = c.width - 16 * dpr;
-      const lines: string[] = [];
-      let line = '';
-      for (const w of credits.split(' ')) {
-        const next = line ? `${line} ${w}` : w;
-        if (ctx.measureText(next).width > maxW && line) { lines.push(line); line = w; } else line = next;
-      }
-      if (line) lines.push(line);
-      const lh = 13 * dpr;
-      ctx.fillStyle = 'rgba(255,255,255,0.8)';
-      ctx.fillRect(0, c.height - lines.length * lh - 6 * dpr, c.width, lines.length * lh + 6 * dpr);
-      ctx.fillStyle = '#44403c';
-      lines.forEach((l, i) => ctx.fillText(l, 8 * dpr, c.height - (lines.length - i) * lh + lh / 2 - 3 * dpr));
-    }
+    drawCreditStrip(ctx, viewCredits(), dpr);
     const blob = await new Promise<Blob | null>(r => c.toBlob(r, 'image/png'));
     if (!blob) return;
     await saveFile(blob, `${(editing.name || t('planUnnamed')).replace(/[\\/:*?"<>|]+/g, '_')} – 3D.png`);

@@ -141,8 +141,7 @@ function injectMonthCalendar(svg: SVGSVGElement, fruitMonths: boolean[], flowerM
   setMonthRing(svg, 'flowering', flowerMonths);
 }
 
-/** Source credits (PFAF's CC BY 4.0 requires attribution wherever its data
- *  is republished; Edible Forest Gardens is credited the same way). Placed in
+/** Source credits (PFAF, Edible Forest Gardens). Placed in
  *  the dome's otherwise-empty area, right of the name text, below the month
  *  calendar — one line per source. */
 function injectDataCredits(svg: SVGSVGElement, credits: string[]) {

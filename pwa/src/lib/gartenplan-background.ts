@@ -113,6 +113,43 @@ function sourceFor(plan: GardenPlan): TileSource {
   return sourceForGeo(plan.geo) ?? OSM_TILES;
 }
 
+const LICENCE_PAGE = /openstreetmap\.org\/copyright|govdata\.de\/dl-de|creativecommons\.org\/|\/\/doi\.org\//;
+/** Attribution HTML as plain text for PDF and pictures: a link cannot be followed there, so the licence pages it
+ *  pointed to are written out (once each) – ODbL, dl-de/by and CC BY ask for the address. Other links lose it. */
+export function creditText(html: string): string {
+  const seen = new Set<string>();
+  return html.replace(/<a\b[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/g, (_, href: string, text: string) => {
+    const url = href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+    if (!LICENCE_PAGE.test(href) || seen.has(url)) return text;
+    seen.add(url);
+    return `${text} (${url})`;
+  }).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+}
+
+/** Words of `text` in lines that each still satisfy `fits` (a single longer word keeps its own line). */
+export function wrapWords(text: string, fits: (line: string) => boolean): string[] {
+  const lines: string[] = [];
+  let line = '';
+  for (const w of text.split(' ')) {
+    const next = line ? `${line} ${w}` : w;
+    if (line && !fits(next)) { lines.push(line); line = w; } else line = next;
+  }
+  return line ? [...lines, line] : lines;
+}
+
+/** Credits as a light strip along the bottom of a picture (3D picture, film); `dpr` scales the 10 px text. */
+export function drawCreditStrip(ctx: CanvasRenderingContext2D, credits: string, dpr: number): void {
+  if (!credits) return;
+  const { width, height } = ctx.canvas, lh = 13 * dpr;
+  ctx.font = `400 ${Math.round(10 * dpr)}px system-ui, sans-serif`;
+  ctx.textBaseline = 'middle';
+  const lines = wrapWords(credits, l => ctx.measureText(l).width <= width - 16 * dpr);
+  ctx.fillStyle = 'rgba(255,255,255,0.8)';
+  ctx.fillRect(0, height - lines.length * lh - 6 * dpr, width, lines.length * lh + 6 * dpr);
+  ctx.fillStyle = '#44403c';
+  lines.forEach((l, i) => ctx.fillText(l, 8 * dpr, height - (lines.length - i) * lh + lh / 2 - 3 * dpr));
+}
+
 /** Attribution HTML for the plan's current background, '' without one. */
 export function basemapAttribution(plan: GardenPlan): string {
   const over = plan.geo ? extraTiles.overlays.map(o => o.attributionHtml) : [];
