@@ -819,7 +819,7 @@ test('status at the bottom right shows what is still loading (buildings, terrain
 
 test('3D aerial photo: a tile that fails once is tried again before the coarse satellite replaces it @slow', async ({ page, errors }) => {
   await stubNetwork(page);
-  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/58BAwAI/AL+hc2rNAAAAABJRU5ErkJggg==', 'base64');
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGPQqND4DwADXAHIWePChAAAAABJRU5ErkJggg==', 'base64');
   const seen = new Map<string, number>();
   let ok = 0;
   await page.route('**/geo/ortho/**', route => {
@@ -842,7 +842,7 @@ test('3D aerial photo: a tile that fails once is tried again before the coarse s
 
 test('2D aerial photo: a tile that fails once is tried again before the coarse satellite replaces it', async ({ page, errors }) => {
   await stubNetwork(page);
-  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/58BAwAI/AL+hc2rNAAAAABJRU5ErkJggg==', 'base64');
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGPQqND4DwADXAHIWePChAAAAABJRU5ErkJggg==', 'base64');
   const seen = new Map<string, number>();
   let ok = 0;
   await page.route('**/geo/ortho/**', route => {
@@ -881,17 +881,28 @@ test('2D aerial photo: a blank tile is fetched once more past the caches and the
   await expect.poll(() => refreshed, { timeout: 15000 }).toBeGreaterThan(0);
   const blobs = () => page.locator('#plan-svg .basemap-layer image').evaluateAll(els => els.filter(e => e.getAttribute('href')?.startsWith('blob:')).length);
   await expect.poll(blobs).toBeGreaterThan(0);
-  // once a week per tile at most: the browser notes each tile it fetched again
+  // once an hour per tile at most: the browser notes each tile it fetched again
   const memo = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('pdk-tile-refresh') ?? '{}')));
   expect(memo.length).toBe(refreshed);
   expect(memo.every(k => k.startsWith('/geo/ortho/'))).toBe(true);
   void errors;
 });
 
+test('2D aerial photo: a tile that stays blank gives way to the coarse picture (#1110)', async ({ page, errors }) => {
+  await stubNetwork(page);
+  const WHITE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGP4DwQACfsD/fteaysAAAAASUVORK5CYII=', 'base64');
+  await page.route('**/geo/ortho/**', route => route.fulfill({ contentType: 'image/png', body: WHITE }));
+  await seedNeighbourPlan(page, { geo: { lat: 53.5511, lon: 9.9937, rotationDeg: 0, basemap: 'ortho', opacity: 0.6 } });
+  await openPlan(page, 'np');
+  const white = () => page.locator('#plan-svg .basemap-layer image').evaluateAll(els => els.length ? els.filter(e => e.getAttribute('href')?.includes('/geo/ortho/')).length : -1);
+  await expect.poll(white, { timeout: 15000 }).toBe(0);
+  void errors;
+});
+
 test('aerial photo of a big plan: 3D loads the ground in front at the finest zoom, the status shows until every tile is there @slow', async ({ page, errors }) => {
   test.setTimeout(120_000); // software WebGL on the VPS is slow when the whole suite runs in parallel
   await stubNetwork(page);
-  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/58BAwAI/AL+hc2rNAAAAABJRU5ErkJggg==', 'base64');
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGPQqND4DwADXAHIWePChAAAAABJRU5ErkJggg==', 'base64');
   const zooms: number[] = [];
   await page.route('**/geo/ortho/**', async route => {
     const b = /BBOX=([^&]+)/.exec(decodeURIComponent(route.request().url()))?.[1].split(',').map(Number);

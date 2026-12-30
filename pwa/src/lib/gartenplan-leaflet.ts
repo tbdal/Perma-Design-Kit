@@ -38,10 +38,13 @@ export function sourceLayer(src: TileSource, opts: L.TileLayerOptions = {}): L.T
     img.src = fb;
     if (!credited) { credited = true; (layer as any)._map?.attributionControl?.addAttribution(FALLBACK_ATTRIBUTION); }
   });
-  // A blank aerial tile (#957): fetched once more past the caches, swapped in when the new one has a picture.
+  // A blank aerial tile (#957): fetched once more past the caches; still blank = failed.
   layer.on('tileload', (e: L.TileEvent) => {
     const img = e.tile as HTMLImageElement, src = img.src;
-    if (!img.dataset.fallback && new URL(src, location.href).pathname.startsWith('/geo/ortho/') && isBlankTile(img)) void refreshBlankTile(src).then(u => { if (u && img.src === src) img.src = u; });
+    if (!img.dataset.fallback && new URL(src, location.href).pathname.startsWith('/geo/ortho/') && isBlankTile(img)) void refreshBlankTile(src).then(u => {
+      if (img.src !== src) return;
+      if (u) img.src = u; else layer.fire('tileerror', { tile: img, coords: e.coords });
+    });
   });
   return layer;
 }

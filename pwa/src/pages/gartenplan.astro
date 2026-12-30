@@ -1463,9 +1463,13 @@ import Layout from '../layouts/Layout.astro';
     if (img?.tagName !== 'image') return;
     img.dataset.tile = 'ok';
     showTileProgress();
-    // A blank aerial tile (#957) is fetched once more past the caches and swapped in when the new one has a picture.
+    // A blank aerial tile (#957) is fetched once more past the caches and swapped in when the new one has a picture;
+    // still blank, it counts as failed: the coarse picture takes its place (handler below).
     const href = img.getAttribute('href') ?? '';
-    if (href.startsWith('/geo/ortho/') && isBlankTile(img)) void refreshBlankTile(href).then(u => { if (u && img.isConnected && img.getAttribute('href') === href) img.setAttribute('href', u); });
+    if (href.startsWith('/geo/ortho/') && isBlankTile(img)) void refreshBlankTile(href).then(u => {
+      if (!img.isConnected || img.getAttribute('href') !== href) return;
+      if (u) img.setAttribute('href', u); else { img.dataset.tries = '2'; img.dispatchEvent(new Event('error')); }
+    });
   }, true);
   planSvg.addEventListener('error', e => {
     const img = e.target as SVGImageElement;
@@ -1514,7 +1518,7 @@ import Layout from '../layouts/Layout.astro';
     setTimeout(() => {
       if (!img.isConnected) return;
       const later = retryUrl(sharp, 'later'), probe = new Image();
-      probe.onload = () => { if (img.isConnected) img.setAttribute('href', later); };
+      probe.onload = () => { if (img.isConnected && !isBlankTile(probe)) img.setAttribute('href', later); };
       probe.src = later;
     }, 20000);
   }, true));

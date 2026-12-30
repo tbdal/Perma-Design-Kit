@@ -368,7 +368,7 @@ export const gartenplanDict: Dict = {
   tilesLoadingMap: { de: 'Karte lädt … {done}/{total}', en: 'Loading map … {done}/{total}' },
   tilesFailedMap: { de: 'Karte: {n} Kacheln nicht geladen', en: 'Map: {n} tiles not loaded' },
   tilesFailed: { de: 'Luftbild: {n} Kacheln nicht geladen', en: 'Aerial photo: {n} tiles not loaded' },
-  orthoUnavailable: { de: 'Luftbild {region} ({host}) antwortet gerade nicht — stattdessen grobes Satellitenbild bzw. Karte.', en: 'Aerial photo {region} ({host}) is not responding right now — showing coarse satellite / map instead.' },
+  orthoUnavailable: { de: 'Luftbild {region} ({host}) liefert hier gerade kein Bild — stattdessen grobes Satellitenbild bzw. Karte.', en: 'Aerial photo {region} ({host}) has no picture here right now — showing coarse satellite / map instead.' },
   buildings3dBtn: { de: 'Gebäude', en: 'Buildings' },
   buildings3dTitle: { de: 'Gebäude ein-/ausblenden (B)', en: 'Show / hide buildings (B)' },
   coverageLabel: { de: 'Einfärben', en: 'Colour by' },

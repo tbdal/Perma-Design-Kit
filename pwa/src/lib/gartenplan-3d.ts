@@ -820,10 +820,14 @@ export function createGardenPlan3DView(
       // A tile that fails once is tried again (twice, a little later) before the coarse picture takes its place — a busy
       // moment of the service or of our cache must not leave a blurry patch on the ground — and the sharp one is fetched
       // once more later and swapped in if it works by then.
-      // A blank aerial tile (#957): fetched once more past the caches, the new picture replaces it.
+      // A blank aerial tile (#957): fetched once more past the caches, the new picture replaces it, or the coarse one.
       const sharp = (tex: THREE.Texture) => {
         onTex(tex, 'sharp');
-        if (isBlankTile(tex.image as CanvasImageSource)) void refreshBlankTile(url).then(u => { if (u && entry.alive) loadTile(entry, u, t => onTex(t, 'sharp'), () => {}); });
+        if (url.startsWith('/geo/ortho/') && isBlankTile(tex.image as CanvasImageSource)) void refreshBlankTile(url).then(u => {
+          if (!entry.alive) return;
+          if (u) loadTile(entry, u, t => onTex(t, 'sharp'), () => {});
+          else if (fb) { opts.onTileFallback?.(); loadTile(entry, fb, t => onTex(t, 'coarse'), () => {}); }
+        });
       };
       const attempt = (left: number) => loadTile(entry, url, sharp, () => {
         if (left > 0 && entry.alive) { setTimeout(() => attempt(left - 1), left === 2 ? 600 : 1800); return; }
@@ -832,7 +836,7 @@ export function createGardenPlan3DView(
         loadTile(entry, fb, tex => onTex(tex, 'coarse'), fail);
         setTimeout(() => {
           if (!entry.alive) return;
-          loadTile(entry, url, tex => onTex(tex, 'sharp'), () => { /* stays coarse */ });
+          loadTile(entry, url, tex => { if (isBlankTile(tex.image as CanvasImageSource)) tex.dispose(); else onTex(tex, 'sharp'); }, () => { /* stays coarse */ });
         }, 20000);
       });
       attempt(2);

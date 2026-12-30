@@ -5,7 +5,7 @@ export const es2: Record<string, string> = {
   confirmCloseAreaBeforeSave: 'La superficie aún no está cerrada ({n} esquinas). ¿Cerrarla ahora y guardar?\n\nCancelar: seguir dibujando.',
   confirmSaveWithoutArea: 'Solo hay {n} esquina(s); una superficie necesita al menos 3. ¿Guardar sin superficie?\n\nCancelar: seguir dibujando.',
   tilesLoading: 'Cargando foto aérea… {done}/{total}', tilesLoadingMap: 'Cargando mapa… {done}/{total}', tilesFailedMap: 'Mapa: {n} teselas sin cargar', tilesFailed: 'Foto aérea: {n} teselas sin cargar',
-  orthoUnavailable: 'La foto aérea {region} ({host}) no responde ahora: se muestra en su lugar satélite grueso / mapa.', buildings3dBtn: 'Edificios', buildings3dTitle: 'Mostrar / ocultar edificios (B)',
+  orthoUnavailable: 'La foto aérea {region} ({host}) no da imagen aquí ahora: se muestra en su lugar satélite grueso / mapa.', buildings3dBtn: 'Edificios', buildings3dTitle: 'Mostrar / ocultar edificios (B)',
   coverageLabel: 'Colorear por', covGroupFunctions: 'Funciones', covGroupSun: 'Insolación', sunMapDay: 'Horas de sol del día elegido', sunMapSeason: 'Horas de sol, temporada (abr–sep)', sunMapHeading: 'Insolación', sunMapComputing: 'Calculando horas de sol…',
   sunMapMean: 'Media {h} h de sol directo al día · {when}', sunMapWhenSeason: 'media de abril a septiembre', sunMapDateHint: 'Elige la fecha con los controles del sol en la vista 3D.', sunFull: 'Pleno sol (≥ 6 h)', sunMid: 'Semisombra (3–6 h)', sunShadow: 'Sombra (< 3 h)',
   sunMapConsidered: 'Incluye: copas de los árboles tras {years} años (el follaje deja pasar algo de luz)', sunMapTerrain: 'terreno', sunMapBuildings: 'edificios (OSM)', sunMapNoLoc: 'Sin ubicación: se supone 50° N y el plan orientado al norte.',

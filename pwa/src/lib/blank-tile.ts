@@ -1,7 +1,8 @@
 // Blank aerial photo tiles (#957): a survey office's service now and then answers a tile with an empty picture (all white
 // or see-through, status 200) instead of the photo. Our nginx cache kept it 30 days and the browser a week, so the
 // aerial photo stayed white in places. A tile that looks blank is fetched once more past both caches; nginx stores the
-// new answer in place of the blank one (header X-Tile-Refresh, see server/nginx/permadesignkit.org.conf).
+// new answer in place of the blank one (header X-Tile-Refresh, see server/nginx/permadesignkit.org.conf). Still blank:
+// the caller shows the coarse picture, as for a tile that failed (#1110: a service answered blank for hours).
 
 /** RGBA pixels that are all see-through, or all white. */
 export function blankPixels(d: Uint8ClampedArray): boolean {
@@ -27,21 +28,21 @@ export function isBlankTile(img: CanvasImageSource): boolean {
   } catch { return false; } // not decoded, or from another origin
 }
 
-const MEMO = 'pdk-tile-refresh', WEEK = 7 * 864e5;
-/** Each tile is fetched again at most once a week per browser: tiles outside a service's area are blank for good. */
+const MEMO = 'pdk-tile-refresh', HOUR = 36e5;
+/** Each tile is fetched again at most once an hour per browser: tiles outside a service's area are blank for good. */
 function triedRecently(key: string): boolean {
   let memo: Record<string, number> = {};
   try { memo = JSON.parse(localStorage.getItem(MEMO) ?? '{}'); } catch { /* none yet */ }
   const now = Date.now();
-  if (now - (memo[key] ?? 0) < WEEK) return true;
+  if (now - (memo[key] ?? 0) < HOUR) return true;
   memo[key] = now;
-  const keep = Object.entries(memo).filter(([, t]) => now - t < WEEK).sort((a, b) => b[1] - a[1]).slice(0, 500);
+  const keep = Object.entries(memo).filter(([, t]) => now - t < HOUR).sort((a, b) => b[1] - a[1]).slice(0, 500);
   try { localStorage.setItem(MEMO, JSON.stringify(Object.fromEntries(keep))); } catch { /* private mode */ }
   return false;
 }
 
 /** Fetches a blank aerial tile of our cache (/geo/ortho/) once more past nginx's and the browser's cache. An object URL
- *  of the new picture, or null: not one of ours, tried this week, blank again or failed. */
+ *  of the new picture, or null: not one of ours, tried within the hour, blank again or failed. */
 export async function refreshBlankTile(url: string): Promise<string | null> {
   let u: URL;
   try { u = new URL(url, location.href); } catch { return null; }
