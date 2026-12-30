@@ -1468,7 +1468,10 @@ import Layout from '../layouts/Layout.astro';
     const href = img.getAttribute('href') ?? '';
     if (href.startsWith('/geo/ortho/') && isBlankTile(img)) void refreshBlankTile(href).then(u => {
       if (!img.isConnected || img.getAttribute('href') !== href) return;
-      if (u) img.setAttribute('href', u); else { img.dataset.tries = '2'; img.dispatchEvent(new Event('error')); }
+      if (u) { img.setAttribute('href', u); return; }
+      if (!img.getAttribute('data-fallback')) img.style.visibility = 'hidden'; // no coarse picture this close
+      img.dataset.tries = '2';
+      img.dispatchEvent(new Event('error'));
     });
   }, true);
   planSvg.addEventListener('error', e => {
@@ -1518,6 +1521,7 @@ import Layout from '../layouts/Layout.astro';
     setTimeout(() => {
       if (!img.isConnected) return;
       const later = retryUrl(sharp, 'later'), probe = new Image();
+      probe.crossOrigin = 'anonymous'; // or isBlankTile() could never read a tile again
       probe.onload = () => { if (img.isConnected && !isBlankTile(probe)) img.setAttribute('href', later); };
       probe.src = later;
     }, 20000);

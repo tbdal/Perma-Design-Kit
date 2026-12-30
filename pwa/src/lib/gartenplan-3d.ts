@@ -827,6 +827,7 @@ export function createGardenPlan3DView(
           if (!entry.alive) return;
           if (u) loadTile(entry, u, t => onTex(t, 'sharp'), () => {});
           else if (fb) { opts.onTileFallback?.(); loadTile(entry, fb, t => onTex(t, 'coarse'), () => {}); }
+          else { mat.map?.dispose(); mat.map = null; mat.color.set(0xb5c98f); mat.needsUpdate = true; entry.state = 'failed'; reportTiles(); requestRender(); } // no coarse picture this close: plain ground
         });
       };
       const attempt = (left: number) => loadTile(entry, url, sharp, () => {

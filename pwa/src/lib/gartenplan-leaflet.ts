@@ -40,10 +40,11 @@ export function sourceLayer(src: TileSource, opts: L.TileLayerOptions = {}): L.T
   });
   // A blank aerial tile (#957): fetched once more past the caches; still blank = failed.
   layer.on('tileload', (e: L.TileEvent) => {
-    const img = e.tile as HTMLImageElement, src = img.src;
-    if (!img.dataset.fallback && new URL(src, location.href).pathname.startsWith('/geo/ortho/') && isBlankTile(img)) void refreshBlankTile(src).then(u => {
-      if (img.src !== src) return;
-      if (u) img.src = u; else layer.fire('tileerror', { tile: img, coords: e.coords });
+    const img = e.tile as HTMLImageElement, was = img.src;
+    if (!img.dataset.fallback && new URL(was, location.href).pathname.startsWith('/geo/ortho/') && isBlankTile(img)) void refreshBlankTile(was).then(u => {
+      if (img.src !== was) return;
+      if (u) img.src = u; else if (fallbackTileUrl(src, e.coords.z, e.coords.x, e.coords.y)) layer.fire('tileerror', { tile: img, coords: e.coords });
+      else img.style.visibility = 'hidden'; // no coarse picture this close
     });
   });
   return layer;

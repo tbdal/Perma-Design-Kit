@@ -41,12 +41,23 @@ function triedRecently(key: string): boolean {
   return false;
 }
 
+/** Per tile: the running fetch, or the picture it brought – 2D, 3D and a view built again all get the same one. */
+const fetched = new Map<string, Promise<string | null>>();
+
 /** Fetches a blank aerial tile of our cache (/geo/ortho/) once more past nginx's and the browser's cache. An object URL
  *  of the new picture, or null: not one of ours, tried within the hour, blank again or failed. */
-export async function refreshBlankTile(url: string): Promise<string | null> {
+export function refreshBlankTile(url: string): Promise<string | null> {
   let u: URL;
-  try { u = new URL(url, location.href); } catch { return null; }
-  if (u.origin !== location.origin || !u.pathname.startsWith('/geo/ortho/') || triedRecently(u.pathname + u.search)) return null;
+  try { u = new URL(url, location.href); } catch { return Promise.resolve(null); }
+  const key = u.pathname + u.search;
+  const known = fetched.get(key);
+  if (known) return known;
+  if (u.origin !== location.origin || !u.pathname.startsWith('/geo/ortho/') || triedRecently(key)) return Promise.resolve(null);
+  const p = load(u).then(r => { if (!r) fetched.delete(key); return r; });
+  fetched.set(key, p);
+  return p;
+}
+async function load(u: URL): Promise<string | null> {
   try {
     const r = await fetch(u, { cache: 'reload', headers: { 'X-Tile-Refresh': '1' } });
     if (!r.ok || !(r.headers.get('content-type') ?? '').startsWith('image/')) return null;
