@@ -434,6 +434,7 @@ export function createGardenPlan3DView(
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   container.appendChild(renderer.domElement);
+  renderer.domElement.style.borderRadius = '.01px'; // Chromium left the upper part of the canvas blank inside the rounded, clipped map until the page was scrolled (#1116)
 
   // ── Light: sky/ground fill + a shadow-casting sun placed by setSunTime() ──
   const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x6b7f4a, 0.8);
